@@ -1,0 +1,11 @@
+{
+  "gate": "gate01",
+  "status": "PASS",
+  "isa": "avx512vpopcntdq",
+  "proposed_updates": 1081600,
+  "disagreements": 0,
+  "detailed_balance_ok": true,
+  "detailed_balance_max_err": 2.776e-17,
+  "action_diff_ok": true,
+  "wall_time_sec": 1.5746
+}

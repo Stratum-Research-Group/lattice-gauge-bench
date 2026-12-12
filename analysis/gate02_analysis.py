@@ -68,7 +68,7 @@ def analyze_volume(csv_path: Path):
         if chi > chi_max:
             chi_max = chi
             beta_chi_max = beta
-        rows.append({"L": L_val, "beta": beta, "mean_plaq": m, "se_plaq": se_m, "chi": chi, "n": len(ps)})
+        rows.append({"L": L_val, "beta": beta, "mean_plaq": m, "se_plaq": se_m, "chi": chi, "n": len(ps), "ladder": f"{min(by_beta.keys()):.5f}..{max(by_beta.keys()):.5f}"})
 
     # Equal-peak-weight / susceptibility-peak estimate near coexistence
     # Split around midpoint of min/max mean_plaq in fine scan [0.434, 0.447]
@@ -123,7 +123,7 @@ def main():
     vols.sort(key=lambda v: v["L"])
 
     with open(args.out_csv, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["L", "beta", "mean_plaq", "se_plaq", "chi", "n"])
+        w = csv.DictWriter(f, fieldnames=["L", "beta", "mean_plaq", "se_plaq", "chi", "n", "ladder"])
         w.writeheader()
         for v in vols:
             for r in v["rows"]:

@@ -1,6 +1,13 @@
 build/
 runs/*
 !runs/.gitkeep
+!runs/README.md
+!runs/gate01.json
+!runs/gate02.csv
+!runs/gate02_summary.json
+!runs/z2_L8_ts.csv
+!runs/z2_L12_ts.csv
+!runs/z2_L16_ts.csv
 *.o
 *.so
 __pycache__/
