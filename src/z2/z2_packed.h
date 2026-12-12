@@ -34,6 +34,11 @@ double z2_packed_mean_plaquette(const Z2PackedField *f);
 void z2_packed_update_color(Z2PackedField *f, int mu, int parity, uint64_t seed,
                             uint64_t sweep, const uint64_t thresh[7], uint8_t *flip_log);
 
+void z2_packed_update_color_biased(Z2PackedField *f, int mu, int parity, uint64_t seed,
+                                   uint64_t sweep, const uint64_t *tab, size_t n_bins, int64_t *Q);
+
 void z2_packed_sweep(Z2PackedField *f, uint64_t seed, uint64_t sweep, const uint64_t thresh[7]);
+void z2_packed_sweep_biased(Z2PackedField *f, uint64_t seed, uint64_t sweep,
+                            const uint64_t *tab, size_t n_bins, int64_t *Q);
 
 #endif /* Z2_PACKED_H */

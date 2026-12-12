@@ -178,3 +178,46 @@ void z2_packed_sweep(Z2PackedField *f, uint64_t seed, uint64_t sweep, const uint
         }
     }
 }
+
+void z2_packed_update_color_biased(Z2PackedField *f, int mu, int parity, uint64_t seed,
+                                   uint64_t sweep, const uint64_t *tab, size_t n_bins, int64_t *Q) {
+    const Lattice4D *lat = &f->lat;
+    uint32_t color = (uint32_t)(mu * 2 + parity);
+    memset(f->flip_mask, 0, f->n_words * sizeof(uint64_t));
+    int64_t six_V = 6 * (int64_t)lat->vol;
+
+    for (size_t site = 0; site < lat->vol; ++site) {
+        int c[4];
+        lattice4d_coords(lat, site, c);
+        if (lattice4d_parity(c) != parity) continue;
+
+        size_t link_idx = site * 4 + (size_t)mu;
+        int u = z2_packed_get_bit(f, link_idx) ? -1 : 1;
+        int stap = z2_packed_staple_sum(f, site, mu);
+        int dS = 2 * u * stap;
+        int k = (dS / 4) + 3;
+        int64_t b = (*Q + six_V) / 2;
+        if (b < 0) b = 0;
+        if ((size_t)b >= n_bins) b = (int64_t)(n_bins - 1);
+        uint64_t th = tab[(size_t)b * 7 + (size_t)k];
+        uint64_t r = lattice_rng_word(seed, sweep, color, (uint64_t)site);
+        bool accept = (th == UINT64_MAX) || (r < th);
+        if (accept) {
+            f->flip_mask[link_idx >> 6] |= (1ULL << (link_idx & 63));
+            *Q -= (int64_t)dS;
+        }
+    }
+
+    for (size_t w = 0; w < f->n_words; ++w) {
+        f->bits[w] ^= f->flip_mask[w];
+    }
+}
+
+void z2_packed_sweep_biased(Z2PackedField *f, uint64_t seed, uint64_t sweep,
+                            const uint64_t *tab, size_t n_bins, int64_t *Q) {
+    for (int mu = 0; mu < 4; ++mu) {
+        for (int parity = 0; parity < 2; ++parity) {
+            z2_packed_update_color_biased(f, mu, parity, seed, sweep, tab, n_bins, Q);
+        }
+    }
+}

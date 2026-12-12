@@ -13,21 +13,37 @@
     "require_avx512": true
   },
   "gate02": {
-    "description": "4D Z2 transition location (extrapolated 1/L^4, jump monotonicity, chi_max ~ V)",
-    "beta_c_inf_target": 0.4406868,
-    "beta_c_inf_tol": 0.005,
+    "description": "4D Z2 transition by equal-weight free energy from plaquette-biased sampling, with branch-integrated latent heat",
     "volumes": [
       8,
       12,
       16
     ],
-    "optional_volumes": [
-      10,
-      20
-    ],
+    "bin_width_q": 2,
+    "branch_ladder_step": 0.002,
+    "branch_min_sweeps": 20000,
+    "branch_require_zero_crossings": true,
+    "pass_sweeps": 5000,
+    "walkers_per_pass": 4,
+    "min_bias_passes": 8,
+    "max_bias_passes": 15,
+    "bias_convergence_rel": 0.01,
+    "production_sweeps": 50000,
+    "production_walkers": 8,
+    "production_discard": 2000,
+    "bootstrap_resamples": 200,
+    "max_histogram_gap_fraction": 0.2,
+    "min_peak_weight_at_beta_c": 0.05,
+    "beta_c_fit_form": "beta_c + a/V",
+    "beta_c_fit_min_dof": 1,
+    "beta_c_fit_se_max": 0.0001,
+    "latent_heat_volume_independence_sigma": 2.0,
+    "chi_over_v_volume_independence_sigma": 2.0,
+    "muca_re_crosscheck_sigma": 2.0,
+    "beta_c_inf_target": 0.4406868,
+    "beta_c_inf_tol": 0.005,
     "min_phase_passages": 20,
-    "jump_monotonicity_ratio": 0.8,
-    "require_chi_max_growth_with_V": true
+    "jump_monotonicity_ratio": 0.8
   },
   "gate03": {
     "description": "SU(2) quaternion sweep & timing",
