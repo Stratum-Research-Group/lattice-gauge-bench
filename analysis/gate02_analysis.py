@@ -117,7 +117,13 @@ def main():
     parser.add_argument("csvs", nargs="+", type=Path)
     parser.add_argument("--out-csv", type=Path, default=Path("runs/gate02.csv"))
     parser.add_argument("--out-json", type=Path, default=Path("runs/gate02_summary.json"))
+    parser.add_argument("--gates", type=Path, default=Path("configs/gates.json"))
     args = parser.parse_args()
+
+    gates = json.loads(args.gates.read_text())["gate02"]
+    beta_target = float(gates["beta_c_inf_target"])
+    beta_tol = float(gates["beta_c_inf_tol"])
+    jump_ratio = float(gates["jump_monotonicity_ratio"])
 
     vols = [analyze_volume(p) for p in args.csvs]
     vols.sort(key=lambda v: v["L"])
@@ -140,11 +146,11 @@ def main():
         slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / denom if denom > 0 else 0.0
         beta_inf = my - slope * mx
         summary["beta_c_inf_extrap"] = beta_inf
-        summary["beta_c_inf_diff"] = abs(beta_inf - 0.4406868)
+        summary["beta_c_inf_diff"] = abs(beta_inf - beta_target)
+        summary["beta_c_inf_within_tol"] = summary["beta_c_inf_diff"] <= beta_tol
         summary["chi_max_monotone"] = all(vols[i]["chi_max"] < vols[i + 1]["chi_max"] for i in range(len(vols) - 1))
         summary["jump_monotone_08"] = all(
-            (vols[i + 1]["jump"] - 1.96 * vols[i + 1]["se_jump"]) >= 0.8 * (vols[i]["jump"] + 1.96 * vols[i]["se_jump"]) * 0.0
-            and vols[i + 1]["jump"] >= 0.8 * vols[i]["jump"]
+            vols[i + 1]["jump"] >= jump_ratio * vols[i]["jump"]
             for i in range(len(vols) - 1)
         )
 

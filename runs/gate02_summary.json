@@ -36,6 +36,7 @@
   ],
   "beta_c_inf_extrap": 0.44066868982959,
   "beta_c_inf_diff": 1.811017040997953e-05,
+  "beta_c_inf_within_tol": true,
   "chi_max_monotone": false,
   "jump_monotone_08": true
 }

@@ -1,5 +1,6 @@
 #include "z2/z2_scalar.h"
 #include "z2/z2_packed.h"
+#include "../configs/gates.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

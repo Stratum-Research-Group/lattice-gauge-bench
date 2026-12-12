@@ -1,6 +1,7 @@
 #include "../src/z2/z2_scalar.h"
 #include "../src/z2/z2_packed.h"
 #include "../src/lattice/rng.h"
+#include "../configs/gates.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

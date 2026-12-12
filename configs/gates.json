@@ -3,16 +3,28 @@
     "description": "4D Z2 scalar reference vs packed/AVX-512 bit-identical kernel & detailed balance",
     "min_proposed_updates": 1000000,
     "min_shapes": 3,
-    "detailed_balance_betas": [0.0, 0.44, 0.50],
+    "detailed_balance_betas": [
+      0.0,
+      0.44,
+      0.5
+    ],
     "detailed_balance_abs_tol": 1e-12,
-    "max_disagreements": 0
+    "max_disagreements": 0,
+    "require_avx512": true
   },
   "gate02": {
     "description": "4D Z2 transition location (extrapolated 1/L^4, jump monotonicity, chi_max ~ V)",
     "beta_c_inf_target": 0.4406868,
     "beta_c_inf_tol": 0.005,
-    "volumes": [8, 12, 16],
-    "optional_volumes": [10, 20],
+    "volumes": [
+      8,
+      12,
+      16
+    ],
+    "optional_volumes": [
+      10,
+      20
+    ],
     "min_phase_passages": 20,
     "jump_monotonicity_ratio": 0.8,
     "require_chi_max_growth_with_V": true
@@ -20,8 +32,8 @@
   "gate03": {
     "description": "SU(2) quaternion sweep & timing",
     "min_test_updates": 100000,
-    "max_norm_err": 2e-6,
-    "max_staple_err": 1e-5,
+    "max_norm_err": 2e-06,
+    "max_staple_err": 1e-05,
     "max_cdf_err": 0.01,
     "pilot_budget_ms": 100.0
   },
