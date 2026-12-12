@@ -1,6 +1,6 @@
 {
   "gate01": {
-    "description": "4D Z2 scalar reference vs packed/AVX-512 bit-identical kernel & detailed balance",
+    "description": "4D Z2 scalar reference vs bit-packed kernel (AVX-512 plaquette popcount reduction only) & detailed balance",
     "min_proposed_updates": 1000000,
     "min_shapes": 3,
     "detailed_balance_betas": [

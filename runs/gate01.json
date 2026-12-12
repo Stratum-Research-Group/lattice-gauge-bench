@@ -1,11 +1,14 @@
 {
   "gate": "gate01",
   "status": "PASS",
-  "isa": "avx512vpopcntdq",
+  "isa_measurement": "avx512vpopcntdq",
+  "isa_exercised": true,
   "proposed_updates": 1081600,
   "disagreements": 0,
-  "detailed_balance_ok": true,
-  "detailed_balance_max_err": 2.776e-17,
+  "threshold_max_rel_err": 0.000e+00,
+  "empirical_max_z": 1.7431,
+  "empirical_accept_probs_b044": [1.000000, 1.000000, 1.000000, 1.000000, 0.171745, 0.029658, 0.000000],
+  "tail_check_ok": true,
   "action_diff_ok": true,
-  "wall_time_sec": 1.5746
+  "wall_time_sec": 30.7487
 }

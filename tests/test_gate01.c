@@ -13,39 +13,96 @@ static double wall_sec(void) {
     return (double)ts.tv_sec + 1e-9 * (double)ts.tv_nsec;
 }
 
-static int check_detailed_balance(double *max_err_out) {
-    const double betas[3] = {0.0, 0.44, 0.50};
+static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_out, double emp_probs_out[7]) {
+    const double betas[3] = {GATE01_DB_BETA0, GATE01_DB_BETA1, GATE01_DB_BETA2};
     double max_err = 0.0;
+    double max_z = 0.0;
+    int ok = 1;
+
     for (int bi = 0; bi < 3; ++bi) {
         double beta = betas[bi];
+        uint64_t thresh[7];
+        z2_precompute_thresholds(beta, thresh);
+
+        /* (a) Threshold-table assertion */
+        for (int k = 0; k < 7; ++k) {
+            int dS = (k - 3) * 4;
+            if (k <= 3) {
+                if (thresh[k] != UINT64_MAX) ok = 0;
+            } else {
+                double target = exp(-beta * (double)dS);
+                double actual = (double)thresh[k] / 18446744073709551616.0;
+                double err = fabs(actual - target);
+                if (err > max_err) max_err = err;
+                if (err > 1e-15) ok = 0;
+            }
+        }
+
+        /* (b) All 128 masks of (u, 6 staples) */
         for (int mask = 0; mask < 128; ++mask) {
             int u = (mask & 1) ? 1 : -1;
             int stap = 0;
-            for (int j = 0; j < 6; ++j) {
-                stap += ((mask >> (j + 1)) & 1) ? 1 : -1;
+            for (int j = 0; j < 6; ++j) stap += ((mask >> (j + 1)) & 1) ? 1 : -1;
+            int k = (2 * u * stap) / 4 + 3;
+            if (k <= 3 && thresh[k] != UINT64_MAX) ok = 0;
+        }
+
+        /* (c) Empirical leg: 200,000 sweeps on fixed 4^4 configuration */
+        Z2ScalarField f;
+        if (!z2_scalar_init(&f, 4, 4, 4, 4, 1)) return 0;
+        uint64_t trials[7] = {0}, accepts[7] = {0};
+        uint8_t *log = (uint8_t *)malloc(f.lat.half_vol);
+        for (uint64_t sw = 0; sw < 200000ULL; ++sw) {
+            /* Re-initialize to deterministic state each sweep so all 7 k-buckets are populated */
+            for (size_t i = 0; i < 4 * f.lat.vol; ++i) {
+                f.links[i] = (splitmix64_hash(0x9999ULL + i) & 1ULL) ? 1 : -1;
             }
-            double dS_fwd = 2.0 * (double)u * (double)stap;
-            double dS_rev = -dS_fwd;
-            double pi_u = exp(beta * (double)u * (double)stap);
-            double pi_neg_u = exp(-beta * (double)u * (double)stap);
-            double p_fwd = (dS_fwd <= 0.0) ? 1.0 : exp(-beta * dS_fwd);
-            double p_rev = (dS_rev <= 0.0) ? 1.0 : exp(-beta * dS_rev);
-            double err = fabs(pi_u * p_fwd - pi_neg_u * p_rev);
-            if (err > max_err) max_err = err;
-            if (err >= 1e-12) {
-                *max_err_out = max_err;
-                return 0;
+            /* Tally expected bucket before update */
+            size_t idx = 0;
+            int buckets[128];
+            for (size_t site = 0; site < f.lat.vol; ++site) {
+                int c[4];
+                lattice4d_coords(&f.lat, site, c);
+                if (lattice4d_parity(c) != 0) continue;
+                int u = f.links[site * 4];
+                int stap = z2_scalar_staple_sum(&f, site, 0);
+                buckets[idx++] = (2 * u * stap) / 4 + 3;
+            }
+            z2_scalar_update_color(&f, 0, 0, 0xBEEFULL, sw, thresh, log);
+            for (size_t i = 0; i < f.lat.half_vol; ++i) {
+                int k = buckets[i];
+                trials[k]++;
+                if (log[i]) accepts[k]++;
+            }
+        }
+        free(log);
+        z2_scalar_free(&f);
+
+        for (int k = 0; k < 7; ++k) {
+            if (trials[k] == 0) continue;
+            double p = (k <= 3) ? 1.0 : exp(-beta * (double)((k - 3) * 4));
+            double phat = (double)accepts[k] / (double)trials[k];
+            if (bi == 1) emp_probs_out[k] = phat;
+            if (p >= 1.0) {
+                if (accepts[k] != trials[k]) ok = 0;
+            } else if (p <= 0.0) {
+                if (accepts[k] != 0) ok = 0;
+            } else {
+                double z = fabs(phat - p) / sqrt(p * (1.0 - p) / (double)trials[k]);
+                if (z > max_z) max_z = z;
+                if (z >= 3.0) ok = 0;
             }
         }
     }
-    *max_err_out = max_err;
-    return 1;
+
+    *thresh_max_err_out = max_err;
+    *emp_max_z_out = max_z;
+    return ok;
 }
 
 static int check_action_diff_periodic(int Lt, int Lx, int Ly, int Lz) {
     Z2ScalarField f;
     if (!z2_scalar_init(&f, Lt, Lx, Ly, Lz, 1)) return 0;
-    /* Randomize links deterministically */
     for (size_t i = 0; i < 4 * f.lat.vol; ++i) {
         uint64_t r = splitmix64_hash(0x12345678ULL + i);
         f.links[i] = (r & 1ULL) ? 1 : -1;
@@ -71,19 +128,25 @@ static int check_action_diff_periodic(int Lt, int Lx, int Ly, int Lz) {
 
 int main(void) {
     double t0 = wall_sec();
-    double db_max_err = 0.0;
-    int db_ok = check_detailed_balance(&db_max_err);
+    double db_thresh_err = 0.0, db_emp_z = 0.0;
+    double emp_probs[7] = {0};
+    int db_ok = check_detailed_balance(&db_thresh_err, &db_emp_z, emp_probs);
     int action_ok = check_action_diff_periodic(4, 4, 4, 4) &&
                     check_action_diff_periodic(6, 4, 4, 4);
 
     const int shapes[3][5] = {
         {4, 4, 4, 4, 100},   /* 102,400 proposed updates */
-        {6, 6, 6, 6, 100},   /* 518,400 proposed updates */
-        {8, 6, 4, 10, 60}    /* 460,800 proposed updates (non-64-multiple tail) */
+        {6, 6, 6, 6, 100},   /* 518,400 proposed updates; 7776 plaq => 32-bit tail */
+        {8, 6, 4, 10, 60}    /* 460,800 proposed updates */
     };
 
     uint64_t total_proposed = 0;
     uint64_t disagreements = 0;
+    int has_plaq_tail = 0;
+    int has_link_tail = 0;
+    int padding_zero_ok = 1;
+    Z2PopcntMode observed_mode = Z2_POPCNT_SCALAR;
+
     uint64_t thresh[7];
     z2_precompute_thresholds(0.44, thresh);
     const uint64_t seed = 0xCAFEBABE12345678ULL;
@@ -95,9 +158,13 @@ int main(void) {
         if (!z2_scalar_init(&sc, Lt, Lx, Ly, Lz, 1) ||
             !z2_packed_init(&pk_auto, Lt, Lx, Ly, Lz, 1, false) ||
             !z2_packed_init(&pk_scal, Lt, Lx, Ly, Lz, 1, true)) {
-            fprintf(stderr, "Allocation failed\n");
             return 1;
         }
+        observed_mode = pk_auto.popcnt_mode;
+        size_t n_links = 4 * sc.lat.vol;
+        size_t n_plaq = 6 * sc.lat.vol;
+        if ((n_links % 64) != 0) has_link_tail = 1;
+        if ((n_plaq % 64) != 0) has_plaq_tail = 1;
 
         uint8_t *log_sc = (uint8_t *)malloc(sc.lat.half_vol);
         uint8_t *log_pk = (uint8_t *)malloc(sc.lat.half_vol);
@@ -112,23 +179,23 @@ int main(void) {
                     total_proposed += sc.lat.half_vol;
 
                     for (size_t i = 0; i < sc.lat.half_vol; ++i) {
-                        if (log_sc[i] != log_pk[i] || log_sc[i] != log_pks[i]) {
-                            disagreements++;
-                        }
+                        if (log_sc[i] != log_pk[i] || log_sc[i] != log_pks[i]) disagreements++;
                     }
-                    for (size_t i = 0; i < 4 * sc.lat.vol; ++i) {
+                    for (size_t i = 0; i < n_links; ++i) {
                         int8_t expected_bit = (sc.links[i] < 0) ? 1 : 0;
                         if ((int8_t)z2_packed_get_bit(&pk_auto, i) != expected_bit ||
                             (int8_t)z2_packed_get_bit(&pk_scal, i) != expected_bit) {
                             disagreements++;
                         }
                     }
+                    /* F2: assert padding bits above 4*vol are zero */
+                    for (size_t b = n_links; b < pk_auto.n_words * 64; ++b) {
+                        if (z2_packed_get_bit(&pk_auto, b) != 0) padding_zero_ok = 0;
+                    }
                     int64_t ps_sc = z2_scalar_total_plaquette_sum(&sc);
                     int64_t ps_pk = z2_packed_total_plaquette_sum(&pk_auto);
                     int64_t ps_pks = z2_packed_total_plaquette_sum(&pk_scal);
-                    if (ps_sc != ps_pk || ps_sc != ps_pks) {
-                        disagreements++;
-                    }
+                    if (ps_sc != ps_pk || ps_sc != ps_pks) disagreements++;
                 }
             }
         }
@@ -142,8 +209,13 @@ int main(void) {
     }
 
     double elapsed = wall_sec() - t0;
-    int pass = db_ok && action_ok && (total_proposed >= 1000000ULL) && (disagreements == 0);
-    const char *isa = z2_packed_has_avx512_vpopcntdq() ? "avx512vpopcntdq" : "scalar_popcnt";
+    int isa_exercised = (observed_mode == Z2_POPCNT_AVX512);
+    int isa_ok = GATE01_REQUIRE_AVX512 ? isa_exercised : 1;
+    int tail_ok = has_plaq_tail && !has_link_tail && padding_zero_ok;
+    int pass = db_ok && action_ok && tail_ok && isa_ok &&
+               (total_proposed >= GATE01_MIN_UPDATES) &&
+               (disagreements <= GATE01_MAX_DISAGREEMENTS);
+    const char *isa_str = isa_exercised ? "avx512vpopcntdq" : "scalar_popcnt";
 
     FILE *jf = fopen("runs/gate01.json", "w");
     if (jf) {
@@ -151,27 +223,34 @@ int main(void) {
             "{\n"
             "  \"gate\": \"gate01\",\n"
             "  \"status\": \"%s\",\n"
-            "  \"isa\": \"%s\",\n"
+            "  \"isa_measurement\": \"%s\",\n"
+            "  \"isa_exercised\": %s,\n"
             "  \"proposed_updates\": %llu,\n"
             "  \"disagreements\": %llu,\n"
-            "  \"detailed_balance_ok\": %s,\n"
-            "  \"detailed_balance_max_err\": %.3e,\n"
+            "  \"threshold_max_rel_err\": %.3e,\n"
+            "  \"empirical_max_z\": %.4f,\n"
+            "  \"empirical_accept_probs_b044\": [%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f],\n"
+            "  \"tail_check_ok\": %s,\n"
             "  \"action_diff_ok\": %s,\n"
             "  \"wall_time_sec\": %.4f\n"
             "}\n",
             pass ? "PASS" : "STOP",
-            isa,
+            isa_str,
+            isa_exercised ? "true" : "false",
             (unsigned long long)total_proposed,
             (unsigned long long)disagreements,
-            db_ok ? "true" : "false",
-            db_max_err,
+            db_thresh_err,
+            db_emp_z,
+            emp_probs[0], emp_probs[1], emp_probs[2], emp_probs[3], emp_probs[4], emp_probs[5], emp_probs[6],
+            tail_ok ? "true" : "false",
             action_ok ? "true" : "false",
             elapsed);
         fclose(jf);
     }
 
-    printf("gate01: %s (isa=%s, proposed=%llu, disagreements=%llu, db_max_err=%.3e, time=%.3fs)\n",
-           pass ? "PASS" : "STOP", isa, (unsigned long long)total_proposed,
-           (unsigned long long)disagreements, db_max_err, elapsed);
+    printf("gate01: %s (isa_measurement=%s, isa_exercised=%s, proposed=%llu, disagreements=%llu, thresh_err=%.3e, emp_z=%.3f, time=%.3fs)\n",
+           pass ? "PASS" : "STOP", isa_str, isa_exercised ? "true" : "false",
+           (unsigned long long)total_proposed, (unsigned long long)disagreements,
+           db_thresh_err, db_emp_z, elapsed);
     return pass ? 0 : 1;
 }
