@@ -1,0 +1,51 @@
+#ifndef LATTICE_GEOM_H
+#define LATTICE_GEOM_H
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+typedef struct {
+    int L[4];       /* (Lt, Lx, Ly, Lz) - must all be even and >= 2 */
+    size_t vol;     /* Lt * Lx * Ly * Lz */
+    size_t half_vol;/* vol / 2 (sites per parity) */
+} Lattice4D;
+
+static inline bool lattice4d_init(Lattice4D *lat, int Lt, int Lx, int Ly, int Lz) {
+    int dims[4] = {Lt, Lx, Ly, Lz};
+    for (int d = 0; d < 4; ++d) {
+        if (dims[d] < 2 || (dims[d] & 1) != 0) return false;
+        lat->L[d] = dims[d];
+    }
+    lat->vol = (size_t)Lt * (size_t)Lx * (size_t)Ly * (size_t)Lz;
+    lat->half_vol = lat->vol / 2;
+    return true;
+}
+
+static inline size_t lattice4d_site_idx(const Lattice4D *lat, int t, int x, int y, int z) {
+    int pt = ((t % lat->L[0]) + lat->L[0]) % lat->L[0];
+    int px = ((x % lat->L[1]) + lat->L[1]) % lat->L[1];
+    int py = ((y % lat->L[2]) + lat->L[2]) % lat->L[2];
+    int pz = ((z % lat->L[3]) + lat->L[3]) % lat->L[3];
+    return (((size_t)pt * (size_t)lat->L[1] + (size_t)px) * (size_t)lat->L[2] + (size_t)py) * (size_t)lat->L[3] + (size_t)pz;
+}
+
+static inline void lattice4d_coords(const Lattice4D *lat, size_t idx, int c[4]) {
+    c[3] = (int)(idx % (size_t)lat->L[3]); idx /= (size_t)lat->L[3];
+    c[2] = (int)(idx % (size_t)lat->L[2]); idx /= (size_t)lat->L[2];
+    c[1] = (int)(idx % (size_t)lat->L[1]); idx /= (size_t)lat->L[1];
+    c[0] = (int)idx;
+}
+
+static inline int lattice4d_parity(const int c[4]) {
+    return (c[0] + c[1] + c[2] + c[3]) & 1;
+}
+
+static inline size_t lattice4d_step(const Lattice4D *lat, size_t idx, int dir, int delta) {
+    int c[4];
+    lattice4d_coords(lat, idx, c);
+    c[dir] = ((c[dir] + delta) % lat->L[dir] + lat->L[dir]) % lat->L[dir];
+    return lattice4d_site_idx(lat, c[0], c[1], c[2], c[3]);
+}
+
+#endif /* LATTICE_GEOM_H */

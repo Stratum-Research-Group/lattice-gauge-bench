@@ -1,0 +1,178 @@
+#include "z2_packed.h"
+#include "../lattice/rng.h"
+#include <stdlib.h>
+#include <string.h>
+#include <immintrin.h>
+
+bool z2_packed_has_avx512_vpopcntdq(void) {
+#if defined(__GNUC__) || defined(__clang__)
+    return __builtin_cpu_supports("avx512vpopcntdq") != 0;
+#else
+    return false;
+#endif
+}
+
+static uint64_t popcnt_words_scalar(const uint64_t *words, size_t n_words) {
+    uint64_t sum = 0;
+    for (size_t i = 0; i < n_words; ++i) {
+        sum += (uint64_t)__builtin_popcountll(words[i]);
+    }
+    return sum;
+}
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((target("avx512vpopcntdq,avx512f")))
+static uint64_t popcnt_words_avx512(const uint64_t *words, size_t n_words) {
+    __m512i acc = _mm512_setzero_si512();
+    size_t i = 0;
+    for (; i + 8 <= n_words; i += 8) {
+        __m512i v = _mm512_loadu_si512((const void *)(words + i));
+        __m512i c = _mm512_popcnt_epi64(v);
+        acc = _mm512_add_epi64(acc, c);
+    }
+    uint64_t lanes[8];
+    _mm512_storeu_si512((void *)lanes, acc);
+    uint64_t sum = 0;
+    for (int k = 0; k < 8; ++k) sum += lanes[k];
+    for (; i < n_words; ++i) {
+        sum += (uint64_t)__builtin_popcountll(words[i]);
+    }
+    return sum;
+}
+#endif
+
+static uint64_t popcnt_words(const uint64_t *words, size_t n_words, Z2PopcntMode mode) {
+#if defined(__GNUC__) || defined(__clang__)
+    if (mode == Z2_POPCNT_AVX512) {
+        return popcnt_words_avx512(words, n_words);
+    }
+#else
+    (void)mode;
+#endif
+    return popcnt_words_scalar(words, n_words);
+}
+
+bool z2_packed_init(Z2PackedField *f, int Lt, int Lx, int Ly, int Lz, int init_val, bool force_scalar) {
+    if (!lattice4d_init(&f->lat, Lt, Lx, Ly, Lz)) return false;
+    size_t n_links = 4 * f->lat.vol;
+    f->n_words = (n_links + 63) / 64;
+    f->bits = (uint64_t *)calloc(f->n_words, sizeof(uint64_t));
+    f->flip_mask = (uint64_t *)calloc(f->n_words, sizeof(uint64_t));
+    if (!f->bits || !f->flip_mask) {
+        free(f->bits);
+        free(f->flip_mask);
+        return false;
+    }
+    if (init_val < 0) {
+        for (size_t i = 0; i < n_links; ++i) {
+            f->bits[i >> 6] |= (1ULL << (i & 63));
+        }
+    }
+    f->popcnt_mode = (!force_scalar && z2_packed_has_avx512_vpopcntdq()) ? Z2_POPCNT_AVX512 : Z2_POPCNT_SCALAR;
+    return true;
+}
+
+void z2_packed_free(Z2PackedField *f) {
+    free(f->bits);
+    free(f->flip_mask);
+    f->bits = NULL;
+    f->flip_mask = NULL;
+}
+
+int64_t z2_packed_total_plaquette_sum(const Z2PackedField *f) {
+    const Lattice4D *lat = &f->lat;
+    size_t n_plaq = 6 * lat->vol;
+    size_t p_words = (n_plaq + 63) / 64;
+    uint64_t *p_bits = (uint64_t *)calloc(p_words, sizeof(uint64_t));
+    if (!p_bits) return 0;
+
+    size_t pidx = 0;
+    for (size_t site = 0; site < lat->vol; ++site) {
+        for (int mu = 0; mu < 4; ++mu) {
+            size_t x_mu = lattice4d_step(lat, site, mu, 1);
+            uint64_t b0 = z2_packed_get_bit(f, site * 4 + mu);
+            for (int nu = mu + 1; nu < 4; ++nu) {
+                size_t x_nu = lattice4d_step(lat, site, nu, 1);
+                uint64_t b1 = z2_packed_get_bit(f, x_mu * 4 + nu);
+                uint64_t b2 = z2_packed_get_bit(f, x_nu * 4 + mu);
+                uint64_t b3 = z2_packed_get_bit(f, site * 4 + nu);
+                uint64_t pb = b0 ^ b1 ^ b2 ^ b3;
+                p_bits[pidx >> 6] |= (pb << (pidx & 63));
+                pidx++;
+            }
+        }
+    }
+
+    uint64_t neg_count = popcnt_words(p_bits, p_words, f->popcnt_mode);
+    free(p_bits);
+    return (int64_t)n_plaq - 2 * (int64_t)neg_count;
+}
+
+double z2_packed_mean_plaquette(const Z2PackedField *f) {
+    double n_plaq = 6.0 * (double)f->lat.vol;
+    return (double)z2_packed_total_plaquette_sum(f) / n_plaq;
+}
+
+static int z2_packed_staple_sum(const Z2PackedField *f, size_t site, int mu) {
+    const Lattice4D *lat = &f->lat;
+    size_t x_plus_mu = lattice4d_step(lat, site, mu, 1);
+    int neg_staples = 0;
+    for (int nu = 0; nu < 4; ++nu) {
+        if (nu == mu) continue;
+        size_t x_plus_nu = lattice4d_step(lat, site, nu, 1);
+        uint64_t fwd_bit = z2_packed_get_bit(f, x_plus_mu * 4 + nu) ^
+                           z2_packed_get_bit(f, x_plus_nu * 4 + mu) ^
+                           z2_packed_get_bit(f, site * 4 + nu);
+
+        size_t x_minus_nu = lattice4d_step(lat, site, nu, -1);
+        size_t x_plus_mu_minus_nu = lattice4d_step(lat, x_minus_nu, mu, 1);
+        uint64_t bwd_bit = z2_packed_get_bit(f, x_plus_mu_minus_nu * 4 + nu) ^
+                           z2_packed_get_bit(f, x_minus_nu * 4 + mu) ^
+                           z2_packed_get_bit(f, x_minus_nu * 4 + nu);
+
+        neg_staples += (int)(fwd_bit + bwd_bit);
+    }
+    /* 6 staples total: each 1-bit is -1, each 0-bit is +1 */
+    return 6 - 2 * neg_staples;
+}
+
+void z2_packed_update_color(Z2PackedField *f, int mu, int parity, uint64_t seed,
+                            uint64_t sweep, const uint64_t thresh[7], uint8_t *flip_log) {
+    const Lattice4D *lat = &f->lat;
+    uint32_t color = (uint32_t)(mu * 2 + parity);
+    memset(f->flip_mask, 0, f->n_words * sizeof(uint64_t));
+
+    size_t log_idx = 0;
+    for (size_t site = 0; site < lat->vol; ++site) {
+        int c[4];
+        lattice4d_coords(lat, site, c);
+        if (lattice4d_parity(c) != parity) continue;
+
+        size_t link_idx = site * 4 + (size_t)mu;
+        int u = z2_packed_get_bit(f, link_idx) ? -1 : 1;
+        int stap = z2_packed_staple_sum(f, site, mu);
+        int dS = 2 * u * stap;
+        int k = (dS / 4) + 3;
+        uint64_t r = lattice_rng_word(seed, sweep, color, (uint64_t)site);
+        bool accept = (thresh[k] == UINT64_MAX) || (r < thresh[k]);
+        if (accept) {
+            f->flip_mask[link_idx >> 6] |= (1ULL << (link_idx & 63));
+        }
+        if (flip_log) {
+            flip_log[log_idx++] = accept ? 1 : 0;
+        }
+    }
+
+    /* Single-writer merged flip-mask store */
+    for (size_t w = 0; w < f->n_words; ++w) {
+        f->bits[w] ^= f->flip_mask[w];
+    }
+}
+
+void z2_packed_sweep(Z2PackedField *f, uint64_t seed, uint64_t sweep, const uint64_t thresh[7]) {
+    for (int mu = 0; mu < 4; ++mu) {
+        for (int parity = 0; parity < 2; ++parity) {
+            z2_packed_update_color(f, mu, parity, seed, sweep, thresh, NULL);
+        }
+    }
+}
