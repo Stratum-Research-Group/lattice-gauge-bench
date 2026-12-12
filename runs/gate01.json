@@ -10,5 +10,5 @@
   "empirical_accept_probs_b044": [1.000000, 1.000000, 1.000000, 1.000000, 0.171745, 0.029658, 0.000000],
   "tail_check_ok": true,
   "action_diff_ok": true,
-  "wall_time_sec": 30.7487
+  "wall_time_sec": 29.7957
 }

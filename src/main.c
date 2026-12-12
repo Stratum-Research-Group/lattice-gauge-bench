@@ -18,6 +18,7 @@ int main(int argc, char **argv) {
     double beta = 0.44;
     int Lt = 8, Lx = 8, Ly = 8, Lz = 8;
     uint64_t seed = 42;
+    uint64_t therm = 200;
     uint64_t sweeps = 100;
 
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -31,6 +32,7 @@ int main(int argc, char **argv) {
             }
         }
         else if (strcmp(argv[i], "--seed") == 0) seed = strtoull(argv[i + 1], NULL, 10);
+        else if (strcmp(argv[i], "--therm") == 0) therm = strtoull(argv[i + 1], NULL, 10);
         else if (strcmp(argv[i], "--sweeps") == 0) sweeps = strtoull(argv[i + 1], NULL, 10);
     }
 
@@ -44,16 +46,15 @@ int main(int argc, char **argv) {
     double t0 = now_sec();
     double mean_p = 0.0;
     double sum_p = 0.0;
-    uint64_t burn = sweeps > 100 ? 50 : 0;
     uint64_t meas_cnt = 0;
     const char *isa = "scalar";
 
     if (strcmp(backend, "scalar") == 0) {
         Z2ScalarField f;
         if (!z2_scalar_init(&f, Lt, Lx, Ly, Lz, 1)) return 1;
-        for (uint64_t sw = 0; sw < sweeps; ++sw) {
+        for (uint64_t sw = 0; sw < therm + sweeps; ++sw) {
             z2_scalar_sweep(&f, seed, sw, thresh);
-            if (sw >= burn) { sum_p += z2_scalar_mean_plaquette(&f); meas_cnt++; }
+            if (sw >= therm) { sum_p += z2_scalar_mean_plaquette(&f); meas_cnt++; }
         }
         mean_p = z2_scalar_mean_plaquette(&f);
         z2_scalar_free(&f);
@@ -62,9 +63,9 @@ int main(int argc, char **argv) {
         Z2PackedField f;
         if (!z2_packed_init(&f, Lt, Lx, Ly, Lz, 1, force_scalar)) return 1;
         isa = (f.popcnt_mode == Z2_POPCNT_AVX512) ? "avx512vpopcntdq" : "packed_scalar";
-        for (uint64_t sw = 0; sw < sweeps; ++sw) {
+        for (uint64_t sw = 0; sw < therm + sweeps; ++sw) {
             z2_packed_sweep(&f, seed, sw, thresh);
-            if (sw >= burn) { sum_p += z2_packed_mean_plaquette(&f); meas_cnt++; }
+            if (sw >= therm) { sum_p += z2_packed_mean_plaquette(&f); meas_cnt++; }
         }
         mean_p = z2_packed_mean_plaquette(&f);
         z2_packed_free(&f);
@@ -72,7 +73,7 @@ int main(int argc, char **argv) {
 
     double avg_p = meas_cnt > 0 ? sum_p / (double)meas_cnt : mean_p;
     double elapsed = now_sec() - t0;
-    printf("group=%s backend=%s isa=%s shape=%dx%dx%dx%d beta=%.6f sweeps=%llu avg_plaq=%.8f final_plaq=%.8f wall_sec=%.4f\n",
-           group, backend, isa, Lt, Lx, Ly, Lz, beta, (unsigned long long)sweeps, avg_p, mean_p, elapsed);
+    printf("group=%s backend=%s isa=%s shape=%dx%dx%dx%d beta=%.6f therm=%llu meas=%llu avg_plaq=%.8f final_plaq=%.8f wall_sec=%.4f\n",
+           group, backend, isa, Lt, Lx, Ly, Lz, beta, (unsigned long long)therm, (unsigned long long)meas_cnt, avg_p, mean_p, elapsed);
     return 0;
 }

@@ -56,11 +56,14 @@ bool z2_packed_init(Z2PackedField *f, int Lt, int Lx, int Ly, int Lz, int init_v
     if (!lattice4d_init(&f->lat, Lt, Lx, Ly, Lz)) return false;
     size_t n_links = 4 * f->lat.vol;
     f->n_words = (n_links + 63) / 64;
+    f->p_words = (6 * f->lat.vol + 63) / 64;
     f->bits = (uint64_t *)calloc(f->n_words, sizeof(uint64_t));
     f->flip_mask = (uint64_t *)calloc(f->n_words, sizeof(uint64_t));
-    if (!f->bits || !f->flip_mask) {
+    f->p_bits = (uint64_t *)calloc(f->p_words, sizeof(uint64_t));
+    if (!f->bits || !f->flip_mask || !f->p_bits) {
         free(f->bits);
         free(f->flip_mask);
+        free(f->p_bits);
         return false;
     }
     if (init_val < 0) {
@@ -75,16 +78,16 @@ bool z2_packed_init(Z2PackedField *f, int Lt, int Lx, int Ly, int Lz, int init_v
 void z2_packed_free(Z2PackedField *f) {
     free(f->bits);
     free(f->flip_mask);
+    free(f->p_bits);
     f->bits = NULL;
     f->flip_mask = NULL;
+    f->p_bits = NULL;
 }
 
 int64_t z2_packed_total_plaquette_sum(const Z2PackedField *f) {
     const Lattice4D *lat = &f->lat;
     size_t n_plaq = 6 * lat->vol;
-    size_t p_words = (n_plaq + 63) / 64;
-    uint64_t *p_bits = (uint64_t *)calloc(p_words, sizeof(uint64_t));
-    if (!p_bits) return 0;
+    memset(f->p_bits, 0, f->p_words * sizeof(uint64_t));
 
     size_t pidx = 0;
     for (size_t site = 0; site < lat->vol; ++site) {
@@ -97,14 +100,13 @@ int64_t z2_packed_total_plaquette_sum(const Z2PackedField *f) {
                 uint64_t b2 = z2_packed_get_bit(f, x_nu * 4 + mu);
                 uint64_t b3 = z2_packed_get_bit(f, site * 4 + nu);
                 uint64_t pb = b0 ^ b1 ^ b2 ^ b3;
-                p_bits[pidx >> 6] |= (pb << (pidx & 63));
+                f->p_bits[pidx >> 6] |= (pb << (pidx & 63));
                 pidx++;
             }
         }
     }
 
-    uint64_t neg_count = popcnt_words(p_bits, p_words, f->popcnt_mode);
-    free(p_bits);
+    uint64_t neg_count = popcnt_words(f->p_bits, f->p_words, f->popcnt_mode);
     return (int64_t)n_plaq - 2 * (int64_t)neg_count;
 }
 
@@ -163,7 +165,7 @@ void z2_packed_update_color(Z2PackedField *f, int mu, int parity, uint64_t seed,
         }
     }
 
-    /* Single-writer merged flip-mask store */
+    /* Merge flip mask into packed link words (single-threaded: loop above is scalar) */
     for (size_t w = 0; w < f->n_words; ++w) {
         f->bits[w] ^= f->flip_mask[w];
     }

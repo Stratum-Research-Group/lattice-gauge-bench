@@ -14,7 +14,9 @@ typedef struct {
     Lattice4D lat;
     uint64_t *bits;      /* 1 bit per link: 0 => +1, 1 => -1; length n_words */
     uint64_t *flip_mask; /* scratch flip mask per color update; length n_words */
+    uint64_t *p_bits;    /* hoisted scratch for plaquette XORs; length p_words */
     size_t n_words;      /* (4 * lat.vol + 63) / 64 */
+    size_t p_words;      /* (6 * lat.vol + 63) / 64 */
     Z2PopcntMode popcnt_mode;
 } Z2PackedField;
 

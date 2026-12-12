@@ -3,8 +3,8 @@
 #include <stdlib.h>
 #include <math.h>
 
-bool z2_scalar_init(Z2ScalarField *f, int Lt, int Lx, int Lz_unused, int Lz, int init_val) {
-    if (!lattice4d_init(&f->lat, Lt, Lx, Lz_unused, Lz)) return false;
+bool z2_scalar_init(Z2ScalarField *f, int Lt, int Lx, int Ly, int Lz, int init_val) {
+    if (!lattice4d_init(&f->lat, Lt, Lx, Ly, Lz)) return false;
     f->links = (int8_t *)malloc(4 * f->lat.vol * sizeof(int8_t));
     if (!f->links) return false;
     int8_t v = (init_val >= 0) ? 1 : -1;
