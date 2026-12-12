@@ -54,14 +54,16 @@ static void init_vb_from_branches(double *Vb, size_t n_bins, size_t V, double p_
     for (size_t b = 0; b < n_bins; ++b) {
         double Q = 2.0 * (double)b - six_V;
         double v = 0.0;
-        if (Q > q_left_ramp && Q < q_right_ramp && q_right_ramp > q_left_ramp) {
+        if (Q <= q_dis || Q >= q_ord) {
+            v = 0.0;
+        } else if (Q > q_left_ramp && Q < q_right_ramp && q_right_ramp > q_left_ramp) {
             double t = (Q - q_left_ramp) / (q_right_ramp - q_left_ramp);
             v = v_left + t * (v_right - v_left);
         } else {
             double g1 = exp(-0.5 * pow((Q - q_dis) / sd_q, 2.0));
             double g2 = exp(-0.5 * pow((Q - q_ord) / sd_q, 2.0));
             double g = g1 + g2;
-            v = (g > 1e-300) ? -log(g) : 700.0;
+            v = (g > 1e-300) ? -log(g) : v_left;
         }
         Vb[b] = v;
         if (v > vmax) vmax = v;
@@ -96,7 +98,7 @@ int main(int argc, char **argv) {
     }
 
     size_t V = (size_t)L * (size_t)L * (size_t)L * (size_t)L;
-    size_t n_bins = 3 * V + 1;
+    size_t n_bins = 6 * V + 1;
     int64_t six_V = 6 * (int64_t)V;
 
     double *Vb = (double *)calloc(n_bins, sizeof(double));
@@ -153,8 +155,14 @@ int main(int argc, char **argv) {
         for (int w = 0; w < 4; ++w) z2_packed_free(&walkers[w]);
 
         double max_dVb = 0.0, vmin = 1e300, vmax = -1e300;
+        const int smooth_r = 16;
         for (size_t b = 0; b < n_bins; ++b) {
-            double d = log((double)H_pass[b] + 1.0);
+            size_t lo = (b > (size_t)smooth_r) ? (b - (size_t)smooth_r) : 0;
+            size_t hi = (b + (size_t)smooth_r < n_bins) ? (b + (size_t)smooth_r) : (n_bins - 1);
+            double h_sum = 0.0;
+            for (size_t j = lo; j <= hi; ++j) h_sum += (double)H_pass[j];
+            double h_avg = h_sum / (double)(hi - lo + 1);
+            double d = log(h_avg + 1.0);
             if (d > max_dVb) max_dVb = d;
             Vb[b] -= d;
             if (Vb[b] < vmin) vmin = Vb[b];
