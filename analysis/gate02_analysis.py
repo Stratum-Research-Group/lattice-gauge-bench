@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Phase 2 Analysis: 4D Z2 Transition Location, Jump Monotonicity, and chi_max ~ V Scaling.
+Phase 2 Analysis: 4D Z2 Transition Location, Void Rule, Passage/Round-Trip Counting,
+Jump Monotonicity, and chi_max ~ V Scaling.
 """
 import argparse
 import csv
@@ -24,25 +25,58 @@ def blocked_mean_se(xs, block_size=10):
     return (mean, math.sqrt(var))
 
 
-def count_passages(rep_series, p_low=0.80, p_high=0.88):
-    total = 0
-    for seq in rep_series.values():
+def count_passages_and_round_trips(rep_rows, sorted_betas, p_low, p_high):
+    """F18: count band crossings only between consecutive rows of same replica at same beta,
+    and count beta-space round trips (bottom slot -> top slot -> bottom slot)."""
+    passages = 0
+    total_transitions = 0
+    excluded_beta_drift = 0
+    round_trips = 0
+    n_betas = len(sorted_betas)
+    beta_to_idx = {b: i for i, b in enumerate(sorted_betas)}
+
+    for seq in rep_rows.values():
         state = None
-        for p in seq:
-            if p < p_low:
-                if state == "high":
-                    total += 1
-                state = "low"
-            elif p > p_high:
-                if state == "low":
-                    total += 1
-                state = "high"
-    return total
+        rt_state = None
+        prev_beta = None
+        for beta, p in seq:
+            if prev_beta is not None:
+                total_transitions += 1
+                if abs(beta - prev_beta) > 1e-12:
+                    excluded_beta_drift += 1
+                    state = None
+                else:
+                    if p < p_low:
+                        if state == "high":
+                            passages += 1
+                        state = "low"
+                    elif p > p_high:
+                        if state == "low":
+                            passages += 1
+                        state = "high"
+            else:
+                if p < p_low:
+                    state = "low"
+                elif p > p_high:
+                    state = "high"
+            prev_beta = beta
+
+            if n_betas >= 2:
+                idx = beta_to_idx.get(beta, -1)
+                if idx == 0:
+                    if rt_state == "top":
+                        round_trips += 1
+                    rt_state = "bottom"
+                elif idx == n_betas - 1:
+                    rt_state = "top"
+
+    excl_frac = (excluded_beta_drift / total_transitions) if total_transitions > 0 else 0.0
+    return passages, round_trips, excl_frac
 
 
-def analyze_volume(csv_path: Path):
+def analyze_volume(csv_path: Path, min_passages: int):
     by_beta = defaultdict(list)
-    by_rep = defaultdict(list)
+    rep_rows = defaultdict(list)
     L_val = None
     with open(csv_path, "r") as f:
         r = csv.DictReader(f)
@@ -52,14 +86,18 @@ def analyze_volume(csv_path: Path):
             p = float(row["mean_plaq"])
             rep = int(row["replica"])
             by_beta[beta].append(p)
-            by_rep[rep].append(p)
+            rep_rows[rep].append((beta, p))
 
     V = L_val ** 4
     n_plaq = 6 * V
+    sorted_betas = sorted(by_beta.keys())
+    grid_step = min((sorted_betas[i + 1] - sorted_betas[i] for i in range(len(sorted_betas) - 1)), default=0.0)
+    beta_res = 0.5 * grid_step
+    ladder_str = f"{sorted_betas[0]:.5f}..{sorted_betas[-1]:.5f}"
+
     rows = []
     chi_max = -1.0
-    beta_chi_max = None
-    for beta in sorted(by_beta.keys()):
+    for beta in sorted_betas:
         ps = by_beta[beta]
         m, se_m = blocked_mean_se(ps, block_size=10)
         p2 = [x * x for x in ps]
@@ -67,47 +105,70 @@ def analyze_volume(csv_path: Path):
         chi = n_plaq * max(0.0, m2 - m * m)
         if chi > chi_max:
             chi_max = chi
-            beta_chi_max = beta
-        rows.append({"L": L_val, "beta": beta, "mean_plaq": m, "se_plaq": se_m, "chi": chi, "n": len(ps), "ladder": f"{min(by_beta.keys()):.5f}..{max(by_beta.keys()):.5f}"})
+        rows.append({
+            "L": L_val, "beta": beta, "mean_plaq": m, "se_plaq": se_m,
+            "chi": chi, "n": len(ps), "ladder": ladder_str, "status": "PENDING"
+        })
 
-    # Equal-peak-weight / susceptibility-peak estimate near coexistence
-    # Split around midpoint of min/max mean_plaq in fine scan [0.434, 0.447]
     fine = [r for r in rows if 0.434 <= r["beta"] <= 0.447]
     p_mid = 0.5 * (min(r["mean_plaq"] for r in fine) + max(r["mean_plaq"] for r in fine))
     low_ps = [p for r in fine for p in by_beta[r["beta"]] if p < p_mid]
     high_ps = [p for r in fine for p in by_beta[r["beta"]] if p >= p_mid]
-    m_low, se_low = blocked_mean_se(low_ps, block_size=10)
-    m_high, se_high = blocked_mean_se(high_ps, block_size=10)
+    m_low, e_low = blocked_mean_se(low_ps, block_size=10)
+    m_high, e_high = blocked_mean_se(high_ps, block_size=10)
     jump = m_high - m_low
-    se_jump = math.sqrt(se_low ** 2 + se_high ** 2)
-    sep_sigma = jump / se_jump if se_jump > 0 else 0.0
+    se_jump = math.sqrt(e_low ** 2 + e_high ** 2)
+    within_phase_sep = jump / se_jump if se_jump > 0 else 0.0
 
-    # Estimate beta_pc(L) by interpolating where fraction(p >= p_mid) == 0.5
-    fracs = []
-    for r in fine:
-        ps = by_beta[r["beta"]]
-        frac = sum(1 for p in ps if p >= p_mid) / len(ps)
-        fracs.append((r["beta"], frac))
-    beta_pc = beta_chi_max
+    fracs = [(r["beta"], sum(1 for p in by_beta[r["beta"]] if p >= p_mid) / len(by_beta[r["beta"]])) for r in fine]
+    beta_pc = None
+    beta_pc_method = "unbracketed"
     for i in range(len(fracs) - 1):
         b0, f0 = fracs[i]
         b1, f1 = fracs[i + 1]
         if (f0 <= 0.5 <= f1) or (f1 <= 0.5 <= f0):
             if abs(f1 - f0) > 1e-12:
                 beta_pc = b0 + (0.5 - f0) * (b1 - b0) / (f1 - f0)
+                beta_pc_method = "equal_weight_interp"
                 break
 
-    passages = count_passages(by_rep, p_low=m_low + 0.2 * jump, p_high=m_high - 0.2 * jump)
+    passages, round_trips, excl_frac = count_passages_and_round_trips(
+        rep_rows, sorted_betas, p_low=m_low + 0.2 * jump, p_high=m_high - 0.2 * jump
+    )
+
+    void_reasons = []
+    if passages < min_passages:
+        void_reasons.append(f"passages={passages}<{min_passages}")
+    if round_trips < 1:
+        void_reasons.append("round_trips=0")
+    if beta_pc is None:
+        void_reasons.append("unbracketed_crossing")
+
+    status = "VOID" if void_reasons else "PASS"
+    for r in rows:
+        r["status"] = status
+
     return {
         "L": L_val,
         "V": V,
-        "beta_pc": beta_pc,
-        "chi_max": chi_max,
-        "chi_max_over_V": chi_max / V,
+        "status": status,
+        "void_reason": "; ".join(void_reasons) if void_reasons else None,
+        "beta_pc": None if status == "VOID" else beta_pc,
+        "beta_pc_grid_step": grid_step,
+        "beta_pc_resolution": beta_res,
+        "beta_pc_method": beta_pc_method,
+        "chi_max": None if status == "VOID" else chi_max,
+        "chi_max_over_V": None if status == "VOID" else (chi_max / V),
+        "m_low": m_low,
+        "e_low": e_low,
+        "m_high": m_high,
+        "e_high": e_high,
         "jump": jump,
         "se_jump": se_jump,
-        "sep_sigma": sep_sigma,
+        "within_phase_separation": within_phase_sep,
         "passages": passages,
+        "round_trips": round_trips,
+        "excluded_beta_drift_frac": excl_frac,
         "rows": rows,
     }
 
@@ -123,36 +184,68 @@ def main():
     gates = json.loads(args.gates.read_text())["gate02"]
     beta_target = float(gates["beta_c_inf_target"])
     beta_tol = float(gates["beta_c_inf_tol"])
+    min_passages = int(gates["min_phase_passages"])
     jump_ratio = float(gates["jump_monotonicity_ratio"])
 
-    vols = [analyze_volume(p) for p in args.csvs]
+    vols = [analyze_volume(p, min_passages) for p in args.csvs]
     vols.sort(key=lambda v: v["L"])
 
     with open(args.out_csv, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["L", "beta", "mean_plaq", "se_plaq", "chi", "n", "ladder"])
+        w = csv.DictWriter(f, fieldnames=["L", "beta", "mean_plaq", "se_plaq", "chi", "n", "ladder", "status"])
         w.writeheader()
         for v in vols:
             for r in v["rows"]:
                 w.writerow(r)
 
-    summary = {"volumes": [{k: v[k] for k in v if k != "rows"} for v in vols]}
-    if len(vols) >= 2:
-        # Linear fit beta_pc(L) = beta_inf + c * L^(-4)
-        xs = [1.0 / (v["L"] ** 4) for v in vols]
-        ys = [v["beta_pc"] for v in vols]
-        mx = sum(xs) / len(xs)
-        my = sum(ys) / len(ys)
-        denom = sum((x - mx) ** 2 for x in xs)
-        slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / denom if denom > 0 else 0.0
+    non_void = [v for v in vols if v["status"] != "VOID"]
+    summary = {
+        "volumes": [{k: v[k] for k in v if k != "rows"} for v in vols],
+        "fit_volumes_used": [v["L"] for v in non_void],
+    }
+
+    fit_void_reason = None
+    if len(non_void) < 2:
+        fit_void_reason = f"fewer_than_2_non_void_volumes ({len(non_void)})"
+    else:
+        max_res = max(v["beta_pc_resolution"] for v in non_void)
+        for i in range(len(non_void)):
+            for j in range(i + 1, len(non_void)):
+                if abs(non_void[i]["beta_pc"] - non_void[j]["beta_pc"]) <= max_res:
+                    fit_void_reason = f"duplicate_beta_pc_within_resolution (L={non_void[i]['L']}, L={non_void[j]['L']})"
+
+    if fit_void_reason is not None:
+        summary["status"] = "VOID"
+        summary["void_reason"] = fit_void_reason
+        summary["beta_c_inf_extrap"] = None
+        summary["beta_c_inf_within_tol"] = False
+    else:
+        xs = [1.0 / (v["L"] ** 4) for v in non_void]
+        ys = [v["beta_pc"] for v in non_void]
+        n = len(xs)
+        mx = sum(xs) / n
+        my = sum(ys) / n
+        sxx = sum((x - mx) ** 2 for x in xs)
+        slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx > 0 else 0.0
         beta_inf = my - slope * mx
+        resids = [y - (beta_inf + slope * x) for x, y in zip(xs, ys)]
+        dof = max(0, n - 2)
+        s2 = sum(r * r for r in resids) / dof if dof > 0 else 0.0
+        slope_se = math.sqrt(s2 / sxx) if (dof > 0 and sxx > 0) else None
         summary["beta_c_inf_extrap"] = beta_inf
         summary["beta_c_inf_diff"] = abs(beta_inf - beta_target)
         summary["beta_c_inf_within_tol"] = summary["beta_c_inf_diff"] <= beta_tol
-        summary["chi_max_monotone"] = all(vols[i]["chi_max"] < vols[i + 1]["chi_max"] for i in range(len(vols) - 1))
-        summary["jump_monotone_08"] = all(
-            vols[i + 1]["jump"] >= jump_ratio * vols[i]["jump"]
-            for i in range(len(vols) - 1)
+        summary["fit_slope"] = slope
+        summary["fit_slope_se"] = slope_se
+        summary["fit_dof"] = dof
+        summary["fit_residuals"] = {str(v["L"]): r for v, r in zip(non_void, resids)}
+        summary["chi_max_monotone"] = all(non_void[i]["chi_max"] < non_void[i + 1]["chi_max"] for i in range(len(non_void) - 1))
+        summary["jump_within_ratio_band_95"] = all(
+            (non_void[i + 1]["jump"] + 1.96 * non_void[i + 1]["se_jump"]) >= jump_ratio * (non_void[i]["jump"] - 1.96 * non_void[i]["se_jump"])
+            and (non_void[i + 1]["jump"] - 1.96 * non_void[i + 1]["se_jump"]) <= (1.0 / jump_ratio) * (non_void[i]["jump"] + 1.96 * non_void[i]["se_jump"])
+            for i in range(len(non_void) - 1)
         )
+        summary["status"] = "PASS" if (summary["beta_c_inf_within_tol"] and summary["chi_max_monotone"] and summary["jump_within_ratio_band_95"]) else "STOP"
+        summary["void_reason"] = None
 
     with open(args.out_json, "w") as f:
         json.dump(summary, f, indent=2)
