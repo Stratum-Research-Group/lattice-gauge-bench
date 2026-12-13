@@ -1,0 +1,373 @@
+{
+  "gate": "gate05",
+  "group": "SU(2)",
+  "git_commit": "edb0bf5caf419e4a1bab47d922348a2eddcb95a0",
+  "su2_config_sha256": "2e07dba58c3d8a42d54a92ac7b5e88e9d6cae9c690c8149edf72f3b3d13bb2dc",
+  "beta": 2.427,
+  "volumes": [
+    [
+      16,
+      16,
+      16,
+      16
+    ],
+    [
+      16,
+      20,
+      20,
+      20
+    ]
+  ],
+  "sweeps": {
+    "16^4": 12800,
+    "16x20^3": 24000
+  },
+  "tau_int": {
+    "16^4_plaquette": 1.8641029012534702,
+    "16^4_smeared_torelon_sq": 1.2458530335993807,
+    "16x20^3_plaquette": 1.6381188320707314,
+    "16x20^3_smeared_torelon_sq": 1.169545976017242
+  },
+  "measurements": {
+    "primary_ansatz": "Nambu-Goto: a*E_w(L) = (a^2*sigma)*L*sqrt(1 - 2*pi/(3*(a^2*sigma)*L^2))",
+    "secondary_ansatz": "Luscher: a*E_w(L) = (a^2*sigma)*L - pi/(3*L)",
+    "16^4": {
+      "Lt": 16,
+      "L": 16,
+      "n_meas": 6400,
+      "meas_stride": 2,
+      "tau_int_sweeps": {
+        "plaquette": 1.8641029012534702,
+        "smeared_torelon_sq": 1.2458530335993807
+      },
+      "n_ind_torelon": 5137.0425141638325,
+      "meff_table_torelon": [
+        {
+          "t": 0,
+          "meff_cosh": 0.8801467549138771,
+          "meff_cosh_se": 0.0040363145030705705,
+          "meff_log": 0.8801430682643819,
+          "meff_log_se": 0.004036516528949182
+        },
+        {
+          "t": 1,
+          "meff_cosh": 0.8362009434517232,
+          "meff_cosh_se": 0.009786298127150702,
+          "meff_log": 0.8361653176510963,
+          "meff_log_se": 0.009790320429094288
+        },
+        {
+          "t": 2,
+          "meff_cosh": 0.8059714957480144,
+          "meff_cosh_se": 0.02524568221869397,
+          "meff_log": 0.8057185720556916,
+          "meff_log_se": 0.02530642853956316
+        },
+        {
+          "t": 3,
+          "meff_cosh": 0.7938274592960899,
+          "meff_cosh_se": 0.040447822668300576,
+          "meff_log": 0.7924400741056083,
+          "meff_log_se": 0.0408636629247618
+        },
+        {
+          "t": 4,
+          "meff_cosh": 0.6742393837260712,
+          "meff_cosh_se": 0.08341553264609801,
+          "meff_log": 0.6614225684841204,
+          "meff_log_se": 0.08908195312752588
+        },
+        {
+          "t": 5,
+          "meff_cosh": 0.6800651759261864,
+          "meff_cosh_se": 0.13488858971482634,
+          "meff_log": 0.633045083453728,
+          "meff_log_se": 0.15465347406417937
+        },
+        {
+          "t": 6,
+          "meff_cosh": 0.5805884902730982,
+          "meff_cosh_se": 0.20526845970879248,
+          "meff_log": 0.4017135342125736,
+          "meff_log_se": 0.23090918876241193
+        },
+        {
+          "t": 7,
+          "meff_cosh": 1.21704653053167,
+          "meff_cosh_se": 0.604966937214488,
+          "meff_log": 0.6079437897711978,
+          "meff_log_se": 0.5119138742942801
+        }
+      ],
+      "a_Ew": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 3,
+        "n_slices": 3,
+        "mass": 0.8303910880341187,
+        "se": 0.010268517999085186,
+        "rel_se": 0.012365881747834075,
+        "max_slice_pull_sigma": 0.9672779715187089,
+        "chi2_diag": 2.105235861056042,
+        "chi2_ndf_diag": 1.052617930528021
+      },
+      "a_sqrt_sigma_nambu_goto": {
+        "value": 0.23696205626752223,
+        "se": 0.0013499332186996083,
+        "rel_se": 0.00569683281772158
+      },
+      "a_sqrt_sigma_luscher": {
+        "value": 0.23662218500490212,
+        "se": 0.0013560635201842108,
+        "rel_se": 0.005730922990826567
+      },
+      "ng_vs_luscher_systematic": {
+        "abs_diff": 0.0003398712626201117,
+        "rel_diff": 0.00143428558974188
+      }
+    },
+    "16^4_a_m0_for_clearance": {
+      "found": true,
+      "t_start": 1,
+      "t_end": 4,
+      "n_slices": 4,
+      "mass": 0.8658954634501781,
+      "se": 0.018548311403565994,
+      "rel_se": 0.021420959211011305,
+      "max_slice_pull_sigma": 0.5981479272770612,
+      "chi2_diag": 0.6179488600580869,
+      "chi2_ndf_diag": 0.20598295335269565
+    },
+    "16x20^3": {
+      "Lt": 16,
+      "L": 20,
+      "n_meas": 12000,
+      "meas_stride": 2,
+      "tau_int_sweeps": {
+        "plaquette": 1.6381188320707314,
+        "smeared_torelon_sq": 1.169545976017242
+      },
+      "n_ind_torelon": 10260.39184954888,
+      "meff_table_torelon": [
+        {
+          "t": 0,
+          "meff_cosh": 1.150876443578114,
+          "meff_cosh_se": 0.004441555288468793,
+          "meff_log": 1.1508763530606732,
+          "meff_log_se": 0.004441560829726809
+        },
+        {
+          "t": 1,
+          "meff_cosh": 1.0930247472829788,
+          "meff_cosh_se": 0.01051517007950777,
+          "meff_log": 1.0930229612021671,
+          "meff_log_se": 0.010515390801519238
+        },
+        {
+          "t": 2,
+          "meff_cosh": 1.1089988641582589,
+          "meff_cosh_se": 0.035332770248320676,
+          "meff_log": 1.1089852610681474,
+          "meff_log_se": 0.03533741666654824
+        },
+        {
+          "t": 3,
+          "meff_cosh": 1.1902930934527198,
+          "meff_cosh_se": 0.10783805239204938,
+          "meff_log": 1.190226668807809,
+          "meff_log_se": 0.10789360144870123
+        },
+        {
+          "t": 4,
+          "meff_cosh": 1.0550654550276182,
+          "meff_cosh_se": 0.30152645635773223,
+          "meff_log": 1.0535016194096856,
+          "meff_log_se": 0.30419023292232833
+        },
+        {
+          "t": 5,
+          "meff_cosh": 1.002217579246134,
+          "meff_cosh_se": 0.9016714814458354,
+          "meff_log": 0.9866695048961508,
+          "meff_log_se": 0.9478137206200302
+        },
+        {
+          "t": 6,
+          "meff_cosh": 0.9009162461920777,
+          "meff_cosh_se": null,
+          "meff_log": 0.7750581614731307,
+          "meff_log_se": null
+        },
+        {
+          "t": 7,
+          "meff_cosh": null,
+          "meff_cosh_se": null,
+          "meff_log": null,
+          "meff_log_se": null
+        }
+      ],
+      "a_Ew": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 4,
+        "n_slices": 4,
+        "mass": 1.0951110527196481,
+        "se": 0.010977470318912885,
+        "rel_se": 0.010024070427972525,
+        "max_slice_pull_sigma": 0.8826387218774474,
+        "chi2_diag": 0.990549887930867,
+        "chi2_ndf_diag": 0.33018329597695567
+      },
+      "a_sqrt_sigma_nambu_goto": {
+        "value": 0.2396582922819208,
+        "se": 0.0011437464076346283,
+        "rel_se": 0.004772404896756871
+      },
+      "a_sqrt_sigma_luscher": {
+        "value": 0.23952775729333312,
+        "se": 0.0011456765561319844,
+        "rel_se": 0.0047830638464541435
+      },
+      "ng_vs_luscher_systematic": {
+        "abs_diff": 0.00013053498858767165,
+        "rel_diff": 0.0005446712790313865
+      }
+    },
+    "shared_ensemble_R0_beta_2427_L20": {
+      "m0_over_sqrt_sigma": 3.551773850698311,
+      "se_jk": 0.0641609690989061,
+      "rel_se": 0.01806448602753564,
+      "offset_vs_continuum_3781_pct": -6.062579986820654,
+      "note": "Out-of-sample coarse calibration point (~5.5% below continuum 3.781); excluded from continuum fit."
+    }
+  },
+  "thresholds_copied": {
+    "match_max_sigma": 3.0,
+    "a_sqrt_sigma_rel_se_max": 0.01,
+    "max_ng_vs_luscher_rel_diff": 0.01,
+    "noninteracting_clearance_min_sigma": 3.0,
+    "spectroscopy_min_n_ind": 100,
+    "meff_min_plateau_slices": 3,
+    "meff_plateau_max_sigma": 1.0,
+    "published_a_sqrt_sigma_L16": 0.239,
+    "published_a_sqrt_sigma_L16_err": 0.0008,
+    "published_a_sqrt_sigma_L20": 0.24013,
+    "published_a_sqrt_sigma_L20_err": 0.00041
+  },
+  "checks": [
+    {
+      "name": "torelon_min_n_ind_16^4",
+      "value": 5137.0425141638325,
+      "sigma": 33.333333333333336,
+      "sigma_multiple": 154.11127542491496,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "torelon_meff_plateau_flatness_16^4",
+      "value": 0.9672779715187089,
+      "sigma": 1.0,
+      "sigma_multiple": 0.9672779715187089,
+      "limit_sigma": 1.0,
+      "pass": true
+    },
+    {
+      "name": "torelon_meff_min_slices_16^4",
+      "value": 3.0,
+      "sigma": 1.0,
+      "sigma_multiple": 3.0,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "a_sqrt_sigma_rel_se_16^4",
+      "value": 0.00569683281772158,
+      "sigma": 0.0033333333333333335,
+      "sigma_multiple": 1.709049845316474,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "ng_vs_luscher_rel_diff_16^4",
+      "value": 0.00143428558974188,
+      "sigma": 0.0033333333333333335,
+      "sigma_multiple": 0.430285676922564,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "published_a_sqrt_sigma_match_16^4",
+      "value": 0.0020379437324777594,
+      "sigma": 0.0015691780316295166,
+      "sigma_multiple": 1.2987332803540794,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "noninteracting_ditorelon_clearance_16^4",
+      "value": 0.7948867126180592,
+      "sigma": 0.027673266946889413,
+      "sigma_multiple": 28.72399251391631,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "torelon_min_n_ind_16x20^3",
+      "value": 10260.39184954888,
+      "sigma": 33.333333333333336,
+      "sigma_multiple": 307.8117554864664,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "torelon_meff_plateau_flatness_16x20^3",
+      "value": 0.8826387218774474,
+      "sigma": 1.0,
+      "sigma_multiple": 0.8826387218774474,
+      "limit_sigma": 1.0,
+      "pass": true
+    },
+    {
+      "name": "torelon_meff_min_slices_16x20^3",
+      "value": 4.0,
+      "sigma": 1.0,
+      "sigma_multiple": 4.0,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "a_sqrt_sigma_rel_se_16x20^3",
+      "value": 0.004772404896756871,
+      "sigma": 0.0033333333333333335,
+      "sigma_multiple": 1.4317214690270612,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "ng_vs_luscher_rel_diff_16x20^3",
+      "value": 0.0005446712790313865,
+      "sigma": 0.0033333333333333335,
+      "sigma_multiple": 0.16340138370941593,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "published_a_sqrt_sigma_match_16x20^3",
+      "value": 0.00047170771807922285,
+      "sigma": 0.0012150126933399162,
+      "sigma_multiple": 0.3882327490608826,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "noninteracting_ditorelon_clearance_16x20^3",
+      "value": 1.3390100498093571,
+      "sigma": 0.026366190145555662,
+      "sigma_multiple": 50.785116940191045,
+      "limit_sigma": 3.0,
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "failed_criteria": []
+}

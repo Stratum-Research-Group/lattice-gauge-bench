@@ -1,0 +1,527 @@
+{
+  "gate": "gate04",
+  "group": "SU(2)",
+  "git_commit": "edb0bf5caf419e4a1bab47d922348a2eddcb95a0",
+  "su2_config_sha256": "2e07dba58c3d8a42d54a92ac7b5e88e9d6cae9c690c8149edf72f3b3d13bb2dc",
+  "beta": 2.427,
+  "volumes": [
+    [
+      16,
+      14,
+      14,
+      14
+    ],
+    [
+      16,
+      20,
+      20,
+      20
+    ]
+  ],
+  "sweeps": {
+    "16x14^3": 28000,
+    "16x20^3": 24000
+  },
+  "tau_int": {
+    "16x14^3_plaquette": 1.8062176633567735,
+    "16x14^3_spatial_polyakov": 1.0673180479597968,
+    "16x14^3_smeared_a1_loop": 2.024485030645089,
+    "16x20^3_plaquette": 1.6381188320707314,
+    "16x20^3_spatial_polyakov": 1.0,
+    "16x20^3_smeared_a1_loop": 1.9611456376789023
+  },
+  "measurements": {
+    "note": "Fixed-spacing A1++ validation at beta=2.427; excluded from continuum fit per configs/su2.json.",
+    "two_volume_role": "contamination_and_excited_state_bug_detector_null_test_not_wrapping_measurement",
+    "wrapping_exponent_source": "Luscher, Commun. Math. Phys. 104 (1986) 177, Eq. 1.4: exp(-(sqrt(3)/2)*m*L); cubic 0++->0+++0++ coupling lambda unmeasured, shift <0.04% on m*L>=11.8 even at lambda/m=50",
+    "16x14^3": {
+      "Lt": 16,
+      "L": 14,
+      "n_meas": 14000,
+      "meas_stride": 2,
+      "total_post_burnin_sweeps": 28000,
+      "burn_in_sweeps": 400,
+      "smear_steps": [
+        4,
+        10,
+        20
+      ],
+      "alpha_ape": 0.5,
+      "tau_int_sweeps": {
+        "plaquette": 1.8062176633567735,
+        "spatial_polyakov": 1.0673180479597968,
+        "smeared_a1_loop": 2.024485030645089
+      },
+      "tau_int_meas_units_smeared_a1": 1.0122425153225445,
+      "n_ind_spectroscopy": 6915.338858069496,
+      "plaquette_mean": 0.6364315022018954,
+      "median_sweep_ms": 32.61785049107857,
+      "median_meas_ms": 33.25206149020232,
+      "t0": 0,
+      "t_ref": 1,
+      "eigenvalues_t_ref": [
+        0.1974914871136014,
+        0.10754065306586394,
+        0.08295328251418395,
+        0.051816603963202944,
+        0.017477502270904586
+      ],
+      "mode_overlaps": [
+        {
+          "contractible_subspace_r2": 0.9988911754324981,
+          "contractible_max_op_corr": 0.9634105185481444,
+          "winding_pair_subspace_r2": 0.12846649914455927,
+          "winding_pair_max_op_corr": 0.3571030247067567,
+          "contractible_coeff_frac": 0.9951790571484768,
+          "winding_pair_coeff_frac": 0.00482094285152321
+        },
+        {
+          "contractible_subspace_r2": 0.6263965088876644,
+          "contractible_max_op_corr": 0.5882175778991966,
+          "winding_pair_subspace_r2": 0.7011974439350692,
+          "winding_pair_max_op_corr": 0.8366900448854053,
+          "contractible_coeff_frac": 0.25103448322663696,
+          "winding_pair_coeff_frac": 0.748965516773363
+        },
+        {
+          "contractible_subspace_r2": 0.6312771018132907,
+          "contractible_max_op_corr": 0.4799412901055852,
+          "winding_pair_subspace_r2": 0.26093163769865474,
+          "winding_pair_max_op_corr": 0.48947282829188876,
+          "contractible_coeff_frac": 0.4852346398457863,
+          "winding_pair_coeff_frac": 0.5147653601542138
+        },
+        {
+          "contractible_subspace_r2": 0.9592043605557743,
+          "contractible_max_op_corr": 0.5577636934993649,
+          "winding_pair_subspace_r2": 0.045562117089913784,
+          "winding_pair_max_op_corr": 0.12530796289599536,
+          "contractible_coeff_frac": 0.9733834659768567,
+          "winding_pair_coeff_frac": 0.02661653402314329
+        },
+        {
+          "contractible_subspace_r2": 0.030128357183522025,
+          "contractible_max_op_corr": 0.046814421234890304,
+          "winding_pair_subspace_r2": 0.9609147086099534,
+          "winding_pair_max_op_corr": 0.829181792683782,
+          "contractible_coeff_frac": 0.02659852515027049,
+          "winding_pair_coeff_frac": 0.9734014748497295
+        }
+      ],
+      "glueball_mode_index": 0,
+      "pair_mode_index_joint": 1,
+      "pair_extraction_source": "joint_gevp_mode_1",
+      "meff_table_0pp": [
+        {
+          "t": 0,
+          "meff_cosh": 0.9289145167819131,
+          "meff_cosh_se": 0.0041559775927968775,
+          "meff_log": 0.9289126182322573,
+          "meff_log_se": 0.004156085008910305
+        },
+        {
+          "t": 1,
+          "meff_cosh": 0.8710977135435092,
+          "meff_cosh_se": 0.013630775215960568,
+          "meff_log": 0.8710739111792386,
+          "meff_log_se": 0.013634526163522287
+        },
+        {
+          "t": 2,
+          "meff_cosh": 0.8626192154635681,
+          "meff_cosh_se": 0.026528585859576896,
+          "meff_log": 0.8624718318185258,
+          "meff_log_se": 0.026566007870371527
+        },
+        {
+          "t": 3,
+          "meff_cosh": 0.9023181761446355,
+          "meff_cosh_se": 0.07645009265004647,
+          "meff_log": 0.9017061514776021,
+          "meff_log_se": 0.0768170342419371
+        },
+        {
+          "t": 4,
+          "meff_cosh": 0.8056621099348689,
+          "meff_cosh_se": 0.18223994972781063,
+          "meff_log": 0.7993254400991961,
+          "meff_log_se": 0.18863756618927194
+        },
+        {
+          "t": 5,
+          "meff_cosh": 0.6976321685571991,
+          "meff_cosh_se": 0.28425320649380426,
+          "meff_log": 0.6531496006684607,
+          "meff_log_se": 0.32321778800551765
+        },
+        {
+          "t": 6,
+          "meff_cosh": 0.3582536462942948,
+          "meff_cosh_se": 0.44422778753596626,
+          "meff_log": 0.17448726632799008,
+          "meff_log_se": 0.3769119766512552
+        },
+        {
+          "t": 7,
+          "meff_cosh": 1.0200685744353688,
+          "meff_cosh_se": 0.8675705089994878,
+          "meff_log": 0.449148653819187,
+          "meff_log_se": 0.6709220520065899
+        }
+      ],
+      "a_m0_cosh": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 4,
+        "n_slices": 4,
+        "mass": 0.86985907047567,
+        "se": 0.013988596477910011,
+        "rel_se": 0.0160814515278441,
+        "max_slice_pull_sigma": 0.42457902330541847,
+        "chi2_diag": 0.3870949247158372,
+        "chi2_ndf_diag": 0.12903164157194572
+      },
+      "a_m0_log_crosscheck": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 4,
+        "n_slices": 4,
+        "mass": 0.8697850883479391,
+        "se": 0.013990102620672941,
+        "rel_se": 0.016084551009313806,
+        "max_slice_pull_sigma": 0.41554667457125294,
+        "chi2_diag": 0.39691297613515175,
+        "chi2_ndf_diag": 0.1323043253783839
+      },
+      "a_E_pair": {
+        "found": false,
+        "t_start": 1,
+        "t_end": 2,
+        "n_slices": 2,
+        "mass": 1.3999970159641675,
+        "se": 0.04885526652490365,
+        "rel_se": 0.03489669332706213,
+        "max_slice_pull_sigma": 1.5352403737213476,
+        "chi2_diag": 2.5931205217747637,
+        "chi2_ndf_diag": 2.5931205217747637
+      },
+      "interacting_pair_clearance": {
+        "diff_aEpair_minus_am0": 0.5301379454884975,
+        "se_diff_jk": 0.05194502162488362,
+        "sigma_multiple": 10.205750790072662
+      }
+    },
+    "16x20^3": {
+      "Lt": 16,
+      "L": 20,
+      "n_meas": 12000,
+      "meas_stride": 2,
+      "total_post_burnin_sweeps": 24000,
+      "burn_in_sweeps": 400,
+      "smear_steps": [
+        4,
+        10,
+        20
+      ],
+      "alpha_ape": 0.5,
+      "tau_int_sweeps": {
+        "plaquette": 1.6381188320707314,
+        "spatial_polyakov": 1.0,
+        "smeared_a1_loop": 1.9611456376789023
+      },
+      "tau_int_meas_units_smeared_a1": 0.9805728188394511,
+      "n_ind_spectroscopy": 6118.872443457336,
+      "plaquette_mean": 0.6364384632625323,
+      "median_sweep_ms": 94.76053700200282,
+      "median_meas_ms": 93.97382551105693,
+      "t0": 0,
+      "t_ref": 1,
+      "eigenvalues_t_ref": [
+        0.20144384729279058,
+        0.10589430716174704,
+        0.05341863992069385,
+        0.04685135893355734,
+        0.01988458237482132,
+        0.0032701785882627587
+      ],
+      "mode_overlaps": [
+        {
+          "contractible_subspace_r2": 0.9999401190986861,
+          "contractible_max_op_corr": 0.953573367943926,
+          "winding_pair_subspace_r2": 0.039527818379702526,
+          "winding_pair_max_op_corr": 0.19677236856209687,
+          "contractible_coeff_frac": 0.9990422007058996,
+          "winding_pair_coeff_frac": 0.0009577992941004436
+        },
+        {
+          "contractible_subspace_r2": 0.9994825551932918,
+          "contractible_max_op_corr": 0.6253145149070719,
+          "winding_pair_subspace_r2": 0.04237225737350477,
+          "winding_pair_max_op_corr": 0.19308000938828584,
+          "contractible_coeff_frac": 0.9988987964377093,
+          "winding_pair_coeff_frac": 0.0011012035622907103
+        },
+        {
+          "contractible_subspace_r2": 0.7418650302553087,
+          "contractible_max_op_corr": 0.5186409955533606,
+          "winding_pair_subspace_r2": 0.29583751237441136,
+          "winding_pair_max_op_corr": 0.5434513016746049,
+          "contractible_coeff_frac": 0.7094055562043311,
+          "winding_pair_coeff_frac": 0.290594443795669
+        },
+        {
+          "contractible_subspace_r2": 0.28934312808471774,
+          "contractible_max_op_corr": 0.30010037011984386,
+          "winding_pair_subspace_r2": 0.6385014372246642,
+          "winding_pair_max_op_corr": 0.7865487487412659,
+          "contractible_coeff_frac": 0.35408936821802334,
+          "winding_pair_coeff_frac": 0.6459106317819766
+        },
+        {
+          "contractible_subspace_r2": 0.014224787551601717,
+          "contractible_max_op_corr": 0.025298559615556784,
+          "winding_pair_subspace_r2": 0.9833051845721721,
+          "winding_pair_max_op_corr": 0.7372495907552484,
+          "contractible_coeff_frac": 0.011016408688166134,
+          "winding_pair_coeff_frac": 0.9889835913118338
+        },
+        {
+          "contractible_subspace_r2": 0.0007003343501720478,
+          "contractible_max_op_corr": 0.012668041019055304,
+          "winding_pair_subspace_r2": 0.9986062786277686,
+          "winding_pair_max_op_corr": 0.908063613297102,
+          "contractible_coeff_frac": 0.0013605342561355753,
+          "winding_pair_coeff_frac": 0.9986394657438644
+        }
+      ],
+      "glueball_mode_index": 0,
+      "pair_mode_index_joint": 3,
+      "pair_extraction_source": "joint_gevp_mode_3",
+      "meff_table_0pp": [
+        {
+          "t": 0,
+          "meff_cosh": 0.9090999161493547,
+          "meff_cosh_se": 0.006338653304560576,
+          "meff_log": 0.9090974293570356,
+          "meff_log_se": 0.006338867280392878
+        },
+        {
+          "t": 1,
+          "meff_cosh": 0.8504757541471784,
+          "meff_cosh_se": 0.012360449078968565,
+          "meff_log": 0.85044554141851,
+          "meff_log_se": 0.01236473834828361
+        },
+        {
+          "t": 2,
+          "meff_cosh": 0.8435913152729182,
+          "meff_cosh_se": 0.03283328036356209,
+          "meff_log": 0.84341454473635,
+          "meff_log_se": 0.03288846889930811
+        },
+        {
+          "t": 3,
+          "meff_cosh": 0.8906521133492367,
+          "meff_cosh_se": 0.06716314325021104,
+          "meff_log": 0.8899833715860669,
+          "meff_log_se": 0.06750844367308477
+        },
+        {
+          "t": 4,
+          "meff_cosh": 1.002975294777856,
+          "meff_cosh_se": 0.21966392794421322,
+          "meff_log": 1.0008708780983444,
+          "meff_log_se": 0.22231383144224173
+        },
+        {
+          "t": 5,
+          "meff_cosh": 3.307158497108645,
+          "meff_cosh_se": null,
+          "meff_log": 3.307156701159348,
+          "meff_log_se": null
+        },
+        {
+          "t": 6,
+          "meff_cosh": null,
+          "meff_cosh_se": null,
+          "meff_log": null,
+          "meff_log_se": null
+        },
+        {
+          "t": 7,
+          "meff_cosh": null,
+          "meff_cosh_se": null,
+          "meff_log": null,
+          "meff_log_se": null
+        }
+      ],
+      "a_m0_cosh": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 4,
+        "n_slices": 4,
+        "mass": 0.8512120556299392,
+        "se": 0.014599882341345875,
+        "rel_se": 0.0171518744885976,
+        "max_slice_pull_sigma": 0.6908883063698075,
+        "chi2_diag": 0.8795838328202414,
+        "chi2_ndf_diag": 0.2931946109400805
+      },
+      "a_m0_log_crosscheck": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 4,
+        "n_slices": 4,
+        "mass": 0.8511228848222574,
+        "se": 0.014601381936766907,
+        "rel_se": 0.017155433365907156,
+        "max_slice_pull_sigma": 0.6735882887025512,
+        "chi2_diag": 0.843015349673686,
+        "chi2_ndf_diag": 0.28100511655789534
+      },
+      "a_E_pair": {
+        "found": true,
+        "t_start": 1,
+        "t_end": 2,
+        "n_slices": 2,
+        "mass": 2.50371992655174,
+        "se": 0.29257527523080484,
+        "rel_se": 0.11685623145307451,
+        "max_slice_pull_sigma": 0.7098321097063607,
+        "chi2_diag": 0.5223998923196604,
+        "chi2_ndf_diag": 0.5223998923196604
+      },
+      "interacting_pair_clearance": {
+        "diff_aEpair_minus_am0": 1.6525078709218008,
+        "se_diff_jk": 0.292760617379605,
+        "sigma_multiple": 5.6445702489385505
+      }
+    },
+    "two_volume_diff": {
+      "abs_diff": 0.018647014845730836,
+      "combined_se": 0.02021972788647116,
+      "sigma_multiple": 0.9222188819962996
+    }
+  },
+  "thresholds_copied": {
+    "match_max_sigma": 3.0,
+    "a_m0_rel_se_max": 0.02,
+    "spectroscopy_min_n_ind": 100,
+    "meff_min_plateau_slices": 3,
+    "meff_plateau_max_sigma": 1.0,
+    "interacting_ditorelon_pair_min_sigma": 3.0,
+    "two_volume_contamination_max_sigma": 3.0,
+    "published_a_m0_L14": 0.854,
+    "published_a_m0_L14_err": 0.008,
+    "published_a_m0_L20": 0.8469,
+    "published_a_m0_L20_err": 0.0076
+  },
+  "checks": [
+    {
+      "name": "spectroscopy_min_n_ind_16x14^3",
+      "value": 6915.338858069496,
+      "sigma": 33.333333333333336,
+      "sigma_multiple": 207.46016574208488,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "meff_plateau_flatness_16x14^3",
+      "value": 0.42457902330541847,
+      "sigma": 1.0,
+      "sigma_multiple": 0.42457902330541847,
+      "limit_sigma": 1.0,
+      "pass": true
+    },
+    {
+      "name": "meff_plateau_min_slices_16x14^3",
+      "value": 4.0,
+      "sigma": 1.0,
+      "sigma_multiple": 4.0,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "a_m0_rel_se_16x14^3",
+      "value": 0.0160814515278441,
+      "sigma": 0.006666666666666667,
+      "sigma_multiple": 2.4122177291766147,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "published_a_m0_match_16x14^3",
+      "value": 0.015859070475670034,
+      "sigma": 0.016114615459941833,
+      "sigma_multiple": 0.9841420364694994,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "interacting_winding_pair_clearance_16x14^3",
+      "value": 0.5301379454884975,
+      "sigma": 0.05194502162488362,
+      "sigma_multiple": 10.205750790072662,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "spectroscopy_min_n_ind_16x20^3",
+      "value": 6118.872443457336,
+      "sigma": 33.333333333333336,
+      "sigma_multiple": 183.56617330372006,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "meff_plateau_flatness_16x20^3",
+      "value": 0.6908883063698075,
+      "sigma": 1.0,
+      "sigma_multiple": 0.6908883063698075,
+      "limit_sigma": 1.0,
+      "pass": true
+    },
+    {
+      "name": "meff_plateau_min_slices_16x20^3",
+      "value": 4.0,
+      "sigma": 1.0,
+      "sigma_multiple": 4.0,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "a_m0_rel_se_16x20^3",
+      "value": 0.0171518744885976,
+      "sigma": 0.006666666666666667,
+      "sigma_multiple": 2.57278117328964,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "published_a_m0_match_16x20^3",
+      "value": 0.004312055629939193,
+      "sigma": 0.016459543261620083,
+      "sigma_multiple": 0.26197905746230077,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "interacting_winding_pair_clearance_16x20^3",
+      "value": 1.6525078709218008,
+      "sigma": 0.292760617379605,
+      "sigma_multiple": 5.6445702489385505,
+      "limit_sigma": 3.0,
+      "pass": true
+    },
+    {
+      "name": "two_volume_contamination_null_test_L20_vs_L14",
+      "value": 0.018647014845730836,
+      "sigma": 0.02021972788647116,
+      "sigma_multiple": 0.9222188819962996,
+      "limit_sigma": 3.0,
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "failed_criteria": []
+}

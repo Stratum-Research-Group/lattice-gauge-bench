@@ -1,0 +1,142 @@
+#include "su2_measure.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <omp.h>
+
+/* Binary measurement format (SU2M v1):
+ * Header:
+ *   char magic[8] = "SU2MV001";
+ *   int32_t Lt, L, n_meas, meas_stride, burn_in, n_or;
+ *   int32_t smear_steps[3];
+ *   double beta, alpha_ape;
+ * Per measurement k = 0..n_meas-1:
+ *   double plaquette;
+ *   double poly_unsmeared_mean;
+ *   double sweep_ms;
+ *   double meas_ms;
+ *   double a1_ops[15 * Lt];
+ *   double e1_ops[9 * Lt];
+ *   double e2_ops[9 * Lt];
+ *   double poly_odd[9 * Lt];
+ */
+
+int main(int argc, char **argv) {
+    if (argc < 13) {
+        fprintf(stderr,
+                "Usage: %s <Lt> <L> <beta> <n_or> <burn_in> <n_meas> <meas_stride> "
+                "<s0> <s1> <s2> <alpha_ape> <seed> <out.bin>\n",
+                argv[0]);
+        return 1;
+    }
+
+    int Lt = atoi(argv[1]);
+    int L = atoi(argv[2]);
+    double beta = atof(argv[3]);
+    int n_or = atoi(argv[4]);
+    int burn_in = atoi(argv[5]);
+    int n_meas = atoi(argv[6]);
+    int stride = atoi(argv[7]);
+    int smear_steps[3] = {atoi(argv[8]), atoi(argv[9]), atoi(argv[10])};
+    double alpha_ape = atof(argv[11]);
+    uint64_t seed = strtoull(argv[12], NULL, 0);
+    const char *out_path = (argc >= 14) ? argv[13] : "su2_meas.bin";
+
+    if (smear_steps[0] < 1 || smear_steps[1] <= smear_steps[0] || smear_steps[2] <= smear_steps[1]) {
+        fprintf(stderr, "smear_steps must satisfy 1 <= s0 < s1 < s2\n");
+        return 1;
+    }
+
+    SU2Field32 f;
+    if (!su2_field32_init(&f, Lt, L, L, L, false, seed)) {
+        fprintf(stderr, "Failed to init SU2Field32 %dx%d^3\n", Lt, L);
+        return 1;
+    }
+
+    SU2SmearWorkspace ws;
+    if (!su2_smear_workspace_init(&ws, Lt, L, L, L)) {
+        fprintf(stderr, "Failed to init SU2SmearWorkspace\n");
+        su2_field32_free(&f);
+        return 1;
+    }
+
+    SU2SliceOps ops;
+    if (!su2_slice_ops_init(&ops, Lt)) {
+        fprintf(stderr, "Failed to init SU2SliceOps\n");
+        su2_smear_workspace_free(&ws);
+        su2_field32_free(&f);
+        return 1;
+    }
+
+    FILE *fp = fopen(out_path, "wb");
+    if (!fp) {
+        fprintf(stderr, "Cannot open %s\n", out_path);
+        su2_slice_ops_free(&ops);
+        su2_smear_workspace_free(&ws);
+        su2_field32_free(&f);
+        return 1;
+    }
+
+    const char magic[8] = {'S', 'U', '2', 'M', 'V', '0', '0', '1'};
+    int32_t hdr_i[9] = {Lt, L, n_meas, stride, burn_in, n_or, smear_steps[0], smear_steps[1], smear_steps[2]};
+    double hdr_d[2] = {beta, alpha_ape};
+    if (fwrite(magic, 1, 8, fp) != 8 ||
+        fwrite(hdr_i, sizeof(int32_t), 9, fp) != 9 ||
+        fwrite(hdr_d, sizeof(double), 2, fp) != 2) {
+        fprintf(stderr, "Failed writing header\n");
+        fclose(fp);
+        return 1;
+    }
+
+    uint64_t sw_idx = 0;
+    double t_burn0 = omp_get_wtime();
+    for (int b = 0; b < burn_in; ++b) {
+        su2_field32_sweep(&f, beta, n_or, seed, sw_idx++);
+    }
+    double t_burn1 = omp_get_wtime();
+    printf("[su2_run] %dx%d^3 beta=%.4f: burn-in %d sweeps done in %.2fs\n",
+           Lt, L, beta, burn_in, t_burn1 - t_burn0);
+    fflush(stdout);
+
+    for (int m = 0; m < n_meas; ++m) {
+        double ts0 = omp_get_wtime();
+        for (int k = 0; k < stride; ++k) {
+            su2_field32_sweep(&f, beta, n_or, seed, sw_idx++);
+        }
+        double ts1 = omp_get_wtime();
+
+        double plaq = su2_field32_mean_plaquette(&f);
+        double poly_mean = su2_field32_spatial_polyakov_mean(&f, NULL);
+        su2_measure_smeared_ops(&f, &ws, smear_steps, alpha_ape, &ops);
+        double ts2 = omp_get_wtime();
+
+        double meta[4] = {
+            plaq,
+            poly_mean,
+            (ts1 - ts0) * 1000.0 / (double)stride,
+            (ts2 - ts1) * 1000.0
+        };
+
+        if (fwrite(meta, sizeof(double), 4, fp) != 4 ||
+            fwrite(ops.a1_ops, sizeof(double), (size_t)(15 * Lt), fp) != (size_t)(15 * Lt) ||
+            fwrite(ops.e1_ops, sizeof(double), (size_t)(9 * Lt), fp) != (size_t)(9 * Lt) ||
+            fwrite(ops.e2_ops, sizeof(double), (size_t)(9 * Lt), fp) != (size_t)(9 * Lt) ||
+            fwrite(ops.poly_odd, sizeof(double), (size_t)(9 * Lt), fp) != (size_t)(9 * Lt)) {
+            fprintf(stderr, "Failed writing record %d\n", m);
+            fclose(fp);
+            return 1;
+        }
+
+        if ((m + 1) % 500 == 0 || m == n_meas - 1) {
+            printf("[su2_run] %dx%d^3 meas %d/%d: plaq=%.7f sw=%.2fms meas=%.2fms\n",
+                   Lt, L, m + 1, n_meas, plaq, meta[2], meta[3]);
+            fflush(stdout);
+        }
+    }
+
+    fclose(fp);
+    su2_slice_ops_free(&ops);
+    su2_smear_workspace_free(&ws);
+    su2_field32_free(&f);
+    return 0;
+}
