@@ -152,8 +152,12 @@ def analyze_volume(csv_path: Path, min_round_trips: int, fine_min: float, fine_m
     passages, round_trips, excl_frac, same_beta_pairs = count_passages_and_round_trips(
         rep_rows, sorted_betas, p_low=m_low + 0.2 * jump, p_high=m_high - 0.2 * jump
     )
-    # N5(a): distinct plaquette fraction per replica (catches frozen dynamics)
+    # N5(a) + F1: distinct plaquette fraction & consecutive unchanged fraction per replica
     distinct_plaq_frac = min(len(set(p for _, p in seq)) / max(1, len(seq)) for seq in rep_rows.values())
+    max_unchanged_frac = max(
+        sum(1 for i in range(1, len(seq)) if abs(seq[i][1] - seq[i - 1][1]) < 1e-12) / max(1, len(seq) - 1)
+        for seq in rep_rows.values()
+    )
     # N5(b): cross-beta phase passages per replica
     cross_beta_passages = 0
     p_lo_th, p_hi_th = m_low + 0.2 * jump, m_high - 0.2 * jump
@@ -170,6 +174,8 @@ def analyze_volume(csv_path: Path, min_round_trips: int, fine_min: float, fine_m
     void_reasons = []
     if distinct_plaq_frac < min_distinct_frac:
         void_reasons.append(f"frozen_dynamics(distinct_frac={distinct_plaq_frac:.4f}<{min_distinct_frac})")
+    if max_unchanged_frac >= 0.50:
+        void_reasons.append(f"frozen_dynamics(unchanged_frac={max_unchanged_frac:.4f}>=0.50)")
     if chi_max < min_chi_max:
         void_reasons.append(f"chi_max={chi_max:.2f}<{min_chi_max}")
     if round_trips < min_round_trips and cross_beta_passages < 10:

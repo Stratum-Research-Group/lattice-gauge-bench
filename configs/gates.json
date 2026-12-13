@@ -31,13 +31,14 @@
     "beta_c_fit_min_dof": 1,
     "beta_c_fit_se_max": 0.0001,
     "beta_c_inf_target": 0.4406868,
-    "beta_c_inf_tol": 0.005,
+    "beta_c_inf_tol": 0.0001,
     "min_round_trips": 10,
     "jump_monotonicity_ratio": 0.8,
     "fine_beta_min": 0.434,
     "fine_beta_max": 0.447,
     "min_distinct_plaq_frac": 0.05,
-    "min_chi_max": 10.0
+    "min_chi_max": 10.0,
+    "max_unchanged_plaq_frac": 0.5
   },
   "gate03": {
     "description": "SU(2) quaternion sweep & timing",

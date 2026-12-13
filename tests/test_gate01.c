@@ -60,9 +60,9 @@ static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_
         uint64_t trials[7] = {0}, accepts[7] = {0};
         uint8_t *log = (uint8_t *)malloc(f.lat.half_vol);
         for (uint64_t sw = 0; sw < 200000ULL; ++sw) {
-            /* Re-initialize to deterministic state each sweep so all 7 k-buckets are populated */
+            /* F9: vary configuration with sweep index so all 7 k-buckets are populated */
             for (size_t i = 0; i < 4 * f.lat.vol; ++i) {
-                f.links[i] = (splitmix64_hash(0x9999ULL + i) & 1ULL) ? 1 : -1;
+                f.links[i] = (splitmix64_hash(0x9999ULL + sw * 1024ULL + i) & 1ULL) ? 1 : -1;
             }
             /* Tally expected bucket before update */
             size_t idx = 0;
@@ -86,7 +86,7 @@ static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_
         z2_scalar_free(&f);
 
         for (int k = 0; k < 7; ++k) {
-            if (trials[k] == 0) continue;
+            if (trials[k] == 0) { ok = 0; continue; }
             double p = (k <= 3) ? 1.0 : exp(-beta * (double)((k - 3) * 4));
             double phat = (double)accepts[k] / (double)trials[k];
             emp_probs_out[bi][k] = phat;
@@ -160,7 +160,7 @@ int main(int argc, char **argv) {
     z2_precompute_thresholds(0.44, thresh);
     const uint64_t seed = 0xCAFEBABE12345678ULL;
 
-    for (int s = 0; s < 3; ++s) {
+    for (int s = 0; s < 3 && s < GATE01_MIN_SHAPES; ++s) {
         int Lt = shapes[s][0], Lx = shapes[s][1], Ly = shapes[s][2], Lz = shapes[s][3], sweeps = shapes[s][4];
         Z2ScalarField sc;
         Z2PackedField pk_auto, pk_scal;
