@@ -97,7 +97,7 @@ static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_
             } else {
                 double z = fabs(phat - p) / sqrt(p * (1.0 - p) / (double)trials[k]);
                 if (z > max_z) max_z = z;
-                if (z >= 3.0) ok = 0;
+                if (z >= GATE01_EMP_MAX_Z) ok = 0;
             }
         }
     }

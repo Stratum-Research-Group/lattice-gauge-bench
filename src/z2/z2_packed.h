@@ -15,6 +15,8 @@ typedef struct {
     uint64_t *bits;      /* 1 bit per link: 0 => +1, 1 => -1; length n_words */
     uint64_t *flip_mask; /* scratch flip mask per color update; length n_words */
     uint64_t *p_bits;    /* hoisted scratch for plaquette XORs; length p_words */
+    uint32_t *nbr;       /* precomputed 8 neighbors per site (+0..+3, -0..-3) */
+    uint8_t  *parity;    /* precomputed site parity (0 or 1) */
     size_t n_words;      /* (4 * lat.vol + 63) / 64 */
     size_t p_words;      /* (6 * lat.vol + 63) / 64 */
     Z2PopcntMode popcnt_mode;

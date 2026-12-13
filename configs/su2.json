@@ -1,0 +1,133 @@
+{
+  "spec_version": "2026-12-13-su2-sector-v1",
+  "status": "preregistered_before_src_su2",
+  "group": "SU(2)",
+  "action": "Wilson_plaquette_beta_4_over_g2",
+  "source_reference": "Athenodorou & Teper, JHEP 12 (2021) 082 (arXiv:2106.00364), Tables 1, 22, 29",
+  "beta_set": [2.427, 2.509, 2.600, 2.700],
+  "continuum_fit_betas": [2.509, 2.600, 2.700],
+  "excluded_validation_beta": 2.427,
+  "uniform_sigma_multiplier": 3.0,
+  "false_alarm_note": "Uniform 3.0 sigma across every statistical, clearance, contamination, and subset-shift gate (0.0027 per two-sided Gaussian check, <0.5 expected false failures across the suite).",
+  "precision_prerequisites": {
+    "a_m0_rel_se_max": 0.02,
+    "a_sqrt_sigma_rel_se_max": 0.01,
+    "plaquette_min_n_ind": 200,
+    "spectroscopy_min_n_ind": 100,
+    "meff_min_plateau_slices": 3,
+    "meff_plateau_max_sigma": 1.0
+  },
+  "volume_and_stability_rules": {
+    "noninteracting_ditorelon_min_sigma": 3.0,
+    "interacting_ditorelon_pair_min_sigma": 3.0,
+    "two_volume_contamination_max_sigma": 3.0,
+    "two_volume_role": "contamination_and_excited_state_bug_detector_null_test_not_wrapping_measurement",
+    "wrapping_exponent_source": "Luscher, Commun. Math. Phys. 104 (1986) 177, Eq. 1.4: exp(-(sqrt(3)/2)*m*L); cubic 0++->0+++0++ coupling lambda unmeasured, shift <0.04% on m*L>=11.8 even at lambda/m=50"
+  },
+  "ci_provenance_rules": {
+    "config_path": "configs/su2.json",
+    "require_config_sha256_match": true,
+    "require_explicit_sigma_margins": true,
+    "require_literal_thresholds_copied": true,
+    "forbid_waivers_or_skips": true
+  },
+  "gate03": {
+    "description": "SU(2) quaternion heat-bath (Kennedy-Pendleton) + over-relaxation (1:4) kernel & ensemble sanity at beta=2.427",
+    "hb_to_or_ratio": [1, 4],
+    "beta": 2.427,
+    "sanity_spatial_Ls": [8, 10, 12],
+    "min_Lt_over_L": 2,
+    "published_anchor_box": [16, 20, 20, 20],
+    "published_plaquette": 0.6364293,
+    "published_plaquette_err": 0.0000046,
+    "plaquette_max_sigma": 3.0,
+    "require_tau_int_plaquette_and_polyakov": true,
+    "require_running_plaquette_plateau": true,
+    "kernel_invariants": {
+      "min_test_updates": 100000,
+      "max_quaternion_norm_err": 2e-06,
+      "max_fp32_fp64_staple_err": 1e-05,
+      "max_or_local_action_err": 1e-06,
+      "frozen_staple_alphas": [0.0, 1.0, 5.0, 15.0],
+      "max_ks_cdf_err": 0.01
+    }
+  },
+  "gate04": {
+    "description": "Fixed-spacing A1++ (0++) spectroscopy validation at beta=2.427 (never included in continuum fit)",
+    "beta": 2.427,
+    "boxes": [[16, 14, 14, 14], [16, 20, 20, 20]],
+    "ape_smearing_levels": 3,
+    "require_contractible_and_winding_pair_subbases": true,
+    "published_a_m0_L14": 0.854,
+    "published_a_m0_L14_err": 0.008,
+    "published_a_m0_L20": 0.8469,
+    "published_a_m0_L20_err": 0.0076,
+    "match_max_sigma": 3.0,
+    "a_m0_rel_se_max": 0.02
+  },
+  "gate05": {
+    "description": "Independent scale setting from Z2-odd spatial Polyakov-loop torelon at beta=2.427",
+    "beta": 2.427,
+    "boxes": [[16, 16, 16, 16], [16, 20, 20, 20]],
+    "primary_ansatz": "Nambu-Goto: a*E_w(L) = (a^2*sigma)*L*sqrt(1 - 2*pi/(3*(a^2*sigma)*L^2))",
+    "secondary_ansatz": "Luscher: a*E_w(L) = (a^2*sigma)*L - pi/(3*L)",
+    "max_ng_vs_luscher_rel_diff": 0.01,
+    "published_a_sqrt_sigma_L16": 0.2390,
+    "published_a_sqrt_sigma_L16_err": 0.0008,
+    "published_a_sqrt_sigma_L20": 0.24013,
+    "published_a_sqrt_sigma_L20_err": 0.00041,
+    "match_max_sigma": 3.0,
+    "a_sqrt_sigma_rel_se_max": 0.01,
+    "noninteracting_clearance_min_sigma": 3.0
+  },
+  "gate06": {
+    "description": "Fixed-spacing scaling-window benchmarks at beta=2.509 and beta=2.600 (clean stop point if 40^4 at 2.700 exceeds CPU budget)",
+    "couplings": {
+      "2.509": {
+        "boxes": [[20, 22, 22, 22], [20, 26, 26, 26]],
+        "published_plaquette": 0.6537214,
+        "published_plaquette_err": 0.0000010,
+        "published_a_sqrt_sigma": 0.18011,
+        "published_a_sqrt_sigma_err": 0.00022,
+        "published_a_m0": 0.6563,
+        "published_a_m0_err": 0.0056,
+        "published_a_m2_diagnostic": 0.964,
+        "published_a_m2_diagnostic_err": 0.013
+      },
+      "2.600": {
+        "boxes": [[30, 30, 30, 30], [30, 36, 36, 36]],
+        "published_plaquette": 0.6700089,
+        "published_plaquette_err": 0.0000005,
+        "published_a_sqrt_sigma": 0.13283,
+        "published_a_sqrt_sigma_err": 0.00030,
+        "published_a_m0": 0.5001,
+        "published_a_m0_err": 0.0041,
+        "published_a_m2_diagnostic": 0.733,
+        "published_a_m2_diagnostic_err": 0.009
+      }
+    },
+    "match_max_sigma": 3.0,
+    "budget_fallback_if_2700_declined": "STOP_AT_GATE06_WITH_VERIFIED_FIXED_SPACING_BENCHMARKS_NO_EXTRAPOLATION_THROUGH_2427"
+  },
+  "gate07": {
+    "description": "3-point 2-parameter O(a^2*sigma) linear continuum closure check on {2.509, 2.600, 2.700}",
+    "label": "closure_check_and_window_shift_test",
+    "fit_betas": [2.509, 2.600, 2.700],
+    "out_of_sample_unweighted_beta": 2.427,
+    "beta_2700_targets": {
+      "boxes": [[40, 40, 40, 40], [40, 48, 48, 48]],
+      "published_plaquette": 0.6855713,
+      "published_plaquette_err": 0.0000003,
+      "published_a_sqrt_sigma": 0.09737,
+      "published_a_sqrt_sigma_err": 0.00023,
+      "published_a_m0": 0.3652,
+      "published_a_m0_err": 0.0035
+    },
+    "dof": 1,
+    "published_R0": 3.781,
+    "published_R0_err": 0.023,
+    "R0_match_max_sigma": 3.0,
+    "drop_2509_hausman_shift_max_sigma": 3.0,
+    "require_residual_and_chi2_ndf_reported": true
+  }
+}

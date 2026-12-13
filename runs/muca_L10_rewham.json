@@ -1,0 +1,10 @@
+{
+  "mode": "MUCA_REWHAM",
+  "n_windows": 14,
+  "swap_attempts": 143000,
+  "swap_accepts": 63299,
+  "swap_accept_rate": 0.442650,
+  "slot_round_trips": 10,
+  "slot_mid_crossings": 40,
+  "pair_accept_rates": [0.392000, 0.503273, 0.441182, 0.431364, 0.398818, 0.411545, 0.490455, 0.477545, 0.418364, 0.458545, 0.499636, 0.334727, 0.497000]
+}
