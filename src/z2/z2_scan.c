@@ -18,6 +18,7 @@ int main(int argc, char **argv) {
     int sweeps = 2000;
     int therm = 200;
     uint64_t seed = 1337;
+    double single_beta = -1.0;
     const char *out_path = "runs/z2_L8_ts.csv";
 
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -25,6 +26,7 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--sweeps") == 0) sweeps = atoi(argv[i + 1]);
         else if (strcmp(argv[i], "--therm") == 0) therm = atoi(argv[i + 1]);
         else if (strcmp(argv[i], "--seed") == 0) seed = strtoull(argv[i + 1], NULL, 10);
+        else if (strcmp(argv[i], "--single-beta") == 0) single_beta = atof(argv[i + 1]);
         else if (strcmp(argv[i], "--out") == 0) out_path = argv[i + 1];
     }
 
@@ -53,7 +55,7 @@ int main(int argc, char **argv) {
             }
         }
         rep_beta_idx[r] = r;
-        z2_precompute_thresholds(betas[r], thresh[r]);
+        z2_precompute_thresholds(single_beta >= 0.0 ? single_beta : betas[r], thresh[r]);
     }
 
     FILE *fp = fopen(out_path, "w");
@@ -74,10 +76,13 @@ int main(int argc, char **argv) {
         if (sw >= therm) {
             for (int r = 0; r < n_rep; ++r) {
                 int bi = rep_beta_idx[r];
-                fprintf(fp, "%d,%d,%d,%.5f,%.8f\n",
-                        L, sw - therm, r, betas[bi], (double)plaq_sum[r] / n_plaq);
+                double b_used = (single_beta >= 0.0) ? single_beta : betas[bi];
+                fprintf(fp, "%d,%d,%d,%.8f,%.8f\n",
+                        L, sw - therm, r, b_used, (double)plaq_sum[r] / n_plaq);
             }
         }
+
+        if (single_beta >= 0.0) continue;
 
         /* Replica exchange between adjacent beta slots (even/odd parity) */
         int offset = sw & 1;

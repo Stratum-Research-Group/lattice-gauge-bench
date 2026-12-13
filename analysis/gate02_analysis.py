@@ -71,10 +71,11 @@ def count_passages_and_round_trips(rep_rows, sorted_betas, p_low, p_high):
                     rt_state = "top"
 
     excl_frac = (excluded_beta_drift / total_transitions) if total_transitions > 0 else 0.0
-    return passages, round_trips, excl_frac
+    same_beta_pairs = total_transitions - excluded_beta_drift
+    return passages, round_trips, excl_frac, same_beta_pairs
 
 
-def analyze_volume(csv_path: Path, min_passages: int):
+def analyze_volume(csv_path: Path, min_round_trips: int):
     by_beta = defaultdict(list)
     rep_rows = defaultdict(list)
     L_val = None
@@ -114,8 +115,22 @@ def analyze_volume(csv_path: Path, min_passages: int):
     p_mid = 0.5 * (min(r["mean_plaq"] for r in fine) + max(r["mean_plaq"] for r in fine))
     low_ps = [p for r in fine for p in by_beta[r["beta"]] if p < p_mid]
     high_ps = [p for r in fine for p in by_beta[r["beta"]] if p >= p_mid]
-    m_low, e_low = blocked_mean_se(low_ps, block_size=10)
-    m_high, e_high = blocked_mean_se(high_ps, block_size=10)
+    m_low = sum(low_ps) / len(low_ps) if low_ps else 0.0
+    m_high = sum(high_ps) / len(high_ps) if high_ps else 0.0
+
+    /* N9: per-replica branch means for e_low, e_high, se_jump */
+    rep_low_means = []
+    rep_high_means = []
+    fine_betas = {r["beta"] for r in fine}
+    for seq in rep_rows.values():
+        rl = [p for b, p in seq if b in fine_betas and p < p_mid]
+        rh = [p for b, p in seq if b in fine_betas and p >= p_mid]
+        if rl:
+            rep_low_means.append(sum(rl) / len(rl))
+        if rh:
+            rep_high_means.append(sum(rh) / len(rh))
+    e_low = math.sqrt(sum((x - m_low) ** 2 for x in rep_low_means) / (len(rep_low_means) * (len(rep_low_means) - 1))) if len(rep_low_means) > 1 else 0.0
+    e_high = math.sqrt(sum((x - m_high) ** 2 for x in rep_high_means) / (len(rep_high_means) * (len(rep_high_means) - 1))) if len(rep_high_means) > 1 else 0.0
     jump = m_high - m_low
     se_jump = math.sqrt(e_low ** 2 + e_high ** 2)
     within_phase_sep = jump / se_jump if se_jump > 0 else 0.0
@@ -132,15 +147,13 @@ def analyze_volume(csv_path: Path, min_passages: int):
                 beta_pc_method = "equal_weight_interp"
                 break
 
-    passages, round_trips, excl_frac = count_passages_and_round_trips(
+    passages, round_trips, excl_frac, same_beta_pairs = count_passages_and_round_trips(
         rep_rows, sorted_betas, p_low=m_low + 0.2 * jump, p_high=m_high - 0.2 * jump
     )
 
     void_reasons = []
-    if passages < min_passages:
-        void_reasons.append(f"passages={passages}<{min_passages}")
-    if round_trips < 1:
-        void_reasons.append("round_trips=0")
+    if round_trips < min_round_trips:
+        void_reasons.append(f"round_trips={round_trips}<{min_round_trips}")
     if beta_pc is None:
         void_reasons.append("unbracketed_crossing")
 
@@ -168,6 +181,7 @@ def analyze_volume(csv_path: Path, min_passages: int):
         "within_phase_separation": within_phase_sep,
         "passages": passages,
         "round_trips": round_trips,
+        "same_beta_pairs": same_beta_pairs,
         "excluded_beta_drift_frac": excl_frac,
         "rows": rows,
     }
@@ -184,10 +198,12 @@ def main():
     gates = json.loads(args.gates.read_text())["gate02"]
     beta_target = float(gates["beta_c_inf_target"])
     beta_tol = float(gates["beta_c_inf_tol"])
-    min_passages = int(gates["min_phase_passages"])
+    min_round_trips = int(gates.get("min_round_trips", 10))
     jump_ratio = float(gates["jump_monotonicity_ratio"])
+    fit_min_dof = int(gates.get("beta_c_fit_min_dof", 1))
+    fit_se_max = float(gates.get("beta_c_fit_se_max", 1e-4))
 
-    vols = [analyze_volume(p, min_passages) for p in args.csvs]
+    vols = [analyze_volume(p, min_round_trips) for p in args.csvs]
     vols.sort(key=lambda v: v["L"])
 
     with open(args.out_csv, "w", newline="") as f:
@@ -231,21 +247,27 @@ def main():
         dof = max(0, n - 2)
         s2 = sum(r * r for r in resids) / dof if dof > 0 else 0.0
         slope_se = math.sqrt(s2 / sxx) if (dof > 0 and sxx > 0) else None
-        summary["beta_c_inf_extrap"] = beta_inf
-        summary["beta_c_inf_diff"] = abs(beta_inf - beta_target)
-        summary["beta_c_inf_within_tol"] = summary["beta_c_inf_diff"] <= beta_tol
-        summary["fit_slope"] = slope
-        summary["fit_slope_se"] = slope_se
-        summary["fit_dof"] = dof
-        summary["fit_residuals"] = {str(v["L"]): r for v, r in zip(non_void, resids)}
-        summary["chi_max_monotone"] = all(non_void[i]["chi_max"] < non_void[i + 1]["chi_max"] for i in range(len(non_void) - 1))
-        summary["jump_within_ratio_band_95"] = all(
-            (non_void[i + 1]["jump"] + 1.96 * non_void[i + 1]["se_jump"]) >= jump_ratio * (non_void[i]["jump"] - 1.96 * non_void[i]["se_jump"])
-            and (non_void[i + 1]["jump"] - 1.96 * non_void[i + 1]["se_jump"]) <= (1.0 / jump_ratio) * (non_void[i]["jump"] + 1.96 * non_void[i]["se_jump"])
-            for i in range(len(non_void) - 1)
-        )
-        summary["status"] = "PASS" if (summary["beta_c_inf_within_tol"] and summary["chi_max_monotone"] and summary["jump_within_ratio_band_95"]) else "STOP"
-        summary["void_reason"] = None
+        if dof < fit_min_dof or slope_se is None or slope_se > fit_se_max:
+            summary["status"] = "VOID"
+            summary["void_reason"] = f"fit_failed_dof_or_se (dof={dof}<{fit_min_dof} or slope_se={slope_se}>{fit_se_max})"
+            summary["beta_c_inf_extrap"] = None
+            summary["beta_c_inf_within_tol"] = False
+        else:
+            summary["beta_c_inf_extrap"] = beta_inf
+            summary["beta_c_inf_diff"] = abs(beta_inf - beta_target)
+            summary["beta_c_inf_within_tol"] = summary["beta_c_inf_diff"] <= beta_tol
+            summary["fit_slope"] = slope
+            summary["fit_slope_se"] = slope_se
+            summary["fit_dof"] = dof
+            summary["fit_residuals"] = {str(v["L"]): r for v, r in zip(non_void, resids)}
+            summary["chi_max_monotone"] = all(non_void[i]["chi_max"] < non_void[i + 1]["chi_max"] for i in range(len(non_void) - 1))
+            summary["jump_within_ratio_band_95"] = all(
+                (non_void[i + 1]["jump"] + 1.96 * non_void[i + 1]["se_jump"]) >= jump_ratio * (non_void[i]["jump"] - 1.96 * non_void[i]["se_jump"])
+                and (non_void[i + 1]["jump"] - 1.96 * non_void[i + 1]["se_jump"]) <= (1.0 / jump_ratio) * (non_void[i]["jump"] + 1.96 * non_void[i]["se_jump"])
+                for i in range(len(non_void) - 1)
+            )
+            summary["status"] = "PASS" if (summary["beta_c_inf_within_tol"] and summary["chi_max_monotone"] and summary["jump_within_ratio_band_95"]) else "STOP"
+            summary["void_reason"] = None
 
     with open(args.out_json, "w") as f:
         json.dump(summary, f, indent=2)

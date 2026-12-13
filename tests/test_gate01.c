@@ -13,7 +13,7 @@ static double wall_sec(void) {
     return (double)ts.tv_sec + 1e-9 * (double)ts.tv_nsec;
 }
 
-static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_out, double emp_probs_out[7]) {
+static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_out, double emp_probs_out[3][7]) {
     const double betas[3] = {GATE01_DB_BETA0, GATE01_DB_BETA1, GATE01_DB_BETA2};
     double max_err = 0.0;
     double max_z = 0.0;
@@ -34,7 +34,7 @@ static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_
                 double actual = (double)thresh[k] / 18446744073709551616.0;
                 double err = fabs(actual - target);
                 if (err > max_err) max_err = err;
-                if (err > 1e-15) ok = 0;
+                if (err > GATE01_DB_TOL) ok = 0;
             }
         }
 
@@ -43,8 +43,15 @@ static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_
             int u = (mask & 1) ? 1 : -1;
             int stap = 0;
             for (int j = 0; j < 6; ++j) stap += ((mask >> (j + 1)) & 1) ? 1 : -1;
-            int k = (2 * u * stap) / 4 + 3;
-            if (k <= 3 && thresh[k] != UINT64_MAX) ok = 0;
+            int dS = 2 * u * stap;
+            int k = dS / 4 + 3;
+            if (k <= 3) {
+                if (thresh[k] != UINT64_MAX) ok = 0;
+            } else {
+                double target = exp(-beta * (double)dS);
+                double actual = (double)thresh[k] / 18446744073709551616.0;
+                if (fabs(actual - target) > GATE01_DB_TOL) ok = 0;
+            }
         }
 
         /* (c) Empirical leg: 200,000 sweeps on fixed 4^4 configuration */
@@ -82,7 +89,7 @@ static int check_detailed_balance(double *thresh_max_err_out, double *emp_max_z_
             if (trials[k] == 0) continue;
             double p = (k <= 3) ? 1.0 : exp(-beta * (double)((k - 3) * 4));
             double phat = (double)accepts[k] / (double)trials[k];
-            if (bi == 1) emp_probs_out[k] = phat;
+            emp_probs_out[bi][k] = phat;
             if (p >= 1.0) {
                 if (accepts[k] != trials[k]) ok = 0;
             } else if (p <= 0.0) {
@@ -129,7 +136,7 @@ static int check_action_diff_periodic(int Lt, int Lx, int Ly, int Lz) {
 int main(void) {
     double t0 = wall_sec();
     double db_thresh_err = 0.0, db_emp_z = 0.0;
-    double emp_probs[7] = {0};
+    double emp_probs[3][7] = {{0}};
     int db_ok = check_detailed_balance(&db_thresh_err, &db_emp_z, emp_probs);
     int action_ok = check_action_diff_periodic(4, 4, 4, 4) &&
                     check_action_diff_periodic(6, 4, 4, 4);
@@ -145,6 +152,7 @@ int main(void) {
     int has_plaq_tail = 0;
     int has_link_tail = 0;
     int padding_zero_ok = 1;
+    size_t shape_n_words[3] = {0}, shape_links_mod64[3] = {0}, shape_plaq_mod64[3] = {0};
     Z2PopcntMode observed_mode = Z2_POPCNT_SCALAR;
 
     uint64_t thresh[7];
@@ -163,6 +171,9 @@ int main(void) {
         observed_mode = pk_auto.popcnt_mode;
         size_t n_links = 4 * sc.lat.vol;
         size_t n_plaq = 6 * sc.lat.vol;
+        shape_n_words[s] = pk_auto.n_words;
+        shape_links_mod64[s] = n_links % 64;
+        shape_plaq_mod64[s] = n_plaq % 64;
         if ((n_links % 64) != 0) has_link_tail = 1;
         if ((n_plaq % 64) != 0) has_plaq_tail = 1;
 
@@ -229,7 +240,12 @@ int main(void) {
             "  \"disagreements\": %llu,\n"
             "  \"threshold_max_rel_err\": %.3e,\n"
             "  \"empirical_max_z\": %.4f,\n"
+            "  \"empirical_accept_probs_b000\": [%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f],\n"
             "  \"empirical_accept_probs_b044\": [%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f],\n"
+            "  \"empirical_accept_probs_b050\": [%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f],\n"
+            "  \"shape_n_words\": [%zu, %zu, %zu],\n"
+            "  \"shape_n_links_mod64\": [%zu, %zu, %zu],\n"
+            "  \"shape_n_plaq_mod64\": [%zu, %zu, %zu],\n"
             "  \"tail_check_ok\": %s,\n"
             "  \"action_diff_ok\": %s,\n"
             "  \"wall_time_sec\": %.4f\n"
@@ -241,7 +257,12 @@ int main(void) {
             (unsigned long long)disagreements,
             db_thresh_err,
             db_emp_z,
-            emp_probs[0], emp_probs[1], emp_probs[2], emp_probs[3], emp_probs[4], emp_probs[5], emp_probs[6],
+            emp_probs[0][0], emp_probs[0][1], emp_probs[0][2], emp_probs[0][3], emp_probs[0][4], emp_probs[0][5], emp_probs[0][6],
+            emp_probs[1][0], emp_probs[1][1], emp_probs[1][2], emp_probs[1][3], emp_probs[1][4], emp_probs[1][5], emp_probs[1][6],
+            emp_probs[2][0], emp_probs[2][1], emp_probs[2][2], emp_probs[2][3], emp_probs[2][4], emp_probs[2][5], emp_probs[2][6],
+            shape_n_words[0], shape_n_words[1], shape_n_words[2],
+            shape_links_mod64[0], shape_links_mod64[1], shape_links_mod64[2],
+            shape_plaq_mod64[0], shape_plaq_mod64[1], shape_plaq_mod64[2],
             tail_ok ? "true" : "false",
             action_ok ? "true" : "false",
             elapsed);

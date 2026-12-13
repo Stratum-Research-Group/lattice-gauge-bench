@@ -1,6 +1,7 @@
 #include "z2_packed.h"
 #include "z2_scalar.h"
 #include "../lattice/rng.h"
+#include "../../configs/gates.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,7 +41,7 @@ static void jackknife_20(const double *xs, int n, double *mean_out, double *se_o
 int main(int argc, char **argv) {
     int L = 8;
     int therm = 2000;
-    int sweeps = 20000;
+    int sweeps = GATE02_BRANCH_MIN_SWEEPS;
     uint64_t seed = 4001;
     const char *out_path = "runs/branch_L8.csv";
 
@@ -54,7 +55,7 @@ int main(int argc, char **argv) {
 
     FILE *fp = fopen(out_path, "w");
     if (!fp) return 1;
-    fprintf(fp, "L,beta,branch,seed,therm,sweeps,P,jk_se,crossings,wall_sec\n");
+    fprintf(fp, "L,beta,branch,seed,therm,sweeps,P,jk_se,crossings,status,wall_sec\n");
 
     double *p_buf = (double *)malloc((size_t)sweeps * sizeof(double));
     if (!p_buf) return 1;
@@ -74,7 +75,7 @@ int main(int argc, char **argv) {
         uint64_t bseed = seed + (uint64_t)br * 1000003ULL;
         uint64_t sw_global = 0;
         for (int step = 0; step <= 11; ++step) {
-            double beta = (br == 0) ? (0.452 - 0.002 * step) : (0.430 + 0.002 * step);
+            double beta = (br == 0) ? (0.452 - GATE02_BRANCH_STEP * step) : (0.430 + GATE02_BRANCH_STEP * step);
             uint64_t thresh[7];
             z2_precompute_thresholds(beta, thresh);
             double t0 = wall_sec();
@@ -98,8 +99,9 @@ int main(int argc, char **argv) {
             double mean_p = 0.0, se_p = 0.0;
             jackknife_20(p_buf, sweeps, &mean_p, &se_p);
             double dt = wall_sec() - t0;
-            fprintf(fp, "%d,%.4f,%s,%llu,%d,%d,%.8f,%.8f,%d,%.3f\n",
-                    L, beta, bname, (unsigned long long)bseed, therm, sweeps, mean_p, se_p, crossings, dt);
+            const char *st = (GATE02_BRANCH_REQ_ZERO_CROSS && crossings > 0) ? "CONTAMINATED" : "OK";
+            fprintf(fp, "%d,%.4f,%s,%llu,%d,%d,%.8f,%.8f,%d,%s,%.3f\n",
+                    L, beta, bname, (unsigned long long)bseed, therm, sweeps, mean_p, se_p, crossings, st, dt);
             fflush(fp);
         }
         z2_packed_free(&f);

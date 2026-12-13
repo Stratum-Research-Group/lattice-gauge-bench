@@ -1,6 +1,7 @@
 #include "z2_packed.h"
 #include "z2_scalar.h"
 #include "../lattice/rng.h"
+#include "../../configs/gates.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,32 +43,39 @@ static void init_vb_from_branches(double *Vb, size_t n_bins, size_t V, double p_
     double sd_q = six_V * sqrt(chi_over_v / (double)V);
     if (sd_q < 1.0) sd_q = 1.0;
 
-    /* 1e-3 of Gaussian peak => delta_Q = sd_q * sqrt(2 * ln(1000)) */
-    double wing = sd_q * sqrt(2.0 * log(1000.0));
-    double q_left_ramp = q_dis + wing;
-    double q_right_ramp = q_ord - wing;
-
-    double v_left = 0.5 * pow((q_left_ramp - q_dis) / sd_q, 2.0);
-    double v_right = 0.5 * pow((q_right_ramp - q_ord) / sd_q, 2.0);
-
+    /* N3(a): full Gaussian barrier -log(g1 + g2) for q_dis < Q < q_ord, 0 outside */
     double vmax = -1e300;
     for (size_t b = 0; b < n_bins; ++b) {
         double Q = 2.0 * (double)b - six_V;
         double v = 0.0;
-        if (Q <= q_dis || Q >= q_ord) {
-            v = 0.0;
-        } else if (Q > q_left_ramp && Q < q_right_ramp && q_right_ramp > q_left_ramp) {
-            double t = (Q - q_left_ramp) / (q_right_ramp - q_left_ramp);
-            v = v_left + t * (v_right - v_left);
-        } else {
-            double g1 = exp(-0.5 * pow((Q - q_dis) / sd_q, 2.0));
-            double g2 = exp(-0.5 * pow((Q - q_ord) / sd_q, 2.0));
+        if (Q > q_dis && Q < q_ord) {
+            double d1 = (Q - q_dis) / sd_q;
+            double d2 = (Q - q_ord) / sd_q;
+            double g1 = exp(-0.5 * d1 * d1);
+            double g2 = exp(-0.5 * d2 * d2);
             double g = g1 + g2;
-            v = (g > 1e-300) ? -log(g) : v_left;
+            if (g > 1e-300) {
+                v = -log(g);
+            } else {
+                double m = (fabs(d1) < fabs(d2)) ? d1 : d2;
+                v = 0.5 * m * m;
+            }
         }
         Vb[b] = v;
         if (v > vmax) vmax = v;
     }
+
+    /* N3(b): assert barrier height >= 0.9 * 0.5 * ((q_ord - q_dis)/(2*sd_q))^2 */
+    size_t b_dis = (size_t)((q_dis + six_V) / 2.0);
+    if (b_dis >= n_bins) b_dis = n_bins - 1;
+    double expected_barrier = 0.5 * pow((q_ord - q_dis) / (2.0 * sd_q), 2.0);
+    double actual_barrier = vmax - Vb[b_dis];
+    if (actual_barrier < 0.9 * expected_barrier) {
+        fprintf(stderr, "FATAL: initial Vb barrier %.2f < 0.9 * expected %.2f (shortfall %.2f)\n",
+                actual_barrier, 0.9 * expected_barrier, 0.9 * expected_barrier - actual_barrier);
+        abort();
+    }
+
     for (size_t b = 0; b < n_bins; ++b) Vb[b] -= vmax;
 }
 
@@ -77,10 +85,10 @@ int main(int argc, char **argv) {
     double p_dis = 0.4997;
     double p_ord = 0.9144;
     double chi_over_v = 0.18;
-    int pass_sweeps = 5000;
-    int max_passes = 15;
-    int prod_sweeps = 50000;
-    int prod_discard = 2000;
+    int pass_sweeps = GATE02_PASS_SWEEPS;
+    int max_passes = GATE02_MAX_BIAS_PASSES;
+    int prod_sweeps = GATE02_PROD_SWEEPS;
+    int prod_discard = GATE02_PROD_DISCARD;
     uint64_t seed = 5001;
     const char *prefix = "runs/muca_L8";
 
@@ -102,9 +110,10 @@ int main(int argc, char **argv) {
     int64_t six_V = 6 * (int64_t)V;
 
     double *Vb = (double *)calloc(n_bins, sizeof(double));
+    double *Vb_old = (double *)calloc(n_bins, sizeof(double));
     uint64_t *tab = (uint64_t *)malloc(n_bins * 7 * sizeof(uint64_t));
     uint64_t *H_pass = (uint64_t *)calloc(n_bins, sizeof(uint64_t));
-    if (!Vb || !tab || !H_pass) return 1;
+    if (!Vb || !Vb_old || !tab || !H_pass) return 1;
 
     init_vb_from_branches(Vb, n_bins, V, p_dis, p_ord, chi_over_v);
     build_biased_table(beta_pass, Vb, n_bins, tab);
@@ -112,6 +121,7 @@ int main(int argc, char **argv) {
     double t0 = wall_sec();
     int passes_done = 0;
     int converged = 0;
+    double last_max_dVb = 0.0;
 
     for (int pass = 0; pass < max_passes; ++pass) {
         memset(H_pass, 0, n_bins * sizeof(uint64_t));
@@ -154,7 +164,8 @@ int main(int argc, char **argv) {
 
         for (int w = 0; w < 4; ++w) z2_packed_free(&walkers[w]);
 
-        double max_dVb = 0.0, vmin = 1e300, vmax = -1e300;
+        memcpy(Vb_old, Vb, n_bins * sizeof(double));
+        double vmin = 1e300, vmax = -1e300;
         const int smooth_r = 16;
         for (size_t b = 0; b < n_bins; ++b) {
             size_t lo = (b > (size_t)smooth_r) ? (b - (size_t)smooth_r) : 0;
@@ -163,16 +174,27 @@ int main(int argc, char **argv) {
             for (size_t j = lo; j <= hi; ++j) h_sum += (double)H_pass[j];
             double h_avg = h_sum / (double)(hi - lo + 1);
             double d = log(h_avg + 1.0);
-            if (d > max_dVb) max_dVb = d;
             Vb[b] -= d;
             if (Vb[b] < vmin) vmin = Vb[b];
             if (Vb[b] > vmax) vmax = Vb[b];
         }
         for (size_t b = 0; b < n_bins; ++b) Vb[b] -= vmax;
+
+        /* N4: compare Vb_new vs Vb_old after subtracting mean shift */
+        double mean_shift = 0.0;
+        for (size_t b = 0; b < n_bins; ++b) mean_shift += (Vb[b] - Vb_old[b]);
+        mean_shift /= (double)n_bins;
+        double max_diff = 0.0;
+        for (size_t b = 0; b < n_bins; ++b) {
+            double df = fabs((Vb[b] - Vb_old[b]) - mean_shift);
+            if (df > max_diff) max_diff = df;
+        }
+        last_max_dVb = max_diff;
+
         build_biased_table(beta_pass, Vb, n_bins, tab);
         passes_done = pass + 1;
         double range = vmax - vmin;
-        if (pass >= 7 && range > 0.0 && max_dVb < 0.01 * range) {
+        if (passes_done >= GATE02_MIN_BIAS_PASSES && range > 0.0 && max_diff < GATE02_BIAS_CONV_REL * range) {
             converged = 1;
             break;
         }
@@ -258,10 +280,11 @@ int main(int argc, char **argv) {
     }
 
     double elapsed = wall_sec() - t0;
-    printf("z2_muca: L=%d passes=%d converged=%d prod=%dx%d wall_sec=%.3f out=%s\n",
-           L, passes_done, converged, n_walk, prod_sweeps, elapsed, h_path);
+    printf("z2_muca: L=%d passes=%d converged=%d max_dVb=%.4f prod=%dx%d wall_sec=%.3f out=%s\n",
+           L, passes_done, converged, last_max_dVb, n_walk, prod_sweeps, elapsed, h_path);
 
     free(Vb);
+    free(Vb_old);
     free(tab);
     free(H_pass);
     free(H_prod);

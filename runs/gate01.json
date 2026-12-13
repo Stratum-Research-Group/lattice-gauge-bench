@@ -7,8 +7,13 @@
   "disagreements": 0,
   "threshold_max_rel_err": 0.000e+00,
   "empirical_max_z": 1.7431,
+  "empirical_accept_probs_b000": [1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 1.000000, 0.000000],
   "empirical_accept_probs_b044": [1.000000, 1.000000, 1.000000, 1.000000, 0.171745, 0.029658, 0.000000],
+  "empirical_accept_probs_b050": [1.000000, 1.000000, 1.000000, 1.000000, 0.135084, 0.018315, 0.000000],
+  "shape_n_words": [16, 81, 120],
+  "shape_n_links_mod64": [0, 0, 0],
+  "shape_n_plaq_mod64": [0, 32, 0],
   "tail_check_ok": true,
   "action_diff_ok": true,
-  "wall_time_sec": 29.7957
+  "wall_time_sec": 31.1028
 }
