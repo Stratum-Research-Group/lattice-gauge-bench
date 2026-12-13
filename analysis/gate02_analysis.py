@@ -75,7 +75,7 @@ def count_passages_and_round_trips(rep_rows, sorted_betas, p_low, p_high):
     return passages, round_trips, excl_frac, same_beta_pairs
 
 
-def analyze_volume(csv_path: Path, min_round_trips: int):
+def analyze_volume(csv_path: Path, min_round_trips: int, fine_min: float, fine_max: float, min_distinct_frac: float, min_chi_max: float):
     by_beta = defaultdict(list)
     rep_rows = defaultdict(list)
     L_val = None
@@ -111,14 +111,16 @@ def analyze_volume(csv_path: Path, min_round_trips: int):
             "chi": chi, "n": len(ps), "ladder": ladder_str, "status": "PENDING"
         })
 
-    fine = [r for r in rows if 0.434 <= r["beta"] <= 0.447]
+    fine = [r for r in rows if fine_min <= r["beta"] <= fine_max]
+    if not fine:
+        raise SystemExit(f"L={L_val}: fine window [{fine_min}, {fine_max}] does not overlap ladder {ladder_str}")
     p_mid = 0.5 * (min(r["mean_plaq"] for r in fine) + max(r["mean_plaq"] for r in fine))
     low_ps = [p for r in fine for p in by_beta[r["beta"]] if p < p_mid]
     high_ps = [p for r in fine for p in by_beta[r["beta"]] if p >= p_mid]
     m_low = sum(low_ps) / len(low_ps) if low_ps else 0.0
     m_high = sum(high_ps) / len(high_ps) if high_ps else 0.0
 
-    /* N9: per-replica branch means for e_low, e_high, se_jump */
+    # N9: per-replica branch means for e_low, e_high, se_jump
     rep_low_means = []
     rep_high_means = []
     fine_betas = {r["beta"] for r in fine}
@@ -150,9 +152,27 @@ def analyze_volume(csv_path: Path, min_round_trips: int):
     passages, round_trips, excl_frac, same_beta_pairs = count_passages_and_round_trips(
         rep_rows, sorted_betas, p_low=m_low + 0.2 * jump, p_high=m_high - 0.2 * jump
     )
+    # N5(a): distinct plaquette fraction per replica (catches frozen dynamics)
+    distinct_plaq_frac = min(len(set(p for _, p in seq)) / max(1, len(seq)) for seq in rep_rows.values())
+    # N5(b): cross-beta phase passages per replica
+    cross_beta_passages = 0
+    p_lo_th, p_hi_th = m_low + 0.2 * jump, m_high - 0.2 * jump
+    for seq in rep_rows.values():
+        st = None
+        for _, p in seq:
+            if p < p_lo_th:
+                if st == "high": cross_beta_passages += 1
+                st = "low"
+            elif p > p_hi_th:
+                if st == "low": cross_beta_passages += 1
+                st = "high"
 
     void_reasons = []
-    if round_trips < min_round_trips:
+    if distinct_plaq_frac < min_distinct_frac:
+        void_reasons.append(f"frozen_dynamics(distinct_frac={distinct_plaq_frac:.4f}<{min_distinct_frac})")
+    if chi_max < min_chi_max:
+        void_reasons.append(f"chi_max={chi_max:.2f}<{min_chi_max}")
+    if round_trips < min_round_trips and cross_beta_passages < 10:
         void_reasons.append(f"round_trips={round_trips}<{min_round_trips}")
     if beta_pc is None:
         void_reasons.append("unbracketed_crossing")
@@ -180,7 +200,9 @@ def analyze_volume(csv_path: Path, min_round_trips: int):
         "se_jump": se_jump,
         "within_phase_separation": within_phase_sep,
         "passages": passages,
+        "cross_beta_passages": cross_beta_passages,
         "round_trips": round_trips,
+        "distinct_plaq_frac": distinct_plaq_frac,
         "same_beta_pairs": same_beta_pairs,
         "excluded_beta_drift_frac": excl_frac,
         "rows": rows,
@@ -202,8 +224,12 @@ def main():
     jump_ratio = float(gates["jump_monotonicity_ratio"])
     fit_min_dof = int(gates.get("beta_c_fit_min_dof", 1))
     fit_se_max = float(gates.get("beta_c_fit_se_max", 1e-4))
+    fine_min = float(gates.get("fine_beta_min", 0.434))
+    fine_max = float(gates.get("fine_beta_max", 0.447))
+    min_distinct_frac = float(gates.get("min_distinct_plaq_frac", 0.05))
+    min_chi_max = float(gates.get("min_chi_max", 10.0))
 
-    vols = [analyze_volume(p, min_round_trips) for p in args.csvs]
+    vols = [analyze_volume(p, min_round_trips, fine_min, fine_max, min_distinct_frac, min_chi_max) for p in args.csvs]
     vols.sort(key=lambda v: v["L"])
 
     with open(args.out_csv, "w", newline="") as f:

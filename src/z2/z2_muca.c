@@ -125,9 +125,10 @@ int main(int argc, char **argv) {
 
     for (int pass = 0; pass < max_passes; ++pass) {
         memset(H_pass, 0, n_bins * sizeof(uint64_t));
-        Z2PackedField walkers[4];
-        int64_t Qw[4];
-        for (int w = 0; w < 4; ++w) {
+        const int n_pass_walk = GATE02_WALKERS_PER_PASS;
+        Z2PackedField walkers[GATE02_WALKERS_PER_PASS];
+        int64_t Qw[GATE02_WALKERS_PER_PASS];
+        for (int w = 0; w < n_pass_walk; ++w) {
             if (!z2_packed_init(&walkers[w], L, L, L, L, (w & 1) ? 1 : -1, false)) return 1;
             if (w & 1) {
                 size_t n_links = 4 * walkers[w].lat.vol;
@@ -142,7 +143,7 @@ int main(int argc, char **argv) {
         }
 
         #pragma omp parallel for schedule(static)
-        for (int w = 0; w < 4; ++w) {
+        for (int w = 0; w < n_pass_walk; ++w) {
             uint64_t wseed = seed + (uint64_t)pass * 10000ULL + (uint64_t)w * 999983ULL;
             for (int sw = 0; sw < pass_sweeps; ++sw) {
                 z2_packed_sweep_biased(&walkers[w], wseed, (uint64_t)sw, tab, n_bins, &Qw[w]);
@@ -162,7 +163,7 @@ int main(int argc, char **argv) {
             }
         }
 
-        for (int w = 0; w < 4; ++w) z2_packed_free(&walkers[w]);
+        for (int w = 0; w < n_pass_walk; ++w) z2_packed_free(&walkers[w]);
 
         memcpy(Vb_old, Vb, n_bins * sizeof(double));
         double vmin = 1e300, vmax = -1e300;
@@ -175,6 +176,30 @@ int main(int argc, char **argv) {
             double h_avg = h_sum / (double)(hi - lo + 1);
             double d = log(h_avg + 1.0);
             Vb[b] -= d;
+        }
+        /* N2(b): linearly interpolate Vb across any empty interior gap */
+        size_t first_vis = n_bins, last_vis = 0;
+        for (size_t b = 0; b < n_bins; ++b) {
+            if (H_pass[b] > 0) {
+                if (first_vis == n_bins) first_vis = b;
+                last_vis = b;
+            }
+        }
+        if (first_vis < last_vis) {
+            size_t prev = first_vis;
+            for (size_t b = first_vis + 1; b <= last_vis; ++b) {
+                if (H_pass[b] > 0) {
+                    if (b > prev + 1) {
+                        for (size_t k = prev + 1; k < b; ++k) {
+                            double t = (double)(k - prev) / (double)(b - prev);
+                            Vb[k] = Vb[prev] + t * (Vb[b] - Vb[prev]);
+                        }
+                    }
+                    prev = b;
+                }
+            }
+        }
+        for (size_t b = 0; b < n_bins; ++b) {
             if (Vb[b] < vmin) vmin = Vb[b];
             if (Vb[b] > vmax) vmax = Vb[b];
         }
@@ -200,14 +225,14 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* Production: 8 independent walkers */
-    const int n_walk = 8;
+    /* Production: GATE02_PROD_WALKERS independent walkers */
+    const int n_walk = GATE02_PROD_WALKERS;
     uint64_t *H_prod = (uint64_t *)calloc((size_t)n_walk * n_bins, sizeof(uint64_t));
     int64_t *Q_series = (int64_t *)malloc((size_t)n_walk * (size_t)prod_sweeps * sizeof(int64_t));
     if (!H_prod || !Q_series) return 1;
 
-    Z2PackedField pwalkers[8];
-    int64_t pQw[8];
+    Z2PackedField pwalkers[GATE02_PROD_WALKERS];
+    int64_t pQw[GATE02_PROD_WALKERS];
     for (int w = 0; w < n_walk; ++w) {
         if (!z2_packed_init(&pwalkers[w], L, L, L, L, (w & 1) ? 1 : -1, false)) return 1;
         if (w & 1) {
@@ -280,8 +305,12 @@ int main(int argc, char **argv) {
     }
 
     double elapsed = wall_sec() - t0;
-    printf("z2_muca: L=%d passes=%d converged=%d max_dVb=%.4f prod=%dx%d wall_sec=%.3f out=%s\n",
-           L, passes_done, converged, last_max_dVb, n_walk, prod_sweeps, elapsed, h_path);
+    size_t b_mid = (size_t)((0.5 * (p_dis + p_ord) * (double)six_V + (double)six_V) / 2.0);
+    if (b_mid >= n_bins) b_mid = n_bins - 1;
+    double acc_down = (double)tab[b_mid * 7 + 2] / 18446744073709551616.0;
+    double acc_up = (double)tab[b_mid * 7 + 4] / 18446744073709551616.0;
+    printf("z2_muca: L=%d passes=%d converged=%d max_dVb=%.4f barrier_acc=(%.4f,%.4f) prod=%dx%d wall_sec=%.3f out=%s\n",
+           L, passes_done, converged, last_max_dVb, acc_down, acc_up, n_walk, prod_sweeps, elapsed, h_path);
 
     free(Vb);
     free(Vb_old);

@@ -125,6 +125,8 @@ def main():
         f.write(f"group_a_mean={ma:.8f} se_a={ea:.8f} n_a={len(even_ps)}\n")
         f.write(f"group_b_mean={mb:.8f} se_b={eb:.8f} n_b={len(odd_ps)}\n")
         f.write(f"pull={pull_c2:.4f} PASS={c2_pass}\n")
+        if abs(pull_c2) > 10.0:
+            f.write(f"status_note=phases not mixed within {n} sweeps\n")
 
     # C9: tau_int on single contiguous chain (F6)
     tau, dtau, W, converged = madras_sokal_tau(chain_ps, c=6.0)

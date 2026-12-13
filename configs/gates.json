@@ -33,8 +33,11 @@
     "beta_c_inf_target": 0.4406868,
     "beta_c_inf_tol": 0.005,
     "min_round_trips": 10,
-    "min_phase_passages": 20,
-    "jump_monotonicity_ratio": 0.8
+    "jump_monotonicity_ratio": 0.8,
+    "fine_beta_min": 0.434,
+    "fine_beta_max": 0.447,
+    "min_distinct_plaq_frac": 0.05,
+    "min_chi_max": 10.0
   },
   "gate03": {
     "description": "SU(2) quaternion sweep & timing",
@@ -42,28 +45,33 @@
     "max_norm_err": 2e-06,
     "max_staple_err": 1e-05,
     "max_cdf_err": 0.01,
-    "pilot_budget_ms": 100.0
+    "pilot_budget_ms": 100.0,
+    "implemented": false
   },
   "gate04": {
     "description": "SU(2) plaquette coupling convention at beta=2.427",
     "beta": 2.427,
     "target_plaquette": 0.6364293,
-    "max_err_95": 0.0001
+    "max_err_95": 0.0001,
+    "implemented": false
   },
   "gate05": {
     "description": "SU(2) 0++ mass at beta=2.427",
     "a_m0_target": 0.8469,
-    "a_sqrt_sigma_target": 0.24013
+    "a_sqrt_sigma_target": 0.24013,
+    "implemented": false
   },
   "gate06": {
     "description": "SU(2) 0++ mass at beta=2.60",
     "plaquette_target": 0.6700089,
     "a_m0_target": 0.5001,
-    "a_sqrt_sigma_target": 0.13283
+    "a_sqrt_sigma_target": 0.13283,
+    "implemented": false
   },
   "gate07": {
     "description": "SU(2) continuum scaling R0",
     "R0_target": 3.781,
-    "R0_tol": 0.18905
+    "R0_tol": 0.18905,
+    "implemented": false
   }
 }

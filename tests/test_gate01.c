@@ -133,7 +133,8 @@ static int check_action_diff_periodic(int Lt, int Lx, int Ly, int Lz) {
     return 1;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    const char *out_json = (argc > 1) ? argv[1] : "build/gate01.json";
     double t0 = wall_sec();
     double db_thresh_err = 0.0, db_emp_z = 0.0;
     double emp_probs[3][7] = {{0}};
@@ -228,7 +229,7 @@ int main(void) {
                (disagreements <= GATE01_MAX_DISAGREEMENTS);
     const char *isa_str = isa_exercised ? "avx512vpopcntdq" : "scalar_popcnt";
 
-    FILE *jf = fopen("runs/gate01.json", "w");
+    FILE *jf = fopen(out_json, "w");
     if (jf) {
         fprintf(jf,
             "{\n"

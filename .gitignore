@@ -1,4 +1,5 @@
 build/
+configs/gates.h
 runs/*
 !runs/.gitkeep
 !runs/README.md
