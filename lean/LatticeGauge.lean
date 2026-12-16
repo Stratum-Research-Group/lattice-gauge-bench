@@ -16,6 +16,7 @@ import LatticeGauge.StrongCouplingCluster
 import LatticeGauge.SmallLargeFieldUV
 import LatticeGauge.IRMassGapConjecture
 import LatticeGauge.ParisiLepageSNR
+import LatticeGauge.AutocorrelationStats
 
 
 
