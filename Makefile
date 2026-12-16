@@ -6,7 +6,7 @@ SRCS_Z2 = src/z2/z2_scalar.c src/z2/z2_packed.c
 SRCS_SU2 = src/su2/su2_quat.c
 SRCS_SU2_MEAS = src/su2/su2_quat.c src/su2/su2_measure.c
 
-.PHONY: all test bench clean
+.PHONY: all test bench lean clean
 
 all: configs/gates.h build/lattice-bench build/test_gate01 build/z2_scan build/z2_branch build/z2_muca build/su2_gate03 build/su2_run
 
@@ -49,6 +49,9 @@ test: build/test_gate01
 
 bench: build/lattice-bench
 	./build/lattice-bench --group z2 --backend packed --beta 0.44 --shape 8x8x8x8 --seed 42 --sweeps 100
+
+lean:
+	cd lean && lake build
 
 clean:
 	rm -rf build

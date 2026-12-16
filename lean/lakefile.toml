@@ -1,0 +1,6 @@
+name = "LatticeGauge"
+version = "0.1.0"
+defaultTargets = ["LatticeGauge"]
+
+[[lean_lib]]
+name = "LatticeGauge"
