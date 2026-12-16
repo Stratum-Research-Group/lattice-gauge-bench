@@ -17,6 +17,7 @@ import LatticeGauge.SmallLargeFieldUV
 import LatticeGauge.IRMassGapConjecture
 import LatticeGauge.ParisiLepageSNR
 import LatticeGauge.AutocorrelationStats
+import LatticeGauge.JackknifeError
 
 
 
