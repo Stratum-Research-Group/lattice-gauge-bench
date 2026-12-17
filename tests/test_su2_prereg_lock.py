@@ -65,6 +65,16 @@ def validate_su2_gate_artifact(artifact_path: Path, expected_sha256: str):
     if missing:
         raise ValueError(f"{artifact_path}: missing required keys {sorted(missing)}")
 
+    # Legacy artifacts committed before 54913dd (edb0bf5 for gate03-05, 75065f5 for gate06)
+    # predate git_dirty and binary_sha256; all newer artifacts must include them.
+    commit = str(doc.get("git_commit", ""))
+    if not (commit.startswith("edb0bf5") or commit.startswith("75065f5")):
+        if "git_dirty" not in doc or not isinstance(doc["git_dirty"], bool):
+            raise ValueError(f"{artifact_path}: missing or non-bool 'git_dirty'")
+        bhash = doc.get("binary_sha256", "")
+        if not isinstance(bhash, str) or len(bhash) != 64:
+            raise ValueError(f"{artifact_path}: missing or invalid 'binary_sha256'")
+
     def check_forbidden(node, path=""):
         if isinstance(node, dict):
             for k, v in node.items():
@@ -109,6 +119,8 @@ def test_negative_controls(expected_sha: str):
         "gate": "gate03",
         "group": "SU(2)",
         "git_commit": "deadbeef",
+        "git_dirty": False,
+        "binary_sha256": "0" * 64,
         "su2_config_sha256": expected_sha,
         "beta": 2.427,
         "volumes": [[16, 20, 20, 20]],

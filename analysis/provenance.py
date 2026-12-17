@@ -19,7 +19,7 @@ def git_provenance(root: Path) -> dict[str, object]:
 
 
 def sha256_file(path: Path) -> str:
-    """Return SHA-256 hex digest of a file, or empty string if missing."""
+    """Return SHA-256 hex digest of a file; raises FileNotFoundError if missing."""
     if not path.exists():
-        return ""
+        raise FileNotFoundError(f"Required binary/file for provenance hash not found: {path}")
     return hashlib.sha256(path.read_bytes()).hexdigest()

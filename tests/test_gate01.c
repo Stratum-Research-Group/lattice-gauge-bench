@@ -224,9 +224,12 @@ int main(int argc, char **argv) {
     int isa_exercised = (observed_mode == Z2_POPCNT_AVX512);
     int isa_ok = GATE01_REQUIRE_AVX512 ? isa_exercised : 1;
     int tail_ok = has_plaq_tail && !has_link_tail && padding_zero_ok;
-    int pass = db_ok && action_ok && tail_ok && isa_ok &&
-               (total_proposed >= GATE01_MIN_UPDATES) &&
-               (disagreements <= GATE01_MAX_DISAGREEMENTS);
+    int non_isa_pass = db_ok && action_ok && tail_ok &&
+                       (total_proposed >= GATE01_MIN_UPDATES) &&
+                       (disagreements <= GATE01_MAX_DISAGREEMENTS);
+    int pass = non_isa_pass && isa_ok;
+    int isa_unavailable = !isa_exercised && GATE01_REQUIRE_AVX512 && non_isa_pass;
+    const char *status_str = pass ? "PASS" : (isa_unavailable ? "ISA_UNAVAILABLE" : "STOP");
     const char *isa_str = isa_exercised ? "avx512vpopcntdq" : "scalar_popcnt";
 
     FILE *jf = fopen(out_json, "w");
@@ -251,7 +254,7 @@ int main(int argc, char **argv) {
             "  \"action_diff_ok\": %s,\n"
             "  \"wall_time_sec\": %.4f\n"
             "}\n",
-            pass ? "PASS" : "STOP",
+            status_str,
             isa_str,
             isa_exercised ? "true" : "false",
             (unsigned long long)total_proposed,
@@ -271,8 +274,8 @@ int main(int argc, char **argv) {
     }
 
     printf("gate01: %s (isa_measurement=%s, isa_exercised=%s, proposed=%llu, disagreements=%llu, thresh_err=%.3e, emp_z=%.3f, time=%.3fs)\n",
-           pass ? "PASS" : "STOP", isa_str, isa_exercised ? "true" : "false",
+           status_str, isa_str, isa_exercised ? "true" : "false",
            (unsigned long long)total_proposed, (unsigned long long)disagreements,
            db_thresh_err, db_emp_z, elapsed);
-    return pass ? 0 : 1;
+    return pass ? 0 : (isa_unavailable ? 3 : 1);
 }
