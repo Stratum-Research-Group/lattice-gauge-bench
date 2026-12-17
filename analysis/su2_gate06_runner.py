@@ -48,12 +48,7 @@ WORK = ROOT / "build" / "su2_gate06_runs"
 OUT_G06 = ROOT / "runs" / "su2_gate06.json"
 
 
-def git_head() -> str:
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-
-
-def sha256_file(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+from provenance import git_provenance, sha256_file
 
 
 def mem_available_gib() -> float:
@@ -106,7 +101,7 @@ def ensure_run_chunked(
         nm = min(chunk_meas, n_meas_total - done)
         done += nm
         seed_hex = f"0x{base_seed + c + 1:012x}"
-        out_bin = WORK / f"meas_{label}_c{c}_n{nm}_s{stride}.bin"
+        out_bin = WORK / f"meas_v2_{label}_c{c}_n{nm}_s{stride}.bin"
         if reuse and out_bin.exists():
             try:
                 d = load_su2_meas_bin(out_bin)
@@ -388,7 +383,8 @@ def main():
     art = {
         "gate": "gate06",
         "group": "SU(2)",
-        "git_commit": git_head(),
+        **git_provenance(ROOT),
+        "binary_sha256": sha256_file(BIN_RUN),
         "su2_config_sha256": cfg_sha,
         "beta": [2.509, 2.600],
         "volumes": [[20, 22, 22, 22], [20, 26, 26, 26], [30, 30, 30, 30], [30, 36, 36, 36]],
