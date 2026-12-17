@@ -68,11 +68,15 @@ def validate_su2_gate_artifact(artifact_path: Path, expected_sha256: str):
     # Legacy artifacts committed before 54913dd (edb0bf5 for gate03-05, 75065f5 for gate06)
     # predate git_dirty and binary_sha256; all newer artifacts must include them.
     commit = str(doc.get("git_commit", ""))
-    if not (commit.startswith("edb0bf5") or commit.startswith("75065f5")):
+    is_legacy = (
+        (artifact_path.name in {"su2_gate03.json", "su2_gate04.json", "su2_gate05.json"} and commit.startswith("edb0bf5"))
+        or (artifact_path.name == "su2_gate06.json" and commit.startswith("75065f5"))
+    )
+    if not is_legacy:
         if "git_dirty" not in doc or not isinstance(doc["git_dirty"], bool):
             raise ValueError(f"{artifact_path}: missing or non-bool 'git_dirty'")
         bhash = doc.get("binary_sha256", "")
-        if not isinstance(bhash, str) or len(bhash) != 64:
+        if not isinstance(bhash, str) or len(bhash) != 64 or not all(c in "0123456789abcdefABCDEF" for c in bhash):
             raise ValueError(f"{artifact_path}: missing or invalid 'binary_sha256'")
 
     def check_forbidden(node, path=""):

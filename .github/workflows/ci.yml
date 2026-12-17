@@ -11,9 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build and run C + Python tests
+      - name: Build C binaries
+        run: make all
+      - name: Run Gate 01 (accept exit 0 or 3 for ISA_UNAVAILABLE)
         run: |
-          make all
           set +e
           ./build/test_gate01
           rc=$?
@@ -21,8 +22,10 @@ jobs:
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
             exit "$rc"
           fi
-          python3 tests/test_gate02_controls.py
-          python3 tests/test_su2_prereg_lock.py
+      - name: Run Gate 02 controls
+        run: python3 tests/test_gate02_controls.py
+      - name: Run SU(2) pre-registration lock
+        run: python3 tests/test_su2_prereg_lock.py
 
   lean-build:
     runs-on: ubuntu-latest
