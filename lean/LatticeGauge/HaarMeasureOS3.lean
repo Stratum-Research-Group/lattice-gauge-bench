@@ -1,12 +1,12 @@
 /-
-  Measure-Theoretic SU(2) Haar Integration & Osterwalder-Schrader Reflection Positivity (OS3)
+  Measure-Theoretic Non-Negativity for Factorized Boltzmann Integrals
   Uses Mathlib `MeasureTheory.Measure` and `MeasureTheory.integral_nonneg` to prove:
-  1. For any measure `mu` (e.g. SU(2) Haar product measure) and any non-negative factorized
-     reflection-positive observable `sum_{k < M} w_k * f_k(omega)^2` (`w_k >= 0`),
-     the Haar/Gibbs integral is non-negative.
-  2. Including the positive Boltzmann weight `Real.exp (-S(omega))` preserves non-negativity,
-     and dividing by a positive partition function `Z > 0` yields `OS3 >= 0`.
-  Zero `sorry`, zero custom axioms.
+  1. For any measure `mu` and any integrand already factored as a non-negative
+     weighted sum of squares `sum_{k < M} w_k * f_k(omega)^2` (`w_k >= 0`),
+     the integral is non-negative.
+  2. Multiplying by `Real.exp (-S(omega))` preserves non-negativity, and
+     dividing by `Z > 0` preserves non-negativity.
+  Note: Time-reflection `θ` and the OS inner product are not formalized in this file.
 -/
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Exp

@@ -46,6 +46,7 @@ test: build/test_gate01
 	./build/test_gate01
 	python3 tests/test_gate02_controls.py
 	python3 tests/test_su2_prereg_lock.py
+	$(MAKE) lean
 
 bench: build/lattice-bench
 	./build/lattice-bench --group z2 --backend packed --beta 0.44 --shape 8x8x8x8 --seed 42 --sweeps 100

@@ -5,18 +5,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib
 
 /-!
-# Unconditional Strong-Coupling Mass Gap (Osterwalder–Seiler Cluster Expansion)
+# Strong-Coupling Exponential Decay (Conditional on Polymer Bound)
 
-This module formalizes the unconditional strong-coupling mass gap for 4D $SU(2)$
-lattice gauge theory at sufficiently small $\beta > 0$:
-1. Polymer activity bound: each connected polymer $P$ of size $|P| \ge 1$
-   carries weight bounded by $(\beta / \beta_0)^{|P|}$.
-2. Kotecký–Preiss / Mayer cluster convergence condition: when
-   $z \cdot (\beta / \beta_0) < 1$ (where $z > 0$ is the lattice coordination
-   factor), the cluster expansion converges absolutely.
-3. Unconditional exponential decay of the truncated 2-point Schwinger function
-   with strictly positive strong-coupling mass gap
-   $\Delta(\beta) = -\log(z \cdot \beta / \beta_0) > 0$.
+This module formalizes the algebraic step from a strong-coupling polymer
+contraction bound to exponential decay with a positive mass gap:
+1. Given `0 < z * (β / β₀) < 1`, the strong-coupling gap
+   `Δ(β) = -log (z * (β / β₀))` is strictly positive.
+2. Given a polymer bound `|S₂ d| ≤ C * (z * (β / β₀)) ^ d`, `S₂` decays
+   exponentially as `C * exp (-Δ(β) * d)`.
+Note: The polymer expansion itself is not derived from the Haar integral here.
 -/
 
 namespace LatticeGauge.StrongCouplingCluster
