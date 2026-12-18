@@ -60,34 +60,53 @@ def madras_sokal_tau_int(xs: np.ndarray, c_window: float = 6.0) -> float:
 def load_su2_meas_bin(path: Path) -> dict:
     raw = path.read_bytes()
     magic = raw[:8]
-    if magic != b"SU2MV001":
-        raise ValueError(f"{path}: bad magic {magic!r}")
-    hdr_i = struct.unpack("<9i", raw[8:44])
-    hdr_d = struct.unpack("<2d", raw[44:60])
-    Lt, L, n_meas, stride, burn_in, n_or, s0, s1, s2 = hdr_i
-    beta, alpha_ape = hdr_d
+    if magic == b"SU2MV001":
+        D = 4
+        hdr_i = struct.unpack("<9i", raw[8:44])
+        hdr_d = struct.unpack("<2d", raw[44:60])
+        Lt, L, n_meas, stride, burn_in, n_or, s0, s1, s2 = hdr_i
+        beta, alpha_ape = hdr_d
+        shape = [Lt, L, L, L]
+        hdr_bytes = 60
+        n_a1, n_e1, n_e2, n_podd = 15, 9, 9, 9
+    elif magic == b"SU2MV002":
+        hdr_i = struct.unpack("<14i", raw[8:64])
+        hdr_d = struct.unpack("<2d", raw[64:80])
+        D, L0, L1, L2, L3, n_meas, stride, burn_in, n_or, s0, s1, s2, n_a1, n_e1 = hdr_i
+        if D not in (2, 3, 4):
+            raise ValueError(f"{path}: unsupported dimension D={D} (must be 2, 3, or 4)")
+        beta, alpha_ape = hdr_d
+        shape = [L0, L1, L2, L3][:D]
+        Lt, L = shape[0], shape[1]
+        hdr_bytes = 80
+        n_e2 = n_e1
+        n_podd = 3 * (D - 1) if D > 1 else 0
+    else:
+        raise ValueError(f"{path}: bad magic {magic!r} (expected SU2MV001 or SU2MV002)")
 
-    rec_doubles = 4 + (15 + 9 + 9 + 9) * Lt
-    expected_bytes = 60 + n_meas * rec_doubles * 8
+    rec_doubles = 4 + (n_a1 + n_e1 + n_e2 + n_podd) * Lt
+    expected_bytes = hdr_bytes + n_meas * rec_doubles * 8
     if len(raw) != expected_bytes:
         raise ValueError(f"{path}: size {len(raw)} != expected {expected_bytes}")
 
-    arr = np.frombuffer(raw, dtype="<f8", offset=60).reshape(n_meas, rec_doubles)
+    arr = np.frombuffer(raw, dtype="<f8", offset=hdr_bytes).reshape(n_meas, rec_doubles)
     plaq = arr[:, 0].copy()
     poly_unsm = arr[:, 1].copy()
     sweep_ms = arr[:, 2].copy()
     meas_ms = arr[:, 3].copy()
 
     off = 4
-    a1 = arr[:, off : off + 15 * Lt].reshape(n_meas, 15, Lt).copy()
-    off += 15 * Lt
-    e1 = arr[:, off : off + 9 * Lt].reshape(n_meas, 9, Lt).copy()
-    off += 9 * Lt
-    e2 = arr[:, off : off + 9 * Lt].reshape(n_meas, 9, Lt).copy()
-    off += 9 * Lt
-    podd = arr[:, off : off + 9 * Lt].reshape(n_meas, 9, Lt).copy()
+    a1 = arr[:, off : off + n_a1 * Lt].reshape(n_meas, n_a1, Lt).copy()
+    off += n_a1 * Lt
+    e1 = arr[:, off : off + n_e1 * Lt].reshape(n_meas, n_e1, Lt).copy()
+    off += n_e1 * Lt
+    e2 = arr[:, off : off + n_e2 * Lt].reshape(n_meas, n_e2, Lt).copy()
+    off += n_e2 * Lt
+    podd = arr[:, off : off + n_podd * Lt].reshape(n_meas, n_podd, Lt).copy()
 
     return {
+        "D": D,
+        "shape": shape,
         "Lt": Lt,
         "L": L,
         "n_meas": n_meas,
