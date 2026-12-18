@@ -52,3 +52,8 @@
 ## 3. Why the Two-Volume Check Is a Contamination Null Test (Not a Wrapping Measurement)
 
 Because the cubic vertex $0^{++} \to 0^{++} + 0^{++}$ is allowed in pure $SU(N)$, Lüscher's leading virtual-wrapping mass shift (*Commun. Math. Phys.* **104** (1986) 177, Eq. 1.4; on-shell kinematics $p = (im, \mathbf{0})$, $q_0 = im/2 \implies |\mathbf{q}| = i(\sqrt{3}/2)m$) scales as $e^{-(\sqrt{3}/2)mL}$. At $\beta = 2.427, L = 14$ ($mL \approx 11.96$), $e^{-(\sqrt{3}/2)mL} \approx 3.2\times 10^{-5}$: even for an unmeasured cubic coupling as large as $\lambda/m = 50$, $\Delta m / m < 0.04\%$—25 times smaller than our $1\text{–}2\%$ statistical precision. Thus, the conclusion is insensitive to $\lambda$ over any plausible physical range, and two volumes disagreeing above $3.0\sigma$ diagnoses **excited-state contamination, ditorelon mixing, or an ensemble/code defect**, not Lüscher wrapping.
+
+## Amendment 2026-12-18 (Additive Only)
+- **Gate 06 sweep counts**: `2.509_20x22^3` = `32,000` (`16,000 x 2`, burn-in `400`), `2.509_20x26^3` = `32,000` (`16,000 x 2`, burn-in `400`), `2.600_30^4` = `39,000` (`13,000 x 3`, burn-in `500`), `2.600_30x36^3` = `39,000` (`13,000 x 3`, burn-in `500`).
+- **Gate 07 $\beta=2.700$ CPU budget**: `max_2700_hours = 48.0` h (6-core wall-clock budget; projected `42.77` h).
+- **Note**: `configs/su2.json` remains frozen at SHA-256 `2e07dba58c3d8a42d54a92ac7b5e88e9d6cae9c690c8149edf72f3b3d13bb2dc`; no existing thresholds were modified.
