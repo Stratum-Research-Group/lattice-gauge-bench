@@ -132,8 +132,8 @@ def ensure_run_chunked(
     return paths
 
 
-def analyze_full_box(data: dict, n_blocks: int, min_sl: int, max_psig: float) -> dict:
-    a1 = analyze_a1_and_pair(data, n_blocks=n_blocks, min_slices=min_sl, max_plat_sigma=max_psig)
+def analyze_full_box(data: dict, n_blocks: int, min_sl: int, max_psig: float, t_min_start: int = 1) -> dict:
+    a1 = analyze_a1_and_pair(data, n_blocks=n_blocks, min_slices=min_sl, max_plat_sigma=max_psig, t_min_start=t_min_start)
     tor = analyze_torelon_scale(data, n_blocks=n_blocks, min_slices=min_sl, max_plat_sigma=max_psig)
     e2 = analyze_e2pp(data, n_blocks=n_blocks, min_slices=min_sl, max_plat_sigma=max_psig)
 
@@ -232,7 +232,7 @@ def main():
     boxes_res = {
         "2.509_20x22^3": analyze_full_box(load_su2_meas_bins(p_2509_22), 30, min_sl, max_psig),
         "2.509_20x26^3": analyze_full_box(load_su2_meas_bins(p_2509_26), 30, min_sl, max_psig),
-        "2.600_30^4":    analyze_full_box(load_su2_meas_bins(p_2600_30), 30, min_sl, max_psig),
+        "2.600_30^4":    analyze_full_box(load_su2_meas_bins(p_2600_30), 30, min_sl, max_psig, t_min_start=2),
         "2.600_30x36^3": analyze_full_box(load_su2_meas_bins(p_2600_36), 30, min_sl, max_psig),
     }
 
@@ -335,6 +335,17 @@ def main():
             float(vol_rules["two_volume_contamination_max_sigma"]),
             "le",
         )
+        s1 = boxes_res[b1_key]["torelon"]["a_sqrt_sigma_nambu_goto"]
+        s2 = boxes_res[b2_key]["torelon"]["a_sqrt_sigma_nambu_goto"]
+        sd = abs(float(s1["value"]) - float(s2["value"]))
+        ss = math.sqrt(float(s1["se"]) ** 2 + float(s2["se"]) ** 2)
+        add_chk(
+            f"two_volume_a_sqrt_sigma_null_test_{bstr}",
+            sd,
+            ss,
+            float(vol_rules["two_volume_contamination_max_sigma"]),
+            "le",
+        )
 
     # Project CPU cost for Gate 07 (beta = 2.700 on 40^4 and 40x48^3) from measured 30x36^3 throughput
     r36 = boxes_res["2.600_30x36^3"]["a1_0pp"]
@@ -368,14 +379,22 @@ def main():
 
     tau_map = {}
     sweeps_map = {}
+    tau_floor_map = {}
     for bkey, r in boxes_res.items():
         a1 = r["a1_0pp"]
         tor = r["torelon"]
+        stride = a1["meas_stride"]
+        floor_val = 0.5 * stride
         sweeps_map[bkey] = a1["total_post_burnin_sweeps"]
-        tau_map[f"{bkey}_plaquette"] = a1["tau_int_sweeps"]["plaquette"]
-        tau_map[f"{bkey}_spatial_polyakov"] = a1["tau_int_sweeps"]["spatial_polyakov"]
-        tau_map[f"{bkey}_smeared_a1_loop"] = a1["tau_int_sweeps"]["smeared_a1_loop"]
-        tau_map[f"{bkey}_smeared_torelon_sq"] = tor["tau_int_sweeps"]["smeared_torelon_sq"]
+        for obs, val in [
+            ("plaquette", a1["tau_int_sweeps"]["plaquette"]),
+            ("spatial_polyakov", a1["tau_int_sweeps"]["spatial_polyakov"]),
+            ("smeared_a1_loop", a1["tau_int_sweeps"]["smeared_a1_loop"]),
+            ("smeared_torelon_sq", tor["tau_int_sweeps"]["smeared_torelon_sq"]),
+        ]:
+            k = f"{bkey}_{obs}"
+            tau_map[k] = val
+            tau_floor_map[k] = bool(val <= floor_val + 1e-12)
 
     failed = [c["name"] for c in checks if not c["pass"]]
     status = "PASS" if not failed else "STOP"
@@ -390,6 +409,7 @@ def main():
         "volumes": [[20, 22, 22, 22], [20, 26, 26, 26], [30, 30, 30, 30], [30, 36, 36, 36]],
         "sweeps": sweeps_map,
         "tau_int": tau_map,
+        "tau_int_floor_hit": tau_floor_map,
         "measurements": {
             "ensembles": boxes_res,
             "gate07_beta_2700_budget_projection": {

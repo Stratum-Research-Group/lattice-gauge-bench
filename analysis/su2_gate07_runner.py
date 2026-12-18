@@ -158,19 +158,31 @@ def main():
     g6_doc = json.loads((ROOT / "runs" / "su2_gate06.json").read_text())
 
     # Assemble larger-volume primary ratios R(beta) = m(0++)/sqrt(sigma) vs x = a^2 * sigma
+    # Include box-to-box volume spread in quadrature with single-box jackknife SE.
+    r2509_s = g6_doc["measurements"]["ensembles"]["2.509_20x22^3"]
     r2509 = g6_doc["measurements"]["ensembles"]["2.509_20x26^3"]
+    r2600_s = g6_doc["measurements"]["ensembles"]["2.600_30^4"]
     r2600 = g6_doc["measurements"]["ensembles"]["2.600_30x36^3"]
+
+    spread_2509 = abs(
+        float(r2509["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["value"])
+        - float(r2509_s["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["value"])
+    )
+    spread_2600 = abs(
+        float(r2600["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["value"])
+        - float(r2600_s["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["value"])
+    )
 
     pts = {
         "2.509": (
             float(r2509["torelon"]["a_sqrt_sigma_nambu_goto"]["value"]) ** 2,
             float(r2509["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["value"]),
-            float(r2509["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["se"]),
+            math.sqrt(float(r2509["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["se"]) ** 2 + spread_2509 ** 2),
         ),
         "2.600": (
             float(r2600["torelon"]["a_sqrt_sigma_nambu_goto"]["value"]) ** 2,
             float(r2600["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["value"]),
-            float(r2600["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["se"]),
+            math.sqrt(float(r2600["ratios_shared_jackknife"]["m0_over_sqrt_sigma"]["se"]) ** 2 + spread_2600 ** 2),
         ),
         "2.700": (
             float(r48["torelon"]["a_sqrt_sigma_nambu_goto"]["value"]) ** 2,

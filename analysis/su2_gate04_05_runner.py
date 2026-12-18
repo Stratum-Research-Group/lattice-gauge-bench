@@ -145,7 +145,7 @@ def format_meff_table(meff_cosh: np.ndarray, meff_cosh_se: np.ndarray, meff_log:
     return rows
 
 
-def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0) -> dict:
+def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1) -> dict:
     """
     Analyze full 15-operator A1++ variational basis (12 contractible + 3 Z2-neutral winding pairs):
     - Indices 0..3, 5..8, 10..13 are contractible Wilson loops across the 3 APE smearing levels.
@@ -188,7 +188,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
         gevp["meff_cosh"][glue_mode],
         gevp["meff_cosh_se"][glue_mode],
         gevp["meff_cosh_jk"][:, glue_mode, :],
-        t_min_start=1,
+        t_min_start=t_min_start,
         min_slices=min_slices,
         max_sigma=max_plat_sigma,
     )
@@ -196,7 +196,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
         gevp["meff_log"][glue_mode],
         gevp["meff_log_se"][glue_mode],
         gevp["meff_log_jk"][:, glue_mode, :],
-        t_min_start=1,
+        t_min_start=t_min_start,
         min_slices=min_slices,
         max_sigma=max_plat_sigma,
     )
