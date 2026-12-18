@@ -178,7 +178,7 @@ void su2_field64_free(SU2Field64 *f) {
  *   = (1/2) Re Tr(U_mu(x) * [U_nu^dag(x-nu) U_mu(x-nu) U_nu(x-nu+mu)]^dag)
  *   => V_bwd = U_nu^dag(x-nu) * U_mu(x-nu) * U_nu(x-nu+mu). */
 Quat64 su2_field64_staple(const SU2Field64 *f, size_t site, int mu) {
-    const uint32_t *nb = f->nbr + site * 8;
+    const uint32_t *nb = f->nbr + site * (size_t)(2 * f->lat.D);
     size_t x_plus_mu = nb[mu];
     Quat64 sum = {{0.0, 0.0, 0.0, 0.0}};
 
@@ -190,8 +190,8 @@ Quat64 su2_field64_staple(const SU2Field64 *f, size_t site, int mu) {
         Quat64 u_nu_xmu = f->links[x_plus_mu * 4 + nu];
         Quat64 fwd = quat64_mul(quat64_mul(u_nu_x, u_mu_xnu), quat64_conj(u_nu_xmu));
 
-        size_t x_minus_nu = nb[4 + nu];
-        size_t x_minus_nu_plus_mu = f->nbr[x_minus_nu * 8 + mu];
+        size_t x_minus_nu = nb[f->lat.D + nu];
+        size_t x_minus_nu_plus_mu = f->nbr[x_minus_nu * (size_t)(2 * f->lat.D) + mu];
         Quat64 u_nu_xm = f->links[x_minus_nu * 4 + nu];
         Quat64 u_mu_xm = f->links[x_minus_nu * 4 + mu];
         Quat64 u_nu_xmp = f->links[x_minus_nu_plus_mu * 4 + nu];
@@ -237,7 +237,7 @@ double su2_field64_mean_plaquette(const SU2Field64 *f) {
     double total = 0.0;
     #pragma omp parallel for reduction(+:total) schedule(static)
     for (size_t s = 0; s < vol; ++s) {
-        const uint32_t *nb = f->nbr + s * 8;
+        const uint32_t *nb = f->nbr + s * (size_t)(2 * f->lat.D);
         for (int mu = 0; mu < f->lat.D; ++mu) {
             size_t x_mu = nb[mu];
             Quat64 u_mu_x = f->links[s * 4 + mu];
@@ -323,8 +323,8 @@ bool su2_field32_init_nd(SU2Field32 *f, const int *L, int D, bool hot_start, uin
                     const uint32_t *nb = f->nbr + s * (size_t)(2 * D);
                     size_t x_plus_mu = nb[mu];
                     size_t x_plus_nu = nb[nu];
-                    size_t x_minus_nu = nb[4 + nu];
-                    size_t x_minus_nu_plus_mu = f->nbr[x_minus_nu * 8 + mu];
+                    size_t x_minus_nu = nb[f->lat.D + nu];
+                    size_t x_minus_nu_plus_mu = f->nbr[x_minus_nu * (size_t)(2 * f->lat.D) + mu];
                     f->cb_staple_idx[par][mu][pl][0][idx] = (uint32_t)su2_field32_link_idx(f, s, nu);
                     f->cb_staple_idx[par][mu][pl][1][idx] = (uint32_t)su2_field32_link_idx(f, x_plus_nu, mu);
                     f->cb_staple_idx[par][mu][pl][2][idx] = (uint32_t)su2_field32_link_idx(f, x_plus_mu, nu);
@@ -337,10 +337,10 @@ bool su2_field32_init_nd(SU2Field32 *f, const int *L, int D, bool hot_start, uin
         }
     }
 
-    for (int mu = 0; mu < 4; ++mu) {
+    for (int mu = 0; mu < D; ++mu) {
         for (size_t s = 0; s < vol; ++s) {
             size_t soa = su2_field32_link_idx(f, s, mu);
-            size_t aos = s * 4 + (size_t)mu;
+            size_t aos = s * (size_t)D + (size_t)mu;
             if (hot_start) {
                 uint64_t st = seed ^ (aos * 0x9e3779b97f4a7c15ULL);
                 Quat64 q = su2_haar_random64(&st);
@@ -490,7 +490,7 @@ void su2_field32_sweep(SU2Field32 *f, double beta, int n_or, uint64_t seed, uint
         for (int mu = 0; mu < f->lat.D; ++mu) {
             for (int par = 0; par < 2; ++par) {
                 uint32_t color = (uint32_t)(mu * 2 + par);
-                size_t base = ((size_t)par * 4 + (size_t)mu) * hvol;
+                size_t base = ((size_t)par * (size_t)f->lat.D + (size_t)mu) * hvol;
                 const uint32_t * restrict sites = f->cb_sites[par];
                 #pragma omp for schedule(static)
                 for (size_t idx = 0; idx < hvol; ++idx) {
@@ -511,7 +511,7 @@ void su2_field32_sweep(SU2Field32 *f, double beta, int n_or, uint64_t seed, uint
         for (int o = 0; o < n_or; ++o) {
             for (int mu = 0; mu < f->lat.D; ++mu) {
                 for (int par = 0; par < 2; ++par) {
-                    size_t base = ((size_t)par * 4 + (size_t)mu) * hvol;
+                    size_t base = ((size_t)par * (size_t)f->lat.D + (size_t)mu) * hvol;
                     float * restrict lq0 = f->q0 + base;
                     float * restrict lq1 = f->q1 + base;
                     float * restrict lq2 = f->q2 + base;
@@ -598,7 +598,7 @@ double su2_field32_spatial_polyakov_mean(const SU2Field32 *f, double dir_means_o
                                 f->q0[lidx], f->q1[lidx], f->q2[lidx], f->q3[lidx],
                                 &np0, &np1, &np2, &np3);
                         p0 = np0; p1 = np1; p2 = np2; p3 = np3;
-                        s = f->nbr[s * 8 + d];
+                        s = f->nbr[s * (size_t)(2 * f->lat.D) + d];
                     }
                     sum_p += (double)p0;
                 }
