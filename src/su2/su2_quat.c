@@ -266,11 +266,9 @@ static inline void q32_mul(float a0, float a1, float a2, float a3,
     *r3 = a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0;
 }
 
-bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_start, uint64_t seed) {
+bool su2_field32_init_nd(SU2Field32 *f, const int *L, int D, bool hot_start, uint64_t seed) {
     memset(f, 0, sizeof(*f));
-    int dims[4] = {Lt, Lx, Ly, Lz};
-    if (!lattice_nd_init(&f->lat, dims, 4)) return false;
-    int D = f->lat.D;
+    if (!lattice_nd_init(&f->lat, L, D)) return false;
     size_t vol = f->lat.vol;
     size_t hvol = f->lat.half_vol;
     f->q0 = (float *)aligned_alloc(64, (((size_t)D * vol * sizeof(float) + 63) / 64) * 64);
@@ -359,6 +357,11 @@ bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_st
         }
     }
     return true;
+}
+
+bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_start, uint64_t seed) {
+    int dims[4] = {Lt, Lx, Ly, Lz};
+    return su2_field32_init_nd(f, dims, 4, hot_start, seed);
 }
 
 void su2_field32_free(SU2Field32 *f) {

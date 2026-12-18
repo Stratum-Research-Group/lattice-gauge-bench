@@ -90,6 +90,7 @@ bool su2_field64_init(SU2Field64 *f, int Lt, int Lx, int Ly, int Lz, bool hot_st
 void su2_field64_free(SU2Field64 *f);
 
 bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_start, uint64_t seed);
+bool su2_field32_init_nd(SU2Field32 *f, const int *L, int D, bool hot_start, uint64_t seed);
 void su2_field32_free(SU2Field32 *f);
 void su2_field32_from_field64(SU2Field32 *dst, const SU2Field64 *src);
 
