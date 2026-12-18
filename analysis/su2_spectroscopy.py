@@ -525,16 +525,16 @@ def extract_plateau(
     }
 
 
-def nambu_goto_a_sqrt_sigma(a_ew: float, L: int) -> float:
-    """Invert a*E_w(L) = (a^2*sigma)*L*sqrt(1 - 2*pi/(3*(a^2*sigma)*L^2)) for a*sqrt(sigma):
-    u = a^2*sigma = pi/(3*L^2) + sqrt( (pi/(3*L^2))^2 + (a*E_w / L)^2 )."""
-    c = math.pi / (3.0 * float(L * L))
+def nambu_goto_a_sqrt_sigma(a_ew: float, L: int, D: int = 4) -> float:
+    """Invert a*E_w(L) = (a^2*sigma)*L*sqrt(1 - (D-2)*pi/(3*(a^2*sigma)*L^2)) for a*sqrt(sigma):
+    u = a^2*sigma = c + sqrt( c^2 + (a*E_w / L)^2 ), c = (D-2)*pi/(6*L^2)."""
+    c = float(D - 2) * math.pi / (6.0 * float(L * L))
     u = c + math.sqrt(c * c + (a_ew / float(L)) ** 2)
     return math.sqrt(u)
 
 
-def luscher_a_sqrt_sigma(a_ew: float, L: int) -> float:
-    """Invert a*E_w(L) = (a^2*sigma)*L - pi/(3*L) for a*sqrt(sigma):
-    u = a^2*sigma = a*E_w / L + pi/(3*L^2)."""
-    u = a_ew / float(L) + math.pi / (3.0 * float(L * L))
+def luscher_a_sqrt_sigma(a_ew: float, L: int, D: int = 4) -> float:
+    """Invert a*E_w(L) = (a^2*sigma)*L - (D-2)*pi/(6*L) for a*sqrt(sigma):
+    u = a^2*sigma = a*E_w / L + (D-2)*pi/(6*L^2)."""
+    u = a_ew / float(L) + float(D - 2) * math.pi / (6.0 * float(L * L))
     return math.sqrt(max(0.0, u))
