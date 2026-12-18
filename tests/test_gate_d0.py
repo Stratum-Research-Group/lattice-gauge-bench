@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -13,7 +14,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
-from su2_spectroscopy import load_su2_meas_bin  # noqa: E402
+from su2_spectroscopy import (  # noqa: E402
+    load_su2_meas_bin,
+    luscher_a_sqrt_sigma,
+    nambu_goto_a_sqrt_sigma,
+)
 
 BASELINE = ROOT / "configs" / "d0_baseline_sha256.json"
 BIN_RUN = ROOT / "build" / "su2_run"
@@ -36,6 +41,11 @@ def physics_sha256(bin_path: Path) -> str:
 
 
 def main() -> None:
+    # Assert D=4 flux-tube coefficients are bit-identical to the legacy pi/(3*L^2) literal
+    c_lit = math.pi / (3.0 * 400.0)
+    assert nambu_goto_a_sqrt_sigma(0.5, 20, D=4) == math.sqrt(c_lit + math.sqrt(c_lit * c_lit + (0.5 / 20.0) ** 2))
+    assert luscher_a_sqrt_sigma(0.5, 20, D=4) == math.sqrt(0.5 / 20.0 + c_lit)
+
     cfg = json.loads(BASELINE.read_text())
     env = os.environ.copy()
     env["OMP_NUM_THREADS"] = "1"
