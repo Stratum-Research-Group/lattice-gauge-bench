@@ -19,6 +19,14 @@ static inline bool lattice4d_init(Lattice4D *lat, int Lt, int Lx, int Ly, int Lz
     }
     lat->vol = (size_t)Lt * (size_t)Lx * (size_t)Ly * (size_t)Lz;
     lat->half_vol = lat->vol / 2;
+    lat->n_planes = 0;
+    for (int d1 = 0; d1 < D; ++d1) {
+        for (int d2 = d1 + 1; d2 < D; ++d2) {
+            lat->planes[lat->n_planes][0] = d1;
+            lat->planes[lat->n_planes][1] = d2;
+            lat->n_planes++;
+        }
+    }
     return true;
 }
 
@@ -49,6 +57,7 @@ static inline size_t lattice4d_step(const Lattice4D *lat, size_t idx, int dir, i
 }
 
 #define LGB_MAX_D 4
+#define LGB_MAX_PLANES 6
 
 typedef struct {
     int D;
@@ -56,6 +65,8 @@ typedef struct {
     size_t stride[LGB_MAX_D];
     size_t vol;
     size_t half_vol;
+    int n_planes;
+    int planes[LGB_MAX_PLANES][2];
 } LatticeND;
 
 static inline bool lattice_nd_init(LatticeND *lat, const int *L, int D) {
@@ -77,6 +88,14 @@ static inline bool lattice_nd_init(LatticeND *lat, const int *L, int D) {
         s *= (size_t)lat->L[d];
     }
     lat->half_vol = lat->vol / 2;
+    lat->n_planes = 0;
+    for (int d1 = 0; d1 < D; ++d1) {
+        for (int d2 = d1 + 1; d2 < D; ++d2) {
+            lat->planes[lat->n_planes][0] = d1;
+            lat->planes[lat->n_planes][1] = d2;
+            lat->n_planes++;
+        }
+    }
     return true;
 }
 
