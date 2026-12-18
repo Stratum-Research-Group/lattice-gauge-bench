@@ -117,6 +117,10 @@ def main():
     ap.add_argument("--scramble", action="store_true",
                     help="permute subvolume labels within each configuration (the null)")
     ap.add_argument("--seed", type=int, default=12345)
+    ap.add_argument("--tmax", type=int, default=None,
+                    help="largest t to analyse. Default T//2: on a periodic lattice a "
+                         "loop of extent t and one of T-t differ only by the temporal "
+                         "Polyakov loop, so t > T/2 is not an independent point.")
     args = ap.parse_args()
 
     d = read_chi4(args.path)
@@ -139,9 +143,14 @@ def main():
           % (d["beta"], d["L"], T, Lsub, Nsub, d["nconf"], V,
              "   [SCRAMBLED]" if args.scramble else ""))
 
+    tmax = args.tmax if args.tmax is not None else T // 2
+    tmax = min(tmax, T - 1)
+    print("analysing t = 1..%d of T = %d (t=0 is degenerate by construction;"
+          " t > T/2 is the mirror region)" % (tmax, T))
+
     qbar = q.mean(axis=1)                      # (nconf, T)
     rows = []
-    for t in range(T):
+    for t in range(1, tmax + 1):
         var, err, tau = chi4_of(qbar[:, t])
         t9 = tau_int(qbar[:, t], c=9.0)
         t12 = tau_int(qbar[:, t], c=12.0)
@@ -156,10 +165,16 @@ def main():
     print("window stability: worst spread across c=6,9,12 is %.1f%% of tau%s"
           % (100 * spread, "" if spread < 0.25 else "   <-- NOT CONVERGED, do not trust the errors"))
 
-    arr = np.array([[r[1] for r in rows], [r[2] for r in rows]])
-    t_star = int(np.argmax(arr[0]))
+    ts = np.array([r[0] for r in rows])
+    vals = np.array([r[1] for r in rows])
+    errs = np.array([r[2] for r in rows])
+    i_star = int(np.argmax(vals))
+    t_star = int(ts[i_star])
     print("\npeak: chi4 = %.4f +/- %.4f at t = %d"
-          % (arr[0, t_star], arr[1, t_star], t_star))
+          % (vals[i_star], errs[i_star], t_star))
+    if i_star == 0:
+        print("note: the peak is at the first analysed t, so the true maximum may lie "
+              "below it or the correlator is not decaying in the fitted range")
 
     # ---- S4(k,t) and xi_4, radially binned over all k directions ----------
     n_side = round(Nsub ** (1.0 / 3.0))
