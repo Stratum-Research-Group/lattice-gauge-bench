@@ -53,6 +53,7 @@ static inline size_t step3d(int Lx, int Ly, int Lz, int x, int y, int z, int d, 
 
 bool su2_smear_workspace_init(SU2SmearWorkspace *ws, int Lt, int Lx, int Ly, int Lz) {
     memset(ws, 0, sizeof(*ws));
+    ws->D = 4;
     ws->Lt = Lt;
     ws->Lx = Lx;
     ws->Ly = Ly;
@@ -121,7 +122,7 @@ static void ape_smear_at_span(const SU2SmearWorkspace *ws, const Quat32 *src, Qu
                               int span, double alpha_ape) {
     int Lt = ws->Lt, Lx = ws->Lx, Ly = ws->Ly, Lz = ws->Lz;
     size_t vol3 = ws->vol3;
-    int D = 4;
+    int D = ws->D;
     if (D <= 2) {
         fprintf(stderr, "ape_smear_at_span: no transverse staples for D=%d\n", D);
         abort();
@@ -180,7 +181,7 @@ static void teper_block_step_3d(const SU2SmearWorkspace *ws, const Quat32 *src, 
                                 int span, double alpha_blk) {
     int Lt = ws->Lt, Lx = ws->Lx, Ly = ws->Ly, Lz = ws->Lz;
     size_t vol3 = ws->vol3;
-    int D = 4;
+    int D = ws->D;
     if (D <= 2) {
         fprintf(stderr, "teper_block_step_3d: no transverse staples for D=%d\n", D);
         abort();

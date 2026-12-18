@@ -33,10 +33,12 @@
 #define SU2_N_E_SHAPES_PER_LEVEL  3
 
 typedef struct {
+    int D;
     int Lt, Lx, Ly, Lz;
-    size_t vol3; /* Lx * Ly * Lz */
+    size_t vol3; /* Lx * Ly * Lz (Lz = 1 for D = 3) */
     Quat32 *buf_a;
     Quat32 *buf_b;
+    Quat32 *buf_c;
 } SU2SmearWorkspace;
 
 typedef struct {
