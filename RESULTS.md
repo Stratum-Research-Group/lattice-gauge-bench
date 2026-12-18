@@ -14,7 +14,7 @@
 
 ## 2. Lean 4 + Mathlib4 Formalization (`lean/LatticeGauge/`)
 - **21 modules** (`0 sorry`, `0` custom axioms), built and verified in CI (`.github/workflows/ci.yml`).
-- Formalizes the conditional chain from $SU(2)$ gauge invariance, OS reflection positivity, transfer matrix, and Balaban block-RG stability to Wightman reconstruction, with the unsolved $\beta \to \infty$ IR mass gap isolated in `IRMassGapConjecture.lean`.
+- Formalizes the conditional chain from $SU(2)$ gauge invariance, OS reflection positivity, transfer matrix, and Balaban block-RG stability to Wightman reconstruction, with the unsolved $\beta \to \infty$ IR mass gap isolated in `IRMassGapConjecture.lean` (quantified deliberately over the weak-coupling regime `0 < a ≤ a₀`, since uniform continuum-style clustering is not expected to hold at arbitrary strong coupling).
 
 ## 3. `gate07` Status
 - `gate07` ($\beta=2.700$, `40^4` & `40x48^3`) is **blocked by its pre-registered precondition** (`su2_gate06.json status='STOP'`) rather than by compute (`42.77` h projected vs `48.0` h budget in `configs/SU2_PREREGISTRATION.md`), and is not overridden.
