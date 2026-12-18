@@ -1,0 +1,20 @@
+# SU(2) Lattice Gauge Benchmark & Formalization Results
+
+**Verified baseline**: `999d0cb` (`tests/test_su2_prereg_lock.py`: `PASS`, `0` waivers, `configs/su2.json` SHA-256 `2e07dba58c3d8a42d54a92ac7b5e88e9d6cae9c690c8149edf72f3b3d13bb2dc`).
+
+## 1. Empirical Gates (`gate03`–`gate06`)
+- **`gate03`, `gate04`, `gate05`**: `PASS` (`runs/su2_gate03.json`, `runs/su2_gate04.json`, `runs/su2_gate05.json`).
+- **`gate06`** (`runs/su2_gate06.json`, `32,000` sweeps at $\beta=2.509$, `39,000` sweeps at $\beta=2.600$):
+  - `published_a_m0_match_2.600_30^4`: `PASS` (with `t_min_start=2`, matching `30x36^3`).
+  - `two_volume_contamination_null_test` & `two_volume_a_sqrt_sigma_null_test` ($\beta=2.509, 2.600$): `PASS`.
+  - **Stated limitations**:
+    1. **`20x26^3` `a_m0_rel_se` (`2.52%` vs `2.0%` target)**: limited by effective sample size at `32,000` sweeps (`t=3, 4, 5` carrying SEs of `0.027`, `0.057`, `0.102`).
+    2. **$a\sqrt{\sigma}$ at $\beta=2.600$ (`3.51σ` on `30^4`)**: coherent `+1.1%` to `+2.2%` offset above `0.13283` across both `30^4` and `30x36^3` (not $O(a^2)$ scaling).
+    3. **`m2_over_m0_diagnostic`**: slice-sensitive to the `extract_plateau` tail-slice guard (`1.25` retained so passing extractions are undisturbed).
+
+## 2. Lean 4 + Mathlib4 Formalization (`lean/LatticeGauge/`)
+- **21 modules** (`0 sorry`, `0` custom axioms), built and verified in CI (`.github/workflows/ci.yml`).
+- Formalizes the conditional chain from $SU(2)$ gauge invariance, OS reflection positivity, transfer matrix, and Balaban block-RG stability to Wightman reconstruction, with the unsolved $\beta \to \infty$ IR mass gap isolated in `IRMassGapConjecture.lean`.
+
+## 3. Next: `gate07` ($\beta=2.700$, `40^4` & `40x48^3`)
+- `analysis/su2_gate07_runner.py` folds the `2.509` and `2.600` $m_0/\sqrt{\sigma}$ box-to-box spreads in quadrature into the continuum fit weights (`48.0` h budget in `configs/SU2_PREREGISTRATION.md`, `42.77` h projected).
