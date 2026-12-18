@@ -18,8 +18,11 @@ Thresholds below were proposed by the assistant and need the owner's confirmatio
 - The claimed error calibration (within 15% of true scatter on synthetic chains with known tau) was reported by the script's author and has **not** been independently reproduced in this repo.
 
 ## 4. Decision rules (fixed before looking at the data)
-1. **Window stability:** errors are quotable only if the spread of tau across c = 6, 9, 12 is below 15% of tau at every analysed t. Otherwise report "not converged" and quote no chi4 error.
-2. **Excess over null:** the peak counts as a correlation-volume signal only if `chi4_max` exceeds the scrambled-subvolume floor (`--scramble`) by more than 3 combined sigma. Otherwise report "no excess over the null".
+1. **Window stability & run length:** errors are quotable only if:
+   - the spread of tau across c = 6, 9, 12 is below 15% of tau at every analysed t, AND
+   - `n_conf > 150 * tau_measured` (using `tau_measured` from the full series, with first-half vs second-half `tau` compared as a consistency check).
+   Otherwise report "not converged" and quote no chi4 error.
+2. **Excess over null:** the peak counts as a correlation-volume signal only if `chi4_max` exceeds the scrambled-subvolume floor (`--scramble`) by more than 3 sigma, where sigma is the spread of `(data - null)` across scramble seeds (not quadrature, since the null is resampled from the same configurations). Otherwise report "no excess over the null".
 3. **Peak location:** if the peak lands on the first analysed t (t=1) the maximum is at or below the resolution; report that and make no claim about the peak height as a correlation volume.
 4. **xi_4:** quotable only if it comes from at least 3 k shells with positive slope and `xi_4 < L/2 = 10` lattice units. Otherwise report it as box-limited (a lower bound, not a length).
 5. **No volume claim from one box.** A volume-independence statement requires both controls from the spec: (a) fixed `L_sub` at several `L` (chi4 flat in `N_sub`), (b) fixed `N_sub` with varying `L_sub`. Neither has been run; until both exist, nothing here is called heterogeneity.
