@@ -9,7 +9,7 @@
   - `two_volume_contamination_null_test` & `two_volume_a_sqrt_sigma_null_test` ($\beta=2.509, 2.600$): `PASS`.
   - **Stated limitations**:
     1. **`20x26^3` `a_m0_rel_se` (`2.52%` vs `2.0%` target)**: limited by effective sample size at `32,000` sweeps (`t=3, 4, 5` carrying SEs of `0.027`, `0.057`, `0.102`).
-    2. **$a\sqrt{\sigma}$ at $\beta=2.600$ (`3.51σ` on `30^4`)**: coherent `+1.1%` to `+2.2%` offset above `0.13283` across both `30^4` and `30x36^3` (not $O(a^2)$ scaling).
+    2. **$a\sqrt{\sigma}$ at $\beta=2.600$ (`3.51σ` on `30^4`)**: coherent `+1.1%` to `+2.2%` offset above `0.13283` across both `30^4` (`t=2..9`) and `30x36^3` (`t=2..4`); not explained by $L\sqrt{\sigma}$ volume scaling, Nambu-Goto vs Lüscher (`0.05%`–`0.12%`), or a `t=1` window (a later start `t_min_start >= 3` remains untested).
     3. **`m2_over_m0_diagnostic`**: slice-sensitive to the `extract_plateau` tail-slice guard (`1.25` retained so passing extractions are undisturbed).
 
 ## 2. Lean 4 + Mathlib4 Formalization (`lean/LatticeGauge/`)
