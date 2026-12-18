@@ -109,12 +109,33 @@ def chi4_of(qbar):
     return var, err, tau, err_indep, tau_sq
 
 
+def chi4_of_qbar(qbar, V, tmax):
+    """V * Var(qbar(t)) for t = 1..tmax, value only: no jackknife, no tau.
+
+    The rule-2 null needs the chi4 value at every t for many scramble seeds and
+    nothing else, so the O(n^2) jackknife in chi4_of is skipped here.
+    """
+    return np.array([V * qbar[:, t].var(ddof=1) for t in range(1, tmax + 1)])
+
+
+def scramble_qbar(q_raw, T, Nsub, seed):
+    """One null pass: resample Nsub subvolume values per configuration from the
+    pooled marginal of the SAME configuration set, and return qbar (nconf, T)."""
+    pool = q_raw.reshape(-1, T)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, pool.shape[0], size=(q_raw.shape[0], Nsub))
+    return pool[idx].mean(axis=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path")
     ap.add_argument("--scramble", action="store_true",
                     help="permute subvolume labels within each configuration (the null)")
     ap.add_argument("--seed", type=int, default=12345)
+    ap.add_argument("--null-seeds", type=int, nargs="?", const=50, default=0,
+                    help="run the rule-2 scrambled null over K fixed seeds "
+                         "(bare flag = 50). Off by default.")
     ap.add_argument("--tmax", type=int, default=None,
                     help="largest t to analyse. Default T//2: on a periodic lattice a "
                          "loop of extent t and one of T-t differ only by the temporal "
@@ -124,6 +145,7 @@ def main():
     d = read_chi4(args.path)
     q, T, Nsub, Lsub = d["q"], d["T"], d["Nsub"], d["Lsub"]
     V = Nsub * Lsub ** 3
+    q_raw = q                       # the null always resamples the unscrambled set
 
     # The null must destroy the correlation BETWEEN subvolumes, not their labels.
     # Permuting labels inside a configuration leaves qbar unchanged, so it tests
@@ -159,9 +181,30 @@ def main():
         print(" %3d  %11.4f  %10.4f  %11.4f  %9.2f  %10.2f" % (t, c, e, ei, tau, tq))
     # c=6, 9 and 12 are all defensible windows; c=3 is known to underestimate
     # and is deliberately not part of the stability test.
-    spread = max(max(r[3], r[4], r[5]) / max(min(r[3], r[4], r[5]), 1e-9) - 1.0 for r in rows)
-    print("window stability: worst spread across c=6,9,12 is %.1f%% of tau%s"
-          % (100 * spread, "" if spread < 0.25 else "   <-- NOT CONVERGED, do not trust the errors"))
+    spread_ratio = max(max(r[3], r[4], r[5]) / max(min(r[3], r[4], r[5]), 1e-9) - 1.0 for r in rows)
+    spread_frac = max((max(r[3], r[4], r[5]) - min(r[3], r[4], r[5])) / max(r[3], 1e-9) for r in rows)
+    print("window stability: worst spread across c=6,9,12 is %.1f%% of tau (max/min-1: %.1f%%)%s"
+          % (100 * spread_frac, 100 * spread_ratio,
+             "" if spread_frac < 0.15 else
+             "   <-- NOT CONVERGED (pre-registered 15%), do not trust the errors"))
+
+    # rule 1 run length: gate on the tau that governs the bar, tau(qbar^2)
+    tau_sq_worst = max(r[7] for r in rows)
+    nconf = qbar.shape[0]
+    print("run length: n_conf = %d, worst tau(qbar^2) = %.2f, 150*tau = %.0f -> %s"
+          % (nconf, tau_sq_worst, 150.0 * tau_sq_worst,
+             "PASS" if nconf > 150.0 * tau_sq_worst else "FAIL"))
+    half = nconf // 2
+    half_ratios = []
+    for t in range(1, tmax + 1):
+        x = qbar[:, t]
+        tf = tau_int((x - x.mean()) ** 2)
+        h1 = tau_int((x[:half] - x[:half].mean()) ** 2)
+        h2 = tau_int((x[half:] - x[half:].mean()) ** 2)
+        half_ratios.append(((h1 + h2) / 2.0) / max(tf, 1e-9))
+    rmin = min(half_ratios)
+    print("half-vs-half tau: worst mean(tau_half)/tau_full = %.2f over t = 1..%d -> %s"
+          % (rmin, tmax, "OK" if rmin >= 0.6 else "UNRESOLVED (series cannot see its own tau)"))
 
     ts = np.array([r[0] for r in rows])
     vals = np.array([r[1] for r in rows])
@@ -173,6 +216,47 @@ def main():
     if i_star == 0:
         print("note: the peak is at the first analysed t, so the true maximum may lie "
               "below it or the correlator is not decaying in the fitted range")
+
+    # ---- rule 2 null: scramble over k fixed seeds, same configuration set ----
+    if args.null_seeds:
+        k = args.null_seeds
+        seeds = list(range(1, k + 1))
+        if args.scramble:
+            print("note: --scramble replaced the data, so the null is compared "
+                  "against scrambled values")
+        print("\nrule 2 null: %d scramble seeds on the same %d configurations, seeds %d..%d"
+              % (k, q_raw.shape[0], seeds[0], seeds[-1]))
+        null = np.empty((k, tmax))
+        for i, s in enumerate(seeds):
+            null[i] = chi4_of_qbar(scramble_qbar(q_raw, T, Nsub, s), V, tmax)
+        nm = null.mean(axis=0)
+        ns = null.std(axis=0, ddof=1)
+        diff = vals[None, :] - null
+        print("\n t    data        null_mean   null_sd     d_mean      d_min      d_max")
+        for it in range(tmax):
+            print(" %3d %11.4f %11.4f %10.4f %11.4f %10.4f %10.4f"
+                  % (it + 1, vals[it], nm[it], ns[it], diff[:, it].mean(),
+                     diff[:, it].min(), diff[:, it].max()))
+        print("\nper-seed difference d_i(t) = data(t) - null_i(t)")
+        print("seed," + ",".join("t%d" % t for t in range(1, tmax + 1)))
+        for i, s in enumerate(seeds):
+            print("%d," % s + ",".join("%.4f" % x for x in diff[i]))
+        if k < 2:
+            print("\nneed k >= 2 for a spread; statistic skipped")
+        else:
+            m = (null - nm[None, :]).max(axis=1)
+            sigma = m.std(ddof=1)
+            sig_err = sigma / np.sqrt(2.0 * (k - 1))
+            D = float((vals - nm).max())
+            t_D = int(np.argmax(vals - nm)) + 1
+            print("\npeak statistic (rule 2):")
+            print("  null peak offset  mean_i m_i = %.4f" % m.mean())
+            print("  sigma = SD_i m_i = %.4f +/- %.4f  (SD/sqrt(2(k-1)), k=%d)"
+                  % (sigma, sig_err, k))
+            print("  data  D = max_t (data - null_mean) = %.4f at t = %d" % (D, t_D))
+            print("  excess D/sigma                 = %.2f sigma" % (D / sigma))
+            print("  excess (D - mean_i m_i)/sigma  = %.2f sigma   <- the z to use"
+                  % ((D - m.mean()) / sigma))
 
     # ---- S4(k,t) and xi_4, radially binned over all k directions ----------
     n_side = round(Nsub ** (1.0 / 3.0))
