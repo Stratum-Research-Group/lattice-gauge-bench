@@ -413,8 +413,8 @@ def extract_plateau(
                 continue
             if ses[0] / max(1e-12, abs(vals[0])) > max_rel_se_first:
                 continue
-            # Prevent appending near-empty >25% error tail slices that add zero information
-            if ses[-1] / max(1e-12, abs(vals[-1])) > 0.25:
+            # Prevent appending wild >100% error tail slices that add zero information
+            if ses[-1] / max(1e-12, abs(vals[-1])) > 1.25:
                 continue
 
             w = 1.0 / (ses ** 2)
