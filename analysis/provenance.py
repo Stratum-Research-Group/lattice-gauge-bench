@@ -9,12 +9,14 @@ from pathlib import Path
 
 
 def git_provenance(root: Path) -> dict[str, object]:
-    """Return HEAD commit SHA and whether the working tree has uncommitted changes."""
+    """Return HEAD commit SHA, dirty flag, and list of dirty paths."""
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip()
+    dirty_paths = [line[3:].strip() for line in status.splitlines() if line.strip()]
     return {
         "git_commit": commit,
-        "git_dirty": bool(status),
+        "git_dirty": bool(dirty_paths),
+        "git_dirty_paths": dirty_paths,
     }
 
 
