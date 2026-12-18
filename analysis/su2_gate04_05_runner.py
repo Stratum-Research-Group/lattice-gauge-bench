@@ -304,7 +304,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
     }
 
 
-def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0) -> dict:
+def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1) -> dict:
     """
     Extract Z2-odd single-winding spatial Polyakov-loop torelon mass a*E_w(L):
     data['poly_odd'] has shape (N, 9, Lt) = 3 smearing levels x 3 spatial axes (x, y, z).
@@ -333,7 +333,7 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
         gevp_w["meff_cosh"][0],
         gevp_w["meff_cosh_se"][0],
         gevp_w["meff_cosh_jk"][:, 0, :],
-        t_min_start=1,
+        t_min_start=t_min_start,
         min_slices=min_slices,
         max_sigma=max_plat_sigma,
     )
@@ -406,7 +406,7 @@ def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_s
         gevp_e["meff_cosh"][0],
         gevp_e["meff_cosh_se"][0],
         gevp_e["meff_cosh_jk"][:, 0, :],
-        t_min_start=1,
+        t_min_start=t_min_start,
         min_slices=min_slices,
         max_sigma=max_plat_sigma,
         max_rel_se_first=0.45,
