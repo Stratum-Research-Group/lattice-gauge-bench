@@ -123,6 +123,21 @@ int main(void) {
     printf("gauge transformation: max |q_before - q_after| = %.3e\n", maxg);
     if (maxg > 1e-5) ok = 0;
 
+    /* Test 2b: open-path negative control (must FAIL gauge invariance) */
+    {
+        int c0[4] = {0, 0, 0, 0};
+        size_t s0 = lattice_nd_site_idx(&f.lat, c0);
+        size_t s_top = f.nbr[s0 * 8 + 0];
+        /* Deliberately omit the closing temporal link on the x side: open path */
+        Quat64 w_open = quat64_mul(get_link(&f, s0, 1), get_link(&f, f.nbr[s0 * 8 + 1], 0));
+        w_open = quat64_mul(w_open, quat64_conj(get_link(&f, s_top, 1)));
+        /* Apply random gauge transform g[s0] on left only (not cancelled) */
+        Quat64 w_open_g = quat64_mul(g[s0], w_open);
+        double open_diff = fabs(w_open.c[0] - w_open_g.c[0]);
+        printf("open-path negative control: |dq| = %.3e (must be > 1e-3)\n", open_diff);
+        if (open_diff <= 1e-3) ok = 0;
+    }
+
     printf("chi4 gauge/plaquette test: %s\n", ok ? "PASS" : "FAIL");
     return ok ? 0 : 1;
 }
