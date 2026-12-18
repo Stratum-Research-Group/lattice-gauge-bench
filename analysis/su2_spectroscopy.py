@@ -385,6 +385,7 @@ def extract_plateau(
     meff_se: np.ndarray,
     meff_jk: np.ndarray,
     t_min_start: int = 1,
+    t_max_end: int | None = None,
     min_slices: int = 3,
     max_sigma: float = 1.0,
     max_rel_se_first: float = 0.25,
@@ -398,6 +399,8 @@ def extract_plateau(
     blocks m_plat_jk), and checks max_{t in window} |m_eff(t) - m_plat| / SE(m_eff(t)) <= max_sigma (1.0 sigma).
     """
     n_slices = len(meff)
+    if t_max_end is not None:
+        n_slices = min(n_slices, t_max_end + 1)
     B = meff_jk.shape[0]
     best = None
 
