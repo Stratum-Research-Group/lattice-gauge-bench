@@ -17,11 +17,12 @@ chi4_analysis.py but fast enough to sweep n.
 
 Kept so the numbers are repeatable. Run: python3 chi4_errorbar_calibration.py
 """
-import numpy as np
 import importlib.util
+from pathlib import Path
+import numpy as np
 
-spec = importlib.util.spec_from_file_location(
-    "chi4", "/downloads/chi4/chi4_analysis.py")
+_CHI4_PATH = Path(__file__).resolve().parent.parent / "analysis" / "chi4_analysis.py"
+spec = importlib.util.spec_from_file_location("chi4", str(_CHI4_PATH))
 chi4 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(chi4)
 
