@@ -219,7 +219,7 @@ void su2_field64_sweep(SU2Field64 *f, double beta, int n_or, uint64_t seed, uint
     }
     /* n_or over-relaxation passes */
     for (int o = 0; o < n_or; ++o) {
-        for (int mu = 0; mu < 4; ++mu) {
+        for (int mu = 0; mu < f->lat.D; ++mu) {
             for (int par = 0; par < 2; ++par) {
                 #pragma omp parallel for schedule(static)
                 for (size_t s = 0; s < vol; ++s) {
@@ -238,7 +238,7 @@ double su2_field64_mean_plaquette(const SU2Field64 *f) {
     #pragma omp parallel for reduction(+:total) schedule(static)
     for (size_t s = 0; s < vol; ++s) {
         const uint32_t *nb = f->nbr + s * 8;
-        for (int mu = 0; mu < 4; ++mu) {
+        for (int mu = 0; mu < f->lat.D; ++mu) {
             size_t x_mu = nb[mu];
             Quat64 u_mu_x = f->links[s * 4 + mu];
             for (int nu = mu + 1; nu < 4; ++nu) {
@@ -411,7 +411,7 @@ Quat32 su2_field32_staple(const SU2Field32 *f, size_t site, int mu) {
     const float * restrict q2 = f->q2;
     const float * restrict q3 = f->q3;
     float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
-    for (int pl = 0; pl < 3; ++pl) {
+    for (int pl = 0; pl < f->lat.D - 1; ++pl) {
         uint32_t i0 = f->cb_staple_idx[par][mu][pl][0][cb_idx];
         uint32_t i1 = f->cb_staple_idx[par][mu][pl][1][cb_idx];
         uint32_t i2 = f->cb_staple_idx[par][mu][pl][2][cb_idx];
@@ -449,7 +449,7 @@ static inline Quat32 su2_field32_staple_cb(const SU2Field32 * restrict f, int pa
     const float * restrict q2 = f->q2;
     const float * restrict q3 = f->q3;
     float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
-    for (int pl = 0; pl < 3; ++pl) {
+    for (int pl = 0; pl < f->lat.D - 1; ++pl) {
         uint32_t i0 = f->cb_staple_idx[par][mu][pl][0][idx];
         uint32_t i1 = f->cb_staple_idx[par][mu][pl][1][idx];
         uint32_t i2 = f->cb_staple_idx[par][mu][pl][2][idx];
@@ -487,7 +487,7 @@ void su2_field32_sweep(SU2Field32 *f, double beta, int n_or, uint64_t seed, uint
     #pragma omp parallel
     {
         /* 1 heat-bath pass */
-        for (int mu = 0; mu < 4; ++mu) {
+        for (int mu = 0; mu < f->lat.D; ++mu) {
             for (int par = 0; par < 2; ++par) {
                 uint32_t color = (uint32_t)(mu * 2 + par);
                 size_t base = ((size_t)par * 4 + (size_t)mu) * hvol;
@@ -509,7 +509,7 @@ void su2_field32_sweep(SU2Field32 *f, double beta, int n_or, uint64_t seed, uint
 
         /* n_or over-relaxation passes: contiguous unit-stride loads & stores over base + idx! */
         for (int o = 0; o < n_or; ++o) {
-            for (int mu = 0; mu < 4; ++mu) {
+            for (int mu = 0; mu < f->lat.D; ++mu) {
                 for (int par = 0; par < 2; ++par) {
                     size_t base = ((size_t)par * 4 + (size_t)mu) * hvol;
                     float * restrict lq0 = f->q0 + base;
