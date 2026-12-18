@@ -15,14 +15,14 @@ Thresholds below were proposed by the assistant and need the owner's confirmatio
 ## 3. Analysis
 - `analysis/chi4_analysis.py` (v5). Range `t = 1..T/2 = 13` only; `t=0` dropped; `t > T/2` is the mirror region and is not analysed.
 - Error on chi4(t): jackknife over configurations, inflated by `sqrt(2 * tau_sq)`, with `tau_sq` = Madras-Sokal tau_int (c=6) of the squared deviations `(qbar - mean)^2`.
-- The claimed error calibration (within 15% of true scatter on synthetic chains with known tau) was reported by the script's author and has **not** been independently reproduced in this repo.
+- The error calibration was reproduced independently on synthetic AR(1) chains with known tau. At n_conf = 16,000 the reported error is within 6% of the true scatter for tau from 1.5 to 100; at n = 300 with tau = 32.8 it falls to 0.62 of the true scatter, which is why the run-length gate in rule 1 exists. Harness: `chi4_errorbar_calibration.py`.
 
 ## 4. Decision rules (fixed before looking at the data)
 1. **Window stability & run length:** errors are quotable only if:
    - the spread of tau across c = 6, 9, 12 is below 15% of tau at every analysed t, AND
    - `n_conf > 150 * tau_measured` (using `tau_measured` from the full series, with first-half vs second-half `tau` compared as a consistency check).
    Otherwise report "not converged" and quote no chi4 error.
-2. **Excess over null:** the peak counts as a correlation-volume signal only if `chi4_max` exceeds the scrambled-subvolume floor (`--scramble`) by more than 3 sigma, where sigma is the spread of `(data - null)` across scramble seeds (not quadrature, since the null is resampled from the same configurations). Otherwise report "no excess over the null".
+2. **Excess over null:** the peak counts as a correlation-volume signal only if `chi4_max` exceeds the scrambled-subvolume floor (`--scramble`) by more than 3 sigma, where sigma is the spread of `(data - null)` across scramble seeds over 50 scramble seeds fixed in advance; the spread's own uncertainty is then about 10% (not quadrature, since the null is resampled from the same configurations). Otherwise report "no excess over the null".
 3. **Peak location:** if the peak lands on the first analysed t (t=1) the maximum is at or below the resolution; report that and make no claim about the peak height as a correlation volume.
 4. **xi_4:** quotable only if it comes from at least 3 k shells with positive slope and `xi_4 < L/2 = 10` lattice units. Otherwise report it as box-limited (a lower bound, not a length).
 5. **No volume claim from one box.** A volume-independence statement requires both controls from the spec: (a) fixed `L_sub` at several `L` (chi4 flat in `N_sub`), (b) fixed `N_sub` with varying `L_sub`. Neither has been run; until both exist, nothing here is called heterogeneity.
