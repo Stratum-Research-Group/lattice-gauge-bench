@@ -16,5 +16,5 @@
 - **21 modules** (`0 sorry`, `0` custom axioms), built and verified in CI (`.github/workflows/ci.yml`).
 - Formalizes the conditional chain from $SU(2)$ gauge invariance, OS reflection positivity, transfer matrix, and Balaban block-RG stability to Wightman reconstruction, with the unsolved $\beta \to \infty$ IR mass gap isolated in `IRMassGapConjecture.lean`.
 
-## 3. Next: `gate07` ($\beta=2.700$, `40^4` & `40x48^3`)
-- `analysis/su2_gate07_runner.py` folds the `2.509` and `2.600` $m_0/\sqrt{\sigma}$ box-to-box spreads in quadrature into the continuum fit weights (`48.0` h budget in `configs/SU2_PREREGISTRATION.md`, `42.77` h projected).
+## 3. `gate07` Status
+- `gate07` ($\beta=2.700$, `40^4` & `40x48^3`) is **blocked by its pre-registered precondition** (`su2_gate06.json status='STOP'`) rather than by compute (`42.77` h projected vs `48.0` h budget in `configs/SU2_PREREGISTRATION.md`), and is not overridden.
