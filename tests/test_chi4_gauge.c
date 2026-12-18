@@ -65,6 +65,48 @@ int main(void) {
     printf("q(s,0) max |q| = %.3e; q(s,1) vs plaquette max diff = %.3e\n", max0, max1);
     if (max0 > 1e-12 || max1 > 1e-6) ok = 0;
 
+    /* Test 1b: independent brute-force recomputation of q(s,t) for t = 1..7, walking the
+     * loop one link at a time (separate code path from the incremental product in the writer). */
+    for (int tt = 2; tt <= 7 && tt < Lt; ++tt) {
+        for (int s = 0; s < nsub; ++s) ref[s] = 0.0;
+        for (int t0 = 0; t0 < Lt; ++t0)
+            for (int x = 0; x < L; ++x) for (int y = 0; y < L; ++y) for (int z = 0; z < L; ++z) {
+                int c0[4] = {t0, x, y, z};
+                size_t s0 = lattice_nd_site_idx(&f.lat, c0);
+                int sidx = ((x / Lsub) * ns + (y / Lsub)) * ns + (z / Lsub);
+                for (int d = 0; d < 3; ++d) {
+                    /* up the x+d side */
+                    size_t sd = f.nbr[s0 * 8 + 1 + d];
+                    Quat64 w = get_link(&f, s0, 1 + d);
+                    size_t cur = sd;
+                    for (int k = 0; k < tt; ++k) {
+                        w = quat64_mul(w, get_link(&f, cur, 0));
+                        cur = f.nbr[cur * 8 + 0];
+                    }
+                    /* cur is (x+d, t0+tt); across the top, back along -d */
+                    size_t top = s0;
+                    for (int k = 0; k < tt; ++k) top = f.nbr[top * 8 + 0];
+                    w = quat64_mul(w, quat64_conj(get_link(&f, top, 1 + d)));
+                    /* down the x side: product of U_t(x, t0+k) for k=0..tt-1, daggered, reversed order */
+                    Quat64 tx = quat64_unit();
+                    size_t cx = s0;
+                    for (int k = 0; k < tt; ++k) {
+                        tx = quat64_mul(tx, get_link(&f, cx, 0));
+                        cx = f.nbr[cx * 8 + 0];
+                    }
+                    w = quat64_mul(w, quat64_conj(tx));
+                    ref[sidx] += 1.0 - w.c[0];
+                }
+            }
+        double maxt = 0.0;
+        for (int s = 0; s < nsub; ++s) {
+            double r = ref[s] / ((double)Lsub * Lsub * Lsub * 3.0 * Lt);
+            maxt = fmax(maxt, fabs(r - q1[s * Lt + tt]));
+        }
+        printf("q(s,%d) vs independent loop: max diff = %.3e\n", tt, maxt);
+        if (maxt > 1e-6) ok = 0;
+    }
+
     /* Test 2: gauge invariance */
     size_t vol = f.lat.vol;
     Quat64 *g = (Quat64 *)malloc(vol * sizeof(Quat64));

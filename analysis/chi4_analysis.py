@@ -55,7 +55,7 @@ def _rho(x):
     return ac[: n // 2 + 1]
 
 
-def tau_int(x, c=6.0, taper="bartlett", max_iter=100):
+def tau_int(x, c=6.0, taper="none", max_iter=100):
     """Madras-Sokal integrated autocorrelation time.
 
     Self-consistent Sokal window: W = c * tau, iterated until W stops moving.
@@ -88,27 +88,25 @@ def tau_int(x, c=6.0, taper="bartlett", max_iter=100):
     return tau
 
 
-def jackknife_err(vals, tau):
-    """Error on the mean of vals, inflated by the integrated autocorrelation."""
-    vals = np.asarray(vals, dtype=np.float64)
-    n = len(vals)
-    if n < 2:
-        return float("nan")
-    naive = vals.std(ddof=1) / np.sqrt(n)
-    return naive * np.sqrt(max(1.0, 2.0 * tau))
-
-
 def chi4_of(qbar):
-    """V * Var(qbar) with a jackknife error, plus the tau_int used."""
+    """V * Var(qbar) with a jackknife error inflated by the autocorrelation.
+
+    The jackknife alone is the right variance for INDEPENDENT configurations.
+    For a correlated series it underestimates by sqrt(2*tau_int), so that
+    factor is applied explicitly. tau_int is measured on qbar itself, which is
+    the series whose variance is being taken.
+    """
     n = len(qbar)
     tau = tau_int(qbar)
+    # chi4 is a VARIANCE, so the relevant autocorrelation is that of the squared
+    # deviations, not of qbar itself. Inflating by tau(qbar) is the wrong series.
+    dev2 = (qbar - qbar.mean()) ** 2
+    tau_sq = tau_int(dev2)
     var = qbar.var(ddof=1)
-    # jackknife over configurations
-    tot = qbar.sum()
-    jk = np.array([(tot - qbar[i]) / (n - 1) for i in range(n)])
-    jk_var = np.array([(np.delete(qbar, i)).var(ddof=1) for i in range(n)])
-    err = np.sqrt((n - 1) / n * ((jk_var - jk_var.mean()) ** 2).sum())
-    return var, err, tau
+    jk_var = np.array([np.delete(qbar, i).var(ddof=1) for i in range(n)])
+    err_indep = np.sqrt((n - 1) / n * ((jk_var - jk_var.mean()) ** 2).sum())
+    err = err_indep * np.sqrt(max(1.0, 2.0 * tau_sq))
+    return var, err, tau, err_indep, tau_sq
 
 
 def main():
@@ -151,14 +149,14 @@ def main():
     qbar = q.mean(axis=1)                      # (nconf, T)
     rows = []
     for t in range(1, tmax + 1):
-        var, err, tau = chi4_of(qbar[:, t])
+        var, err, tau, err_indep, tau_sq = chi4_of(qbar[:, t])
         t9 = tau_int(qbar[:, t], c=9.0)
         t12 = tau_int(qbar[:, t], c=12.0)
-        rows.append((t, V * var, V * err, tau, t9, t12))
+        rows.append((t, V * var, V * err, tau, t9, t12, V * err_indep, tau_sq))
 
-    print("\n t    chi4(t)          err      tau(c=6)  tau(c=9)  tau(c=12)")
-    for t, c, e, tau, t3, t9 in rows:
-        print(" %3d  %12.4f  %10.4f  %8.2f  %8.2f  %8.2f" % (t, c, e, tau, t3, t9))
+    print("\n t    chi4(t)         err        err_indep   tau(qbar)  tau(qbar^2)")
+    for t, c, e, tau, t9, t12, ei, tq in rows:
+        print(" %3d  %11.4f  %10.4f  %11.4f  %9.2f  %10.2f" % (t, c, e, ei, tau, tq))
     # c=6, 9 and 12 are all defensible windows; c=3 is known to underestimate
     # and is deliberately not part of the stability test.
     spread = max(max(r[3], r[4], r[5]) / max(min(r[3], r[4], r[5]), 1e-9) - 1.0 for r in rows)
