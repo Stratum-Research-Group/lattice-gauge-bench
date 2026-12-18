@@ -145,7 +145,7 @@ def format_meff_table(meff_cosh: np.ndarray, meff_cosh_se: np.ndarray, meff_log:
     return rows
 
 
-def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1) -> dict:
+def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None) -> dict:
     """
     Analyze full 15-operator A1++ variational basis (12 contractible + 3 Z2-neutral winding pairs):
     - Indices 0..3, 5..8, 10..13 are contractible Wilson loops across the 3 APE smearing levels.
