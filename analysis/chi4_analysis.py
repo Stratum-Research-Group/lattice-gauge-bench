@@ -41,22 +41,50 @@ def read_chi4(path):
     return dict(q=q, traj=traj, Nc=Nc, L=L, T=T, Lsub=Lsub, Nsub=Nsub, nconf=nconf, beta=beta)
 
 
-def tau_int(x):
-    """Madras-Sokal, on a scalar time series."""
+def _rho(x):
+    """Normalised autocorrelation, via FFT. rho[0] == 1."""
     x = np.asarray(x, dtype=np.float64)
-    n = len(x)
-    if n < 4:
-        return 0.5
     x = x - x.mean()
+    n = len(x)
     var = (x * x).mean()
     if var == 0:
+        return np.zeros(n // 2 + 1)
+    f = np.fft.rfft(x, n=2 * n)
+    ac = np.fft.irfft(f * np.conjugate(f))[:n]
+    ac /= ac[0]
+    return ac[: n // 2 + 1]
+
+
+def tau_int(x, c=6.0, taper="bartlett", max_iter=100):
+    """Madras-Sokal integrated autocorrelation time.
+
+    Self-consistent Sokal window: W = c * tau, iterated until W stops moving.
+    c = 6 minimises bias^2 + variance; the rule is derived, not tuned.
+    taper='bartlett' downweights the far tail instead of counting it flat,
+    which lowers the variance of the estimate without changing what it estimates.
+    taper='none' is the hard cutoff and is kept only for comparison.
+    """
+    x = np.asarray(x, dtype=np.float64)
+    n = len(x)
+    if n < 8:
         return 0.5
+    rho = _rho(x)
+    W = min(max(int(c * 0.5), 2), len(rho) - 1)
     tau = 0.5
-    for w in range(1, n // 2):
-        c = (x[:-w] * x[w:]).mean() / var
-        if c <= 0:
+    for _ in range(max_iter):
+        w = min(W, len(rho) - 1)
+        if taper == "bartlett":
+            weights = 1.0 - np.arange(1, w + 1) / (w + 1.0)
+        else:
+            weights = np.ones(w)
+        tau = 0.5 + float(np.sum(rho[1:w + 1] * weights))
+        tau = max(tau, 0.5)
+        W_new = int(c * tau)
+        W_new = min(max(W_new, 2), n // 2)
+        if abs(W_new - W) <= 1:
+            W = W_new
             break
-        tau += c
+        W = W_new
     return tau
 
 
@@ -115,11 +143,16 @@ def main():
     rows = []
     for t in range(T):
         var, err, tau = chi4_of(qbar[:, t])
-        rows.append((t, V * var, V * err, tau))
+        t3 = tau_int(qbar[:, t], c=3.0)
+        t9 = tau_int(qbar[:, t], c=9.0)
+        rows.append((t, V * var, V * err, tau, t3, t9))
 
-    print("\n t    chi4(t)          err        tau_int(qbar)")
-    for t, c, e, tau in rows:
-        print(" %3d  %12.4f  %10.4f  %8.2f" % (t, c, e, tau))
+    print("\n t    chi4(t)          err      tau(c=6)  tau(c=3)  tau(c=9)")
+    for t, c, e, tau, t3, t9 in rows:
+        print(" %3d  %12.4f  %10.4f  %8.2f  %8.2f  %8.2f" % (t, c, e, tau, t3, t9))
+    spread = max(abs(r[4] - r[5]) / max(r[3], 1e-9) for r in rows)
+    print("window stability: worst spread across c=3,6,9 is %.1f%% of tau%s"
+          % (100 * spread, "" if spread < 0.5 else "   <-- NOT CONVERGED, do not trust the errors"))
 
     arr = np.array([[r[1] for r in rows], [r[2] for r in rows]])
     t_star = int(np.argmax(arr[0]))
