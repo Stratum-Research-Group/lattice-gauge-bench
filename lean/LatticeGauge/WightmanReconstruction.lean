@@ -28,10 +28,12 @@ structure UniformLatticeSchwinger where
   hΔ : 0 < Δ
   C : ℝ
   hC : 0 < C
+  a₀ : ℝ
+  ha₀ : 0 < a₀
   /-- Truncated 2-point function bound `|S₂ᶜ(x, y)| ≤ C * exp (-Δ * dist x y)`
-      uniformly in lattice spacing `a` and volume `L`. -/
+      uniformly in weak-coupling lattice spacing `0 < a ≤ a₀` and volume `L > 0`. -/
   S₂ : ℝ → ℝ → ℝ → ℝ
-  h_bound : ∀ (a L d : ℝ), 0 < a → 0 < L → 0 ≤ d →
+  h_bound : ∀ (a L d : ℝ), 0 < a → a ≤ a₀ → 0 < L → 0 ≤ d →
     |S₂ a L d| ≤ C * Real.exp (-Δ * d)
 
 /-- **Infinite-Volume & Continuum Limit Clustering**:
@@ -43,18 +45,18 @@ theorem continuum_exponential_clustering
     (u : UniformLatticeSchwinger)
     (S₂_cont : ℝ → ℝ)
     (h_limit : ∀ d : ℝ, 0 ≤ d → ∀ ε : ℝ, 0 < ε →
-      ∃ a L : ℝ, 0 < a ∧ 0 < L ∧ |S₂_cont d - u.S₂ a L d| < ε) :
+      ∃ a L : ℝ, 0 < a ∧ a ≤ u.a₀ ∧ 0 < L ∧ |S₂_cont d - u.S₂ a L d| < ε) :
     ∀ d : ℝ, 0 ≤ d → |S₂_cont d| ≤ u.C * Real.exp (-u.Δ * d) := by
   intro d hd
   by_contra h_gt
   push_neg at h_gt
   set ε := |S₂_cont d| - u.C * Real.exp (-u.Δ * d)
   have hε : 0 < ε := sub_pos.mpr h_gt
-  obtain ⟨a, L, ha, hL, h_close⟩ := h_limit d hd ε hε
+  obtain ⟨a, L, ha, ha_le, hL, h_close⟩ := h_limit d hd ε hε
   have h_tri : |S₂_cont d| ≤ |S₂_cont d - u.S₂ a L d| + |u.S₂ a L d| := by
     calc |S₂_cont d| = |(S₂_cont d - u.S₂ a L d) + u.S₂ a L d| := by ring_nf
       _ ≤ |S₂_cont d - u.S₂ a L d| + |u.S₂ a L d| := abs_add_le _ _
-  have h_bd := u.h_bound a L d ha hL hd
+  have h_bd := u.h_bound a L d ha ha_le hL hd
   linarith
 
 /-- **OS Cluster Property from Exponential Clustering**:
