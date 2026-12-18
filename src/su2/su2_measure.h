@@ -50,6 +50,7 @@ typedef struct {
 } SU2SliceOps;
 
 bool su2_smear_workspace_init(SU2SmearWorkspace *ws, int Lt, int Lx, int Ly, int Lz);
+bool su2_smear_workspace_init_nd(SU2SmearWorkspace *ws, const int *L, int D);
 void su2_smear_workspace_free(SU2SmearWorkspace *ws);
 
 bool su2_slice_ops_init(SU2SliceOps *ops, int Lt);

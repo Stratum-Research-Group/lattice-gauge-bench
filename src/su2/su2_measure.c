@@ -51,15 +51,16 @@ static inline size_t step3d(int Lx, int Ly, int Lz, int x, int y, int z, int d, 
     return idx3d(Lx, Ly, Lz, x, y, z);
 }
 
-bool su2_smear_workspace_init(SU2SmearWorkspace *ws, int Lt, int Lx, int Ly, int Lz) {
+bool su2_smear_workspace_init_nd(SU2SmearWorkspace *ws, const int *L, int D) {
+    if (D < 3 || D > 4 || !L) return false;
     memset(ws, 0, sizeof(*ws));
-    ws->D = 4;
-    ws->Lt = Lt;
-    ws->Lx = Lx;
-    ws->Ly = Ly;
-    ws->Lz = Lz;
-    ws->vol3 = (size_t)Lx * (size_t)Ly * (size_t)Lz;
-    size_t n_links = (size_t)Lt * 3 * ws->vol3;
+    ws->D = D;
+    ws->Lt = L[0];
+    ws->Lx = L[1];
+    ws->Ly = L[2];
+    ws->Lz = (D >= 4) ? L[3] : 1;
+    ws->vol3 = (size_t)ws->Lx * (size_t)ws->Ly * (size_t)ws->Lz;
+    size_t n_links = (size_t)ws->Lt * (size_t)(D - 1) * ws->vol3;
     ws->buf_a = (Quat32 *)malloc(n_links * sizeof(Quat32));
     ws->buf_b = (Quat32 *)malloc(n_links * sizeof(Quat32));
     ws->buf_c = (Quat32 *)malloc(n_links * sizeof(Quat32));
@@ -68,6 +69,11 @@ bool su2_smear_workspace_init(SU2SmearWorkspace *ws, int Lt, int Lx, int Ly, int
         return false;
     }
     return true;
+}
+
+bool su2_smear_workspace_init(SU2SmearWorkspace *ws, int Lt, int Lx, int Ly, int Lz) {
+    int dims[4] = {Lt, Lx, Ly, Lz};
+    return su2_smear_workspace_init_nd(ws, dims, 4);
 }
 
 void su2_smear_workspace_free(SU2SmearWorkspace *ws) {
