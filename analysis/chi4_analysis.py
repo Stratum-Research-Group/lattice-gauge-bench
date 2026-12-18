@@ -143,16 +143,18 @@ def main():
     rows = []
     for t in range(T):
         var, err, tau = chi4_of(qbar[:, t])
-        t3 = tau_int(qbar[:, t], c=3.0)
         t9 = tau_int(qbar[:, t], c=9.0)
-        rows.append((t, V * var, V * err, tau, t3, t9))
+        t12 = tau_int(qbar[:, t], c=12.0)
+        rows.append((t, V * var, V * err, tau, t9, t12))
 
-    print("\n t    chi4(t)          err      tau(c=6)  tau(c=3)  tau(c=9)")
+    print("\n t    chi4(t)          err      tau(c=6)  tau(c=9)  tau(c=12)")
     for t, c, e, tau, t3, t9 in rows:
         print(" %3d  %12.4f  %10.4f  %8.2f  %8.2f  %8.2f" % (t, c, e, tau, t3, t9))
-    spread = max(abs(r[4] - r[5]) / max(r[3], 1e-9) for r in rows)
-    print("window stability: worst spread across c=3,6,9 is %.1f%% of tau%s"
-          % (100 * spread, "" if spread < 0.5 else "   <-- NOT CONVERGED, do not trust the errors"))
+    # c=6, 9 and 12 are all defensible windows; c=3 is known to underestimate
+    # and is deliberately not part of the stability test.
+    spread = max(max(r[3], r[4], r[5]) / max(min(r[3], r[4], r[5]), 1e-9) - 1.0 for r in rows)
+    print("window stability: worst spread across c=6,9,12 is %.1f%% of tau%s"
+          % (100 * spread, "" if spread < 0.25 else "   <-- NOT CONVERGED, do not trust the errors"))
 
     arr = np.array([[r[1] for r in rows], [r[2] for r in rows]])
     t_star = int(np.argmax(arr[0]))
