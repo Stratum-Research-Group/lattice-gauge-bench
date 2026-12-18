@@ -131,8 +131,8 @@ int main(void) {
         /* Deliberately omit the closing temporal link on the x side: open path */
         Quat64 w_open = quat64_mul(get_link(&f, s0, 1), get_link(&f, f.nbr[s0 * 8 + 1], 0));
         w_open = quat64_mul(w_open, quat64_conj(get_link(&f, s_top, 1)));
-        /* Apply random gauge transform g[s0] on left only (not cancelled) */
-        Quat64 w_open_g = quat64_mul(g[s0], w_open);
+        /* Apply true gauge transform g[s0] * w_open * g[s_top]^dag (open path endpoints A=s0, B=s_top) */
+        Quat64 w_open_g = quat64_mul(quat64_mul(g[s0], w_open), quat64_conj(g[s_top]));
         double open_diff = fabs(w_open.c[0] - w_open_g.c[0]);
         printf("open-path negative control: |dq| = %.3e (must be > 1e-3)\n", open_diff);
         if (open_diff <= 1e-3) ok = 0;
