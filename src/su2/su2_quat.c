@@ -252,7 +252,7 @@ double su2_field64_mean_plaquette(const SU2Field64 *f) {
             }
         }
     }
-    return total / (6.0 * (double)vol);
+    return total / ((double)f->lat.n_planes * (double)vol);
 }
 
 /* ==================== FP32 SoA / SIMD-Friendly Production Backend ==================== */
@@ -375,8 +375,8 @@ void su2_field32_free(SU2Field32 *f) {
     free(f->cb_sites[0]);
     free(f->cb_sites[1]);
     for (int par = 0; par < 2; ++par) {
-        for (int mu = 0; mu < 4; ++mu) {
-            for (int pl = 0; pl < 3; ++pl) {
+        for (int mu = 0; mu < LGB_MAX_D; ++mu) {
+            for (int pl = 0; pl < LGB_MAX_D - 1; ++pl) {
                 for (int k = 0; k < 6; ++k) {
                     free(f->cb_staple_idx[par][mu][pl][k]);
                     f->cb_staple_idx[par][mu][pl][k] = NULL;
@@ -542,16 +542,17 @@ void su2_field32_sweep(SU2Field32 *f, double beta, int n_or, uint64_t seed, uint
 }
 
 double su2_field32_mean_plaquette(const SU2Field32 *f) {
+    int D = f->lat.D;
     size_t vol = f->lat.vol;
     double total = 0.0;
     #pragma omp parallel for reduction(+:total) schedule(static)
     for (size_t s = 0; s < vol; ++s) {
-        const uint32_t *nb = f->nbr + s * 8;
-        for (int mu = 0; mu < 4; ++mu) {
+        const uint32_t *nb = f->nbr + s * (size_t)(2 * D);
+        for (int mu = 0; mu < D; ++mu) {
             size_t x_mu = nb[mu];
             size_t im_s = su2_field32_link_idx(f, s, mu);
             float um0 = f->q0[im_s], um1 = f->q1[im_s], um2 = f->q2[im_s], um3 = f->q3[im_s];
-            for (int nu = mu + 1; nu < 4; ++nu) {
+            for (int nu = mu + 1; nu < D; ++nu) {
                 size_t x_nu = nb[nu];
                 size_t in_xmu = su2_field32_link_idx(f, x_mu, nu);
                 size_t in_s = su2_field32_link_idx(f, s, nu);
@@ -567,7 +568,7 @@ double su2_field32_mean_plaquette(const SU2Field32 *f) {
             }
         }
     }
-    return total / (6.0 * (double)vol);
+    return total / ((double)f->lat.n_planes * (double)vol);
 }
 
 double su2_field32_spatial_polyakov_mean(const SU2Field32 *f, double dir_means_out[3]) {
