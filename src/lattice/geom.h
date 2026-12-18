@@ -19,14 +19,6 @@ static inline bool lattice4d_init(Lattice4D *lat, int Lt, int Lx, int Ly, int Lz
     }
     lat->vol = (size_t)Lt * (size_t)Lx * (size_t)Ly * (size_t)Lz;
     lat->half_vol = lat->vol / 2;
-    lat->n_planes = 0;
-    for (int d1 = 0; d1 < D; ++d1) {
-        for (int d2 = d1 + 1; d2 < D; ++d2) {
-            lat->planes[lat->n_planes][0] = d1;
-            lat->planes[lat->n_planes][1] = d2;
-            lat->n_planes++;
-        }
-    }
     return true;
 }
 

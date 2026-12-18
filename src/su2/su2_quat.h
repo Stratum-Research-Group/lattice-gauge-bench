@@ -19,31 +19,31 @@ typedef struct {
 } Quat32;
 
 typedef struct {
-    Lattice4D lat;
-    Quat64 *links;   /* 4 * lat.vol unit quaternions */
-    uint32_t *nbr;   /* 8 * lat.vol precomputed (+0..+3, -0..-3) neighbors */
+    LatticeND lat;
+    Quat64 *links;   /* D * lat.vol unit quaternions */
+    uint32_t *nbr;   /* 2*D * lat.vol precomputed (+0..+(D-1), -0..-(D-1)) neighbors */
     uint8_t *parity; /* lat.vol site parities */
 } SU2Field64;
 
 typedef struct {
-    Lattice4D lat;
+    LatticeND lat;
     /* Parity-segregated SoA link components for contiguous SIMD / OpenMP checkerboard access:
-     * index = (par * 4 + mu) * lat.half_vol + cb_idx (length 4 * lat.vol per component) */
+     * index = (par * D + mu) * lat.half_vol + cb_idx (length D * lat.vol per component) */
     float *q0;
     float *q1;
     float *q2;
     float *q3;
-    uint32_t *nbr;         /* 8 * lat.vol precomputed full-site neighbors */
+    uint32_t *nbr;         /* 2*D * lat.vol precomputed full-site neighbors */
     uint32_t *site_to_cb;  /* lat.vol -> (par << 31) | cb_idx, or direct cb_idx with parity */
     uint8_t *site_par;     /* lat.vol -> 0 or 1 */
     uint32_t *cb_sites[2]; /* half_vol full-site indices for parity 0 and parity 1 */
     /* Precomputed staple gather tables over checkerboard cb_idx = 0..half_vol-1:
-     * For each (par in {0,1}, mu in {0..3}, plane in {0..2}), 6 uint32_t indices into q0..q3 */
-    uint32_t *cb_staple_idx[2][4][3][6];
+     * For each (par in {0,1}, mu in {0..D-1}, plane in {0..D-2}), 6 uint32_t indices into q0..q3 */
+    uint32_t *cb_staple_idx[2][LGB_MAX_D][LGB_MAX_D - 1][6];
 } SU2Field32;
 
 static inline size_t su2_field32_link_idx(const SU2Field32 *f, size_t site, int mu) {
-    return ((size_t)f->site_par[site] * 4 + (size_t)mu) * f->lat.half_vol + (size_t)f->site_to_cb[site];
+    return ((size_t)f->site_par[site] * (size_t)f->lat.D + (size_t)mu) * f->lat.half_vol + (size_t)f->site_to_cb[site];
 }
 
 static inline Quat64 quat64_unit(void) {

@@ -129,25 +129,27 @@ Quat64 su2_overrelax_link64(Quat64 u, Quat64 staple) {
 }
 
 bool su2_field64_init(SU2Field64 *f, int Lt, int Lx, int Ly, int Lz, bool hot_start, uint64_t seed) {
-    if (!lattice4d_init(&f->lat, Lt, Lx, Ly, Lz)) return false;
+    int dims[4] = {Lt, Lx, Ly, Lz};
+    if (!lattice_nd_init(&f->lat, dims, 4)) return false;
+    int D = f->lat.D;
     size_t vol = f->lat.vol;
-    f->links = (Quat64 *)malloc(4 * vol * sizeof(Quat64));
-    f->nbr = (uint32_t *)malloc(8 * vol * sizeof(uint32_t));
+    f->links = (Quat64 *)malloc((size_t)D * vol * sizeof(Quat64));
+    f->nbr = (uint32_t *)malloc((size_t)(2 * D) * vol * sizeof(uint32_t));
     f->parity = (uint8_t *)malloc(vol * sizeof(uint8_t));
     if (!f->links || !f->nbr || !f->parity) {
         su2_field64_free(f);
         return false;
     }
     for (size_t s = 0; s < vol; ++s) {
-        int c[4];
-        lattice4d_coords(&f->lat, s, c);
-        f->parity[s] = (uint8_t)lattice4d_parity(c);
-        for (int mu = 0; mu < 4; ++mu) {
-            f->nbr[s * 8 + mu] = (uint32_t)lattice4d_step(&f->lat, s, mu, 1);
-            f->nbr[s * 8 + 4 + mu] = (uint32_t)lattice4d_step(&f->lat, s, mu, -1);
+        int c[LGB_MAX_D];
+        lattice_nd_coords(&f->lat, s, c);
+        f->parity[s] = (uint8_t)lattice_nd_parity(&f->lat, c);
+        for (int mu = 0; mu < D; ++mu) {
+            f->nbr[s * (size_t)(2 * D) + mu] = (uint32_t)lattice_nd_step(&f->lat, s, mu, 1);
+            f->nbr[s * (size_t)(2 * D) + D + mu] = (uint32_t)lattice_nd_step(&f->lat, s, mu, -1);
         }
     }
-    for (size_t i = 0; i < 4 * vol; ++i) {
+    for (size_t i = 0; i < (size_t)D * vol; ++i) {
         if (hot_start) {
             uint64_t st = seed ^ (i * 0x9e3779b97f4a7c15ULL);
             f->links[i] = su2_haar_random64(&st);
@@ -266,14 +268,16 @@ static inline void q32_mul(float a0, float a1, float a2, float a3,
 
 bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_start, uint64_t seed) {
     memset(f, 0, sizeof(*f));
-    if (!lattice4d_init(&f->lat, Lt, Lx, Ly, Lz)) return false;
+    int dims[4] = {Lt, Lx, Ly, Lz};
+    if (!lattice_nd_init(&f->lat, dims, 4)) return false;
+    int D = f->lat.D;
     size_t vol = f->lat.vol;
     size_t hvol = f->lat.half_vol;
-    f->q0 = (float *)aligned_alloc(64, ((4 * vol * sizeof(float) + 63) / 64) * 64);
-    f->q1 = (float *)aligned_alloc(64, ((4 * vol * sizeof(float) + 63) / 64) * 64);
-    f->q2 = (float *)aligned_alloc(64, ((4 * vol * sizeof(float) + 63) / 64) * 64);
-    f->q3 = (float *)aligned_alloc(64, ((4 * vol * sizeof(float) + 63) / 64) * 64);
-    f->nbr = (uint32_t *)malloc(8 * vol * sizeof(uint32_t));
+    f->q0 = (float *)aligned_alloc(64, (((size_t)D * vol * sizeof(float) + 63) / 64) * 64);
+    f->q1 = (float *)aligned_alloc(64, (((size_t)D * vol * sizeof(float) + 63) / 64) * 64);
+    f->q2 = (float *)aligned_alloc(64, (((size_t)D * vol * sizeof(float) + 63) / 64) * 64);
+    f->q3 = (float *)aligned_alloc(64, (((size_t)D * vol * sizeof(float) + 63) / 64) * 64);
+    f->nbr = (uint32_t *)malloc((size_t)(2 * D) * vol * sizeof(uint32_t));
     f->site_to_cb = (uint32_t *)malloc(vol * sizeof(uint32_t));
     f->site_par = (uint8_t *)malloc(vol * sizeof(uint8_t));
     f->cb_sites[0] = (uint32_t *)aligned_alloc(64, ((hvol * sizeof(uint32_t) + 63) / 64) * 64);
@@ -286,9 +290,9 @@ bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_st
 
     size_t idx0 = 0, idx1 = 0;
     for (size_t s = 0; s < vol; ++s) {
-        int c[4];
-        lattice4d_coords(&f->lat, s, c);
-        int p = lattice4d_parity(c);
+        int c[LGB_MAX_D];
+        lattice_nd_coords(&f->lat, s, c);
+        int p = lattice_nd_parity(&f->lat, c);
         f->site_par[s] = (uint8_t)p;
         if (p == 0) {
             f->site_to_cb[s] = (uint32_t)idx0;
@@ -297,9 +301,9 @@ bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_st
             f->site_to_cb[s] = (uint32_t)idx1;
             f->cb_sites[1][idx1++] = (uint32_t)s;
         }
-        for (int mu = 0; mu < 4; ++mu) {
-            f->nbr[s * 8 + mu] = (uint32_t)lattice4d_step(&f->lat, s, mu, 1);
-            f->nbr[s * 8 + 4 + mu] = (uint32_t)lattice4d_step(&f->lat, s, mu, -1);
+        for (int mu = 0; mu < D; ++mu) {
+            f->nbr[s * (size_t)(2 * D) + mu] = (uint32_t)lattice_nd_step(&f->lat, s, mu, 1);
+            f->nbr[s * (size_t)(2 * D) + D + mu] = (uint32_t)lattice_nd_step(&f->lat, s, mu, -1);
         }
     }
 
@@ -580,7 +584,8 @@ double su2_field32_spatial_polyakov_mean(const SU2Field32 *f, double dir_means_o
                     int x = (d == 1) ? 0 : u;
                     int y = (d == 1) ? u : ((d == 2) ? 0 : v);
                     int z = (d == 3) ? 0 : v;
-                    size_t s = lattice4d_site_idx(&f->lat, t, x, y, z);
+                    int c_sp[4] = {t, x, y, z};
+                    size_t s = lattice_nd_site_idx(&f->lat, c_sp);
                     float p0 = 1.0f, p1 = 0.0f, p2 = 0.0f, p3 = 0.0f;
                     for (int step = 0; step < Ld; ++step) {
                         size_t lidx = su2_field32_link_idx(f, s, d);
