@@ -48,4 +48,65 @@ static inline size_t lattice4d_step(const Lattice4D *lat, size_t idx, int dir, i
     return lattice4d_site_idx(lat, c[0], c[1], c[2], c[3]);
 }
 
+#define LGB_MAX_D 4
+
+typedef struct {
+    int D;
+    int L[LGB_MAX_D];
+    size_t stride[LGB_MAX_D];
+    size_t vol;
+    size_t half_vol;
+} LatticeND;
+
+static inline bool lattice_nd_init(LatticeND *lat, const int *L, int D) {
+    if (D < 2 || D > LGB_MAX_D || !L) return false;
+    lat->D = D;
+    lat->vol = 1;
+    for (int d = 0; d < D; ++d) {
+        if (L[d] < 2 || (L[d] & 1) != 0) return false;
+        lat->L[d] = L[d];
+        lat->vol *= (size_t)L[d];
+    }
+    for (int d = D; d < LGB_MAX_D; ++d) {
+        lat->L[d] = 1;
+        lat->stride[d] = 1;
+    }
+    size_t s = 1;
+    for (int d = D - 1; d >= 0; --d) {
+        lat->stride[d] = s;
+        s *= (size_t)lat->L[d];
+    }
+    lat->half_vol = lat->vol / 2;
+    return true;
+}
+
+static inline size_t lattice_nd_site_idx(const LatticeND *lat, const int *c) {
+    size_t idx = 0;
+    for (int d = 0; d < lat->D; ++d) {
+        int pc = ((c[d] % lat->L[d]) + lat->L[d]) % lat->L[d];
+        idx += (size_t)pc * lat->stride[d];
+    }
+    return idx;
+}
+
+static inline void lattice_nd_coords(const LatticeND *lat, size_t idx, int *c) {
+    for (int d = lat->D - 1; d >= 0; --d) {
+        c[d] = (int)(idx % (size_t)lat->L[d]);
+        idx /= (size_t)lat->L[d];
+    }
+}
+
+static inline int lattice_nd_parity(const LatticeND *lat, const int *c) {
+    int sum = 0;
+    for (int d = 0; d < lat->D; ++d) sum += c[d];
+    return sum & 1;
+}
+
+static inline size_t lattice_nd_step(const LatticeND *lat, size_t idx, int dir, int delta) {
+    int c[LGB_MAX_D];
+    lattice_nd_coords(lat, idx, c);
+    c[dir] = ((c[dir] + delta) % lat->L[dir] + lat->L[dir]) % lat->L[dir];
+    return lattice_nd_site_idx(lat, c);
+}
+
 #endif /* LATTICE_GEOM_H */
