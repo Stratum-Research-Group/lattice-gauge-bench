@@ -309,9 +309,9 @@ bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_st
 
     size_t cb_bytes = ((hvol * sizeof(uint32_t) + 63) / 64) * 64;
     for (int par = 0; par < 2; ++par) {
-        for (int mu = 0; mu < 4; ++mu) {
+        for (int mu = 0; mu < D; ++mu) {
             int pl = 0;
-            for (int nu = 0; nu < 4; ++nu) {
+            for (int nu = 0; nu < D; ++nu) {
                 if (nu == mu) continue;
                 for (int k = 0; k < 6; ++k) {
                     f->cb_staple_idx[par][mu][pl][k] = (uint32_t *)aligned_alloc(64, cb_bytes);
@@ -322,7 +322,7 @@ bool su2_field32_init(SU2Field32 *f, int Lt, int Lx, int Ly, int Lz, bool hot_st
                 }
                 for (size_t idx = 0; idx < hvol; ++idx) {
                     size_t s = f->cb_sites[par][idx];
-                    const uint32_t *nb = f->nbr + s * 8;
+                    const uint32_t *nb = f->nbr + s * (size_t)(2 * D);
                     size_t x_plus_mu = nb[mu];
                     size_t x_plus_nu = nb[nu];
                     size_t x_minus_nu = nb[4 + nu];
