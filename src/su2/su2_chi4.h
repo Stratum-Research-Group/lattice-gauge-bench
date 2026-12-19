@@ -26,5 +26,6 @@
  * Lsub dividing L, and 1 <= R <= L. Returns false on a geometry error.
  */
 bool su2_chi4_measure(const SU2Field32 *f, int Lsub, int R, float *out);
+bool su2_poly_chi4_measure(const SU2Field32 *f, int Lsub, float *out);
 
 #endif /* SU2_CHI4_H */

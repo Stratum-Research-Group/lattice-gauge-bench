@@ -76,3 +76,41 @@ bool su2_chi4_measure(const SU2Field32 *f, int Lsub, int R, float *out) {
     free(acc);
     return true;
 }
+
+bool su2_poly_chi4_measure(const SU2Field32 *f, int Lsub, float *out) {
+    if (f->lat.D != 4) return false;
+    int Lt = f->lat.L[0], L = f->lat.L[1];
+    if (f->lat.L[2] != L || f->lat.L[3] != L) return false;
+    if (Lsub < 1 || L % Lsub != 0) return false;
+    int ns = L / Lsub;
+    int nsub = ns * ns * ns;
+    double *acc = (double *)calloc((size_t)nsub, sizeof(double));
+    if (!acc) return false;
+
+    #pragma omp parallel
+    {
+        double *loc = (double *)calloc((size_t)nsub, sizeof(double));
+        #pragma omp for schedule(static)
+        for (int xyz = 0; xyz < L * L * L; ++xyz) {
+            int x = xyz / (L * L), y = (xyz / L) % L, z = xyz % L;
+            int s_idx = ((x / Lsub) * ns + (y / Lsub)) * ns + (z / Lsub);
+            int c0[4] = {0, x, y, z};
+            size_t s = lattice_nd_site_idx(&f->lat, c0);
+            Quat64 p = quat64_unit();
+            for (int t = 0; t < Lt; ++t) {
+                p = quat64_mul(p, link64(f, s, 0));
+                s = f->nbr[s * 8 + 0];
+            }
+            loc[s_idx] += p.c[0]; /* (1/2) Re Tr P(x) */
+        }
+        #pragma omp critical
+        {
+            for (int i = 0; i < nsub; ++i) acc[i] += loc[i];
+        }
+        free(loc);
+    }
+    double norm = 1.0 / (double)((size_t)Lsub * Lsub * Lsub);
+    for (int i = 0; i < nsub; ++i) out[i] = (float)(acc[i] * norm);
+    free(acc);
+    return true;
+}
