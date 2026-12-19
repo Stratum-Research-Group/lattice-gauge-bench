@@ -19,3 +19,9 @@
 
 ## 3. `gate07` Status
 - `gate07` ($\beta=2.700$, `40^4` & `40x48^3`) is **blocked by its pre-registered precondition** (`su2_gate06.json status='STOP'`) rather than by compute (`42.77` h projected vs `48.0` h budget in `configs/SU2_PREREGISTRATION.md`), and is not overridden.
+
+## 4. Subvolume Susceptibility ($\chi_{\mathrm{sub}}$) & Correlation Volume ($V_c$)
+- **Controls (`beta = 2.5090`, `T = 26`, `nconf = 16,000`)**:
+  - Fixed `L_sub = 4` across `V = [4096, 8000, 13824]` (`16^3`, `20^3`, `24^3`): `chi4_peak = [0.0120, 0.0120, 0.0121]` at `t* = 6` (`data exponent p = 0.00 ± 0.01`, `null exponent q = 0.00 ± 0.00`), `14%`–`15%` above the 50-seed scrambled floor (`z_c = 20.98, 25.12, 23.54`), with block-to-block spread `R ~ 1` at `B = 8`.
+  - Fixed `N_sub = 64` across `L_sub = [4, 5, 6]`: `chi4_peak = [0.0120, 0.0124, 0.0122]` (`p(L_sub) = 0.04 ± 0.04`).
+- **Correlation volume (`L_sub = 1`, `26x16^3`)**: `Var(q(x)) = 0.007973 ± 0.000002` at `t* = 6`, giving $V_c = \chi_4 / \operatorname{Var}(q) = 1.52 \pm 0.01$ sites ($V_c / V \approx 3.7 \times 10^{-4}$ at the smallest `16^3` box), confirming the saturation is real.
