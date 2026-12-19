@@ -38,10 +38,18 @@ def read_chi4(path):
         head = f.read(40)
         if len(head) < 40:
             sys.exit("%s: header truncated" % path)
-        magic, version, Nc, L, T, Lsub, Nsub, nconf, beta = struct.unpack("<8id", head)
+        magic, version = struct.unpack_from("<2i", head, 0)
         if magic != MAGIC:
             sys.exit("%s: bad magic %#x" % (path, magic))
-        if version != 1:
+        if version == 1:                       # no R field: thin loop
+            magic, version, Nc, L, T, Lsub, Nsub, nconf, beta = struct.unpack("<8id", head)
+            R = 1
+        elif version == 2:                     # R appended before beta
+            extra = f.read(4)
+            if len(extra) < 4:
+                sys.exit("%s: header truncated" % path)
+            magic, version, Nc, L, T, Lsub, Nsub, nconf, R, beta = struct.unpack("<9id", head + extra)
+        else:
             sys.exit("%s: unsupported version %d" % (path, version))
         rec = 4 + 4 * Nsub * T
         body = f.read(rec * nconf)
@@ -53,7 +61,7 @@ def read_chi4(path):
         off += 4                                     # int32 traj
         q[i] = np.frombuffer(body, dtype="<f4", count=Nsub * T, offset=off).reshape(Nsub, T)
         off += 4 * Nsub * T
-    return dict(path=path, q=q, L=L, T=T, Lsub=Lsub, Nsub=Nsub, nconf=nconf, beta=beta)
+    return dict(path=path, q=q, L=L, T=T, Lsub=Lsub, Nsub=Nsub, nconf=nconf, beta=beta, R=R)
 
 
 def tau_int(x, c=6.0):

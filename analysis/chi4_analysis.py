@@ -21,10 +21,18 @@ def read_chi4(path):
         head = f.read(40)
         if len(head) < 40:
             sys.exit("header truncated")
-        magic, version, Nc, L, T, Lsub, Nsub, nconf, beta = struct.unpack("<8id", head)
+        magic, version = struct.unpack_from("<2i", head, 0)
         if magic != MAGIC:
             sys.exit("bad magic %#x, expected %#x" % (magic, MAGIC))
-        if version != 1:
+        if version == 1:                       # no R field: thin loop
+            magic, version, Nc, L, T, Lsub, Nsub, nconf, beta = struct.unpack("<8id", head)
+            R = 1
+        elif version == 2:                     # R appended before beta
+            extra = f.read(4)
+            if len(extra) < 4:
+                sys.exit("header truncated")
+            magic, version, Nc, L, T, Lsub, Nsub, nconf, R, beta = struct.unpack("<9id", head + extra)
+        else:
             sys.exit("unsupported version %d" % version)
         rec = 4 + 4 * Nsub * T
         body = f.read(rec * nconf)
@@ -38,7 +46,7 @@ def read_chi4(path):
         off += 4
         q[i] = np.frombuffer(body, dtype="<f4", count=Nsub * T, offset=off).reshape(Nsub, T)
         off += 4 * Nsub * T
-    return dict(q=q, traj=traj, Nc=Nc, L=L, T=T, Lsub=Lsub, Nsub=Nsub, nconf=nconf, beta=beta)
+    return dict(q=q, traj=traj, Nc=Nc, L=L, T=T, Lsub=Lsub, Nsub=Nsub, nconf=nconf, beta=beta, R=R)
 
 
 def _rho(x):
@@ -159,8 +167,8 @@ def main():
             idx = rng.integers(0, pool.shape[0], size=Nsub)
             q[i] = pool[idx]
 
-    print("beta %.4f  L %d  T %d  Lsub %d  Nsub %d  nconf %d  V %d%s"
-          % (d["beta"], d["L"], T, Lsub, Nsub, d["nconf"], V,
+    print("beta %.4f  L %d  T %d  Lsub %d  R %d  Nsub %d  nconf %d  V %d%s"
+          % (d["beta"], d["L"], T, Lsub, d["R"], Nsub, d["nconf"], V,
              "   [SCRAMBLED]" if args.scramble else ""))
 
     tmax = args.tmax if args.tmax is not None else T // 2

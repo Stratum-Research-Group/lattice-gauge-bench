@@ -8,11 +8,12 @@ static inline Quat64 link64(const SU2Field32 *f, size_t site, int mu) {
     return q;
 }
 
-bool su2_chi4_measure(const SU2Field32 *f, int Lsub, float *out) {
+bool su2_chi4_measure(const SU2Field32 *f, int Lsub, int R, float *out) {
     if (f->lat.D != 4) return false;
     int Lt = f->lat.L[0], L = f->lat.L[1];
     if (f->lat.L[2] != L || f->lat.L[3] != L) return false;
     if (Lsub < 1 || L % Lsub != 0) return false;
+    if (R < 1 || R > L) return false;
     int ns = L / Lsub;
     int nsub = ns * ns * ns;
     size_t cnt_per_sub = (size_t)Lsub * Lsub * Lsub;
@@ -32,23 +33,32 @@ bool su2_chi4_measure(const SU2Field32 *f, int Lsub, float *out) {
                 int c0[4] = {t0, x, y, z};
                 size_t site0 = lattice_nd_site_idx(&f->lat, c0);
                 for (int d = 0; d < 3; ++d) {
-                    size_t site_d = f->nbr[site0 * 8 + 1 + d]; /* x + d at t0 */
-                    Quat64 u_bot = link64(f, site0, 1 + d);    /* U_d(x, t0) */
-                    Quat64 t_x = quat64_unit();                /* prod U_t(x, t0+k) */
-                    Quat64 t_xd = quat64_unit();               /* prod U_t(x+d, t0+k) */
-                    size_t sx = site0, sxd = site_d;
-                    loc[(size_t)s_idx * Lt + 0] += 0.0;        /* q(0) = 0 */
+                    const int mu = 1 + d;
+                    /* Bottom row: U_d(x, t0) ... U_d(x + (R-1)d, t0); s_bot ends at x + R d. */
+                    Quat64 w_bot = quat64_unit();
+                    size_t s_bot = site0;
+                    for (int k = 0; k < R; ++k) {
+                        w_bot = quat64_mul(w_bot, link64(f, s_bot, mu));
+                        s_bot = f->nbr[s_bot * 8 + mu];
+                    }
+                    Quat64 t_near = quat64_unit();   /* temporal string at x */
+                    Quat64 t_far = quat64_unit();    /* temporal string at x + R d */
+                    size_t s_near = site0, s_far = s_bot;
+                    loc[(size_t)s_idx * Lt + 0] += 0.0;   /* q(0) = 0 */
                     for (int t = 1; t < Lt; ++t) {
-                        t_x = quat64_mul(t_x, link64(f, sx, 0));
-                        t_xd = quat64_mul(t_xd, link64(f, sxd, 0));
-                        sx = f->nbr[sx * 8 + 0];
-                        sxd = f->nbr[sxd * 8 + 0];
-                        /* top spatial link at time t0+t: sx is now (x, t0+t) */
-                        Quat64 u_top = link64(f, sx, 1 + d);
-                        /* W = U_d(x,t0) * T(x+d) * U_d(x,t0+t)^dag * T(x)^dag */
-                        Quat64 w = quat64_mul(u_bot, t_xd);
-                        w = quat64_mul(w, quat64_conj(u_top));
-                        w = quat64_mul(w, quat64_conj(t_x));
+                        t_near = quat64_mul(t_near, link64(f, s_near, 0));
+                        t_far = quat64_mul(t_far, link64(f, s_far, 0));
+                        s_near = f->nbr[s_near * 8 + 0];
+                        s_far = f->nbr[s_far * 8 + 0];
+                        /* Top row at t0+t: R spatial links back from x + R d down to x, daggers.
+                         * s_far is now (x + R d, t0 + t). */
+                        Quat64 w = quat64_mul(w_bot, t_far);
+                        size_t s_top = s_far;
+                        for (int k = 0; k < R; ++k) {
+                            s_top = f->nbr[s_top * 8 + 4 + mu];
+                            w = quat64_mul(w, quat64_conj(link64(f, s_top, mu)));
+                        }
+                        w = quat64_mul(w, quat64_conj(t_near));
                         loc[(size_t)s_idx * Lt + t] += 1.0 - w.c[0];
                     }
                 }

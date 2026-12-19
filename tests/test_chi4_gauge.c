@@ -35,7 +35,7 @@ int main(void) {
 
     float *q1 = (float *)malloc((size_t)nsub * Lt * sizeof(float));
     float *q2 = (float *)malloc((size_t)nsub * Lt * sizeof(float));
-    if (!su2_chi4_measure(&f, Lsub, q1)) return 1;
+    if (!su2_chi4_measure(&f, Lsub, 1, q1)) return 1;
 
     int ok = 1;
     /* Test 1: t=0 and t=1 */
@@ -117,7 +117,7 @@ int main(void) {
             Quat64 u = quat64_mul(quat64_mul(g[s], get_link(&f, s, mu)), quat64_conj(g[sn]));
             set_link(&f, s, mu, u);
         }
-    if (!su2_chi4_measure(&f, Lsub, q2)) return 1;
+    if (!su2_chi4_measure(&f, Lsub, 1, q2)) return 1;
     double maxg = 0.0;
     for (int i = 0; i < nsub * Lt; ++i) maxg = fmax(maxg, fabs((double)q1[i] - (double)q2[i]));
     printf("gauge transformation: max |q_before - q_after| = %.3e\n", maxg);
