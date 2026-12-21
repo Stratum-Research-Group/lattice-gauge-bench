@@ -181,7 +181,7 @@ def fit_two_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int,
         cond = float("inf")
     return {"chi2": c2, "m1": m1, "m2": m2, "a1": float(coef[0]), "a2": float(coef[1]),
             "dof": max(1, ts.size - 4), "cond": cond,
-            "at_bound": m1 <= m_lo + 1e-9 or m1 >= m_hi - 1e-9}
+            "at_bound": m1 <= m_lo + 0.01 * (m_hi - m_lo) or m1 >= m_hi - 0.01 * (m_hi - m_lo)}
 
 
 def fit_single_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int,
@@ -217,7 +217,8 @@ def fit_single_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int,
                 best = (c2, float(m), a)
         delta /= 5.0
     return {"chi2": best[0], "m": best[1], "a": best[2], "dof": max(1, ts.size - 2),
-            "at_bound": best[1] <= m_lo + 1e-9 or best[1] >= m_hi - 1e-9}
+            "at_bound": (best[1] <= m_lo + 0.01 * (m_hi - m_lo)
+                         or best[1] >= m_hi - 0.01 * (m_hi - m_lo))}
 
 
 # ---------------------------------------------------------------------------------------- synthetic
@@ -334,7 +335,7 @@ def analyse(m: dict, args) -> dict:
     windows = [(tmin, tmax) for tmin in range(1, max(2, tmax - 3))]
 
     print(f"  {'window':>8} {'range':>13} {'m_single':>9} {'m1(2st)':>8} {'m2':>6} {'A2/A1':>7} "
-          f"{'A2 sig':>7} {'dm1/sig':>8} {'purity drift':>13}  verdict")
+          f"{'A2 sig':>7} {'dm1/sig':>8} {'chi2/dof':>9} {'purity drift':>13}  verdict")
     rows = []
     for (tmin, tstop) in windows:
         ts = np.arange(tmin, tstop + 1)
@@ -391,10 +392,30 @@ def analyse(m: dict, args) -> dict:
                      "m_single": single["m"], "m1_two": two["m1"], "m2": two["m2"],
                      "a2_over_a1": ratio, "a2_over_a1_err": ratio_err,
                      "dm1_over_sigma": dm, "a2_sig": sig_a2, "cond": two["cond"],
+                     "chi2_per_dof_single": single["chi2"] / single["dof"],
                      "purity_drift": drift, "verdict": verdict})
         print(f"  {tmin:>3}-{tstop:<4} {m_lo:>5.2f}-{m_hi:<7.2f} {single['m']:>9.4f} "
               f"{two['m1']:>8.4f} {two['m2']:>6.2f} {ratio:>7.3f} {sig_a2:>7.2f} "
-              f"{dm:>8.2f} {drift:>13.3f}  {verdict}")
+              f"{dm:>8.2f} {single['chi2'] / single['dof']:>9.2f} {drift:>13.3f}  {verdict}")
+    # A per-window verdict cannot see the one thing that matters most: whether the mass is stable
+    # across overlapping windows. If it drifts by more than the scatter, no plateau has been reached
+    # and every per-window verdict above is beside the point.
+    ms = [(r["tmin"], r["m_single"]) for r in rows if math.isfinite(r["m_single"])]
+    if len(ms) >= 3:
+        vals = np.array([v for _, v in ms])
+        spread = float(vals.max() - vals.min())
+        rel = spread / float(np.median(vals)) if np.median(vals) else float("nan")
+        mono = all(ms[i][1] >= ms[i + 1][1] for i in range(len(ms) - 1))
+        print()
+        print(f"stability: m_single spans {vals.min():.4f} to {vals.max():.4f} across windows "
+              f"({rel:.0%} of the median){', monotonically decreasing' if mono else ''}")
+        if math.isfinite(rel) and rel > 0.15:
+            print("  no plateau: the mass moves with the window start, which is what an unresolved")
+            print("  excited state looks like. The single-state question cannot be settled before")
+            print("  the plateau is, so read the per-window verdicts as provisional.")
+        else:
+            print("  the mass is stable across windows, so the plateau is reached and the per-window")
+            print("  verdicts above are the answer.")
     return {"rows": rows}
 
 
