@@ -1,0 +1,218 @@
+diff --git a/analysis/su2_gate04_05_runner.py b/analysis/su2_gate04_05_runner.py
+index 4fdabb3..810c131 100644
+--- a/analysis/su2_gate04_05_runner.py
++++ b/analysis/su2_gate04_05_runner.py
+@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ from su2_spectroscopy import (
+     extract_plateau,
+     folded_correlator_jk,
++    save_per_config_sidecar,
++    sidecar_path,
+     jk_se,
+     load_su2_meas_bin,
+     load_su2_meas_bins,
+@@ -145,7 +147,7 @@ def format_meff_table(meff_cosh: np.ndarray, meff_cosh_se: np.ndarray, meff_log:
+     return rows
+ 
+ 
+-def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None) -> dict:
++def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None, dump_sidecar: bool = True, sidecar_dir=None) -> dict:
+     """
+     Analyze full 15-operator A1++ variational basis (12 contractible + 3 Z2-neutral winding pairs):
+     - Indices 0..3, 5..8, 10..13 are contractible Wilson loops across the 3 APE smearing levels.
+@@ -162,6 +164,19 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
+     pair_idxs = [lv * 5 + 4 for lv in range(3)]
+     submasks = {"contractible": cont_idxs, "winding_pair": pair_idxs}
+ 
++    sidecar = save_per_config_sidecar(
++        sidecar_path("a1pp_15op", data, sidecar_dir),
++        channel="a1pp_15op",
++        data=data,
++        arrays={"a1_ops": a1},
++        extra_meta={
++            "basis": "12 contractible Wilson loops + 3 Z2-neutral winding pairs (indices 4, 9, 14)",
++            "subtract_vac": True,
++            "gevp_t0": 0,
++            "gevp_t_ref": 1,
++        },
++    ) if dump_sidecar else None
++
+     C_full, C_jk = folded_correlator_jk(a1, blocks, subtract_vac=True)
+     gevp = solve_gevp_channel(
+         C_full, C_jk, Lt=Lt, t0=0, t_ref=1, svd_rcond=0.02, subbasis_masks=submasks
+@@ -298,6 +313,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
+         "a_m0_jk": plat_glue["jk"],
+         "a_E_pair": {k: v for k, v in plat_pair.items() if k != "jk"},
+         "a_E_pair_jk": plat_pair["jk"],
++        "per_config_sidecar": sidecar,
+         "interacting_pair_clearance": {
+             "diff_aEpair_minus_am0": diff_val,
+             "se_diff_jk": diff_se,
+@@ -306,7 +322,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
+     }
+ 
+ 
+-def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None) -> dict:
++def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None, dump_sidecar: bool = True, sidecar_dir=None) -> dict:
+     """
+     Extract Z2-odd single-winding spatial Polyakov-loop torelon mass a*E_w(L):
+     data['poly_odd'] has shape (N, 9, Lt) = 3 smearing levels x 3 spatial axes (x, y, z).
+@@ -330,6 +346,17 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
+         C_dir_full += cf / 3.0
+         C_dir_jk += cjk / 3.0
+ 
++    sidecar = save_per_config_sidecar(
++        sidecar_path("torelon", data, sidecar_dir),
++        channel="torelon",
++        data=data,
++        arrays={"poly_odd": podd},
++        extra_meta={
++            "basis": "3 smearing levels x 3 spatial axes, Z2-odd single winding (level*3 + dir)",
++            "subtract_vac": False,
++        },
++    ) if dump_sidecar else None
++
+     gevp_w = solve_gevp_channel(C_dir_full, C_dir_jk, Lt=Lt, t0=0, t_ref=1, svd_rcond=0.01)
+     plat_w = extract_plateau(
+         gevp_w["meff_cosh"][0],
+@@ -381,14 +408,15 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
+         "a_sqrt_sigma_nambu_goto": {
+             "value": ng_val,
+             "se": ng_se,
+-            "rel_se": ng_se / ng_val,
++            "rel_se": ng_se / ng_val if ng_val > 0 else float("inf"),
+         },
+         "a_sqrt_sigma_nambu_goto_jk": ng_jk,
+         "a_sqrt_sigma_luscher": {
+             "value": lu_val,
+             "se": lu_se,
+-            "rel_se": lu_se / lu_val,
++            "rel_se": lu_se / lu_val if lu_val > 0 else float("inf"),
+         },
++        "per_config_sidecar": sidecar,
+         "ng_vs_luscher_systematic": {
+             "abs_diff": abs(ng_val - lu_val),
+             "rel_diff": rel_diff_ng_lu,
+@@ -396,7 +424,7 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
+     }
+ 
+ 
+-def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0) -> dict:
++def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None, dump_sidecar: bool = True, sidecar_dir=None) -> dict:
+     """Average E++ (2++) correlator matrix across the two orthogonal E doublets (e1, e2) for 2x variance reduction."""
+     Lt = data["Lt"]
+     blocks = make_jackknife_blocks(data["n_meas"], n_blocks=n_blocks)
+@@ -404,6 +432,14 @@ def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_s
+     cf2, cjk2 = folded_correlator_jk(data["e2_ops"], blocks, subtract_vac=False)
+     cf = 0.5 * (cf1 + cf2)
+     cjk = 0.5 * (cjk1 + cjk2)
++    sidecar = save_per_config_sidecar(
++        sidecar_path("e2pp", data, sidecar_dir),
++        channel="e2pp",
++        data=data,
++        arrays={"e1_ops": data["e1_ops"], "e2_ops": data["e2_ops"]},
++        extra_meta={"basis": "E++ doublets, averaged over e1 and e2 at analysis time", "subtract_vac": False},
++    ) if dump_sidecar else None
++
+     gevp_e = solve_gevp_channel(cf, cjk, Lt=Lt, t0=0, t_ref=1, svd_rcond=0.02)
+     plat_e = extract_plateau(
+         gevp_e["meff_cosh"][0],
+@@ -421,6 +457,7 @@ def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_s
+         ),
+         "a_m2_cosh": {k: v for k, v in plat_e.items() if k != "jk"},
+         "a_m2_jk": plat_e["jk"],
++        "per_config_sidecar": sidecar,
+     }
+ 
+ 
+diff --git a/analysis/su2_spectroscopy.py b/analysis/su2_spectroscopy.py
+index b5a7acd..99d7d22 100644
+--- a/analysis/su2_spectroscopy.py
++++ b/analysis/su2_spectroscopy.py
+@@ -136,10 +136,12 @@ def load_su2_meas_bins(paths: list[Path]) -> dict:
+     parts = [load_su2_meas_bin(p) for p in paths]
+     ref = parts[0]
+     for p, d in zip(paths[1:], parts[1:]):
+-        for k in ("Lt", "L", "meas_stride", "n_or", "smear_steps", "beta", "alpha_ape"):
++        for k in ("D", "shape", "Lt", "L", "meas_stride", "n_or", "smear_steps", "beta", "alpha_ape"):
+             if d[k] != ref[k]:
+                 raise ValueError(f"Mismatch on {k} when concatenating {p}: {d[k]} != {ref[k]}")
+     return {
++        "D": ref["D"],
++        "shape": ref["shape"],
+         "Lt": ref["Lt"],
+         "L": ref["L"],
+         "n_meas": sum(d["n_meas"] for d in parts),
+@@ -221,6 +223,72 @@ def folded_correlator_jk(ops: np.ndarray, blocks: list[tuple[int, int]], subtrac
+     return C_full, C_jk
+ 
+ 
++DEFAULT_SIDECAR_DIR = Path(__file__).resolve().parent.parent / "runs" / "correlators"
++
++
++def box_label(data: dict) -> str:
++    """Collision-free box label from the loaded ensemble header, e.g. 2.600_30x30x36x36.
++
++    Must use the full shape: 30^4 and 30x36^3 both have Lt = 30 and L = 30, so a label built from
++    (beta, Lt, L) alone maps two different boxes onto one filename.
++    """
++    beta = float(data["beta"])
++    shape = data.get("shape") or [data["Lt"], data["L"], data["L"], data["L"]]
++    return f"{beta:.3f}_" + "x".join(str(int(s)) for s in shape)
++
++
++def sidecar_path(channel: str, data: dict, directory=None) -> Path:
++    d = Path(directory) if directory is not None else DEFAULT_SIDECAR_DIR
++    return d / f"{box_label(data)}__{channel}_per_config.npz"
++
++
++def save_per_config_sidecar(path, *, channel: str, data: dict, arrays: dict, extra_meta: dict | None = None) -> dict:
++    """Persist the per-configuration operator time series that a fit was computed from.
++
++    Every *_jk key is stripped from runs/*.json, so once the raw .bin ensemble is gone the
++    configuration-level covariance of any fitted number is unrecoverable. These arrays are the
++    primitive that fixes that: from them the blocked covariance, a multi-state re-fit or a
++    different plateau window can all be recomputed without the gauge configurations.
++
++    Stored uncompressed: float64 Monte Carlo operator data does not compress, and a compression
++    pass on a ~50 MB array costs seconds per box for no saving.
++
++    The manifest carries the npz's sha256 so the run artifact proves which sidecar its numbers came from.
++    """
++    import hashlib
++    import json as _json
++
++    p = Path(path)
++    p.parent.mkdir(parents=True, exist_ok=True)
++    payload = {name: np.ascontiguousarray(np.asarray(arr, dtype=np.float64)) for name, arr in arrays.items()}
++    meta = {
++        "channel": channel,
++        "box_label": box_label(data),
++        "shape": [int(x) for x in (data.get("shape") or [data["Lt"], data["L"], data["L"], data["L"]])],
++        "Lt": int(data["Lt"]),
++        "L": int(data["L"]),
++        "n_meas": int(data["n_meas"]),
++        "meas_stride": int(data["meas_stride"]),
++        "burn_in": int(data["burn_in"]),
++        "n_or": int(data["n_or"]),
++        "beta": float(data["beta"]),
++        "alpha_ape": float(data["alpha_ape"]),
++        "smear_steps": [int(x) for x in data["smear_steps"]],
++        "arrays": {name: [int(x) for x in arr.shape] for name, arr in payload.items()},
++        **(extra_meta or {}),
++    }
++    np.savez(p, **payload, meta_json=np.array(_json.dumps(meta, sort_keys=True)))
++    raw = p.read_bytes()
++    return {
++        "path": str(p),
++        "sha256": hashlib.sha256(raw).hexdigest(),
++        "bytes": len(raw),
++        "channel": channel,
++        "n_meas": int(data["n_meas"]),
++        "arrays": {name: [int(x) for x in arr.shape] for name, arr in payload.items()},
++    }
++
++
+ def solve_cosh_meff(ratio: float, t: int, Lt: int) -> float:
+     """Solve cosh(m*(t - Lt/2)) / cosh(m*(t + 1 - Lt/2)) = ratio for m > 0.
+     Wait: at t < Lt/2, let d0 = Lt/2 - t > 0 and d1 = Lt/2 - (t + 1) = d0 - 1 >= 0.

@@ -1,0 +1,367 @@
+THE MASS GAP AS A FUNCTION OF SPACETIME DIMENSION
+A map of the known ground, the edges, and what a 4 x L^3 SU(2) lattice can reach
+Compiled 2026-12-20
+
+CONVENTIONS
+- beta = 2N/g^2, so beta = 4/g^2 for SU(2). a is the lattice spacing, sigma the string
+  tension, sqrt(sigma) its square root (a mass).
+- "Mass gap" means Delta in the spectrum of the Hamiltonian: sigma(H) is contained in
+  {0} union [Delta, infinity) with Delta > 0, equivalently exponential clustering of
+  correlations at rate Delta. That is the Jaffe-Witten requirement in the Clay statement.
+- Lattice numbers are continuum-extrapolated unless I say otherwise. Where a value is at
+  finite spacing I give a*sqrt(sigma) so the spacing is visible.
+- Quantities quoted as m = c * g_3^2 are my multiplication of two sourced numbers; I say
+  which two.
+
+1. THE MAP IN ONE TABLE
+
+ D   continuum limit        gap        value                                   status
+ 2   exists, exact           yes        sigma a^2 = -ln[I2(beta)/I1(beta)]      proved
+                                        sigma = 3g^2/8 as beta -> infinity
+ 3   exists (super-renorm.)  yes        sqrt(sigma)/g3^2 = 0.334(1)             settled
+                                        m(0++)/sqrt(sigma) = 4.718(43)          numerically
+                                        m(0++) = 1.58(2) g3^2                   rigor open
+ 4   exists (claimed 2026,   open       m(0++)/sqrt(sigma) = 3.74(12)           mass gap
+     Lean-checked)                      = 1710(50)(80) MeV                      unproved
+ >4  none interacting        dissolves  gap = O(1/a), cutoff-scale            no UV fixed
+                                                                                point known
+
+The shape of the map: the gap exists and is computable at D=2 and D=3, is the one open
+piece of a Millennium problem at D=4, and at D>4 the question stops being well posed
+because the theory does. The edge of the map is not at large D. It is at D=4.
+
+2. D=2: EXACT, AND THE GAP IS NOT A PARTICLE
+
+Exact expression. On the lattice with the Wilson action, the character expansion gives
+the string tension in representation j exactly (Migdal 1975; Gross-Witten 1973; Wadia,
+Phys. Rev. D 21 (1980) 446):
+
+    sigma_j a^2 = -ln[ I_{2j+1}(beta) / I_1(beta) ]
+
+so for the fundamental of SU(2), j = 1/2:
+
+    sigma a^2 = -ln[ I_2(beta) / I_1(beta) ]  ->  3/(2 beta) = 3 g^2 / 8  as beta -> infinity
+
+which reproduces the exact continuum value sigma = (g^2/2) C_2(fund) = 3g^2/8. The
+expression is quoted in this normalisation in Bringoltz-Teper and in the 2D adjoint-QCD
+lattice literature; the same paper's asymptotic form (1/beta) j(j+1) is written in the
+beta = 2/g^2 convention, hence the factor two.
+
+What the gap means there. In two dimensions there are no transverse directions, so there
+are no propagating gluons and no glueballs. The only gauge-invariant data is the
+holonomy, and the transfer matrix on a spatial circle of length L has spectrum
+E_R = (g^2 L / 2) C_2(R). The lowest excitation above the vacuum is a flux loop of energy
+
+    E_{1/2} = 3 g^2 L / 8 = sigma L
+
+So in D=2 the mass gap and the string tension are the same number, the "gap" grows with
+the box, and there is no finite-volume-independent particle mass at all. This is the
+cleanest statement of what confinement does to a gap: it removes the particles and leaves
+the string. Nothing in D=2 is a limit of D=4 in any smooth sense; it is a different
+animal that happens to be exactly solvable.
+
+One more exact fact worth keeping: sigma a^2 > 0 for every beta > 0, since I_2/I_1 < 1
+always, and there is no phase transition at finite coupling. The continuum limit is
+beta -> infinity with sigma proportional to g^2, i.e. g is a genuine coupling with the
+dimensions of mass. There is no dimensional transmutation in D=2, which is exactly why
+D=3 and D=4 are different problems.
+
+3. D=3: THE CASE THAT IS SETTLED
+
+Why it is settled. In three dimensions [g_3^2] = 1, so the coupling is a mass. The theory
+is super-renormalisable: after one mass renormalisation the UV is finite, the continuum
+limit a -> 0 at fixed g_3^2 exists without any fine tuning, there is no logarithmic
+running and no dimensional transmutation. Every mass in the theory must therefore be a
+pure number times g_3^2, and the number is computable on the lattice with no scaling
+window to argue about. That is the whole reason D=3 gives clean answers and D=4 does not.
+
+The numbers (continuum extrapolations):
+
+    sqrt(sigma) / g_3^2  =  0.334(1)   SU(2)
+                         =  0.553(1)   SU(3)
+      Bringoltz & Teper, arXiv:hep-lat/0610035 (POS LAT2006:041), N = 2,3,4,6,8;
+      quoted as sqrt(sigma)/(g^2 N) and multiplied by N here.
+
+    m(0++) / sqrt(sigma) =  4.718(43)  SU(2)
+                         =  4.329(41)  SU(3)
+                         =  4.065(55)  SU(infinity)
+      Johnson & Teper, Phys. Rev. D 66 (2002) 036006, arXiv:hep-ph/0012287, Table 1.
+      Next states in SU(2): 0++* 6.83(10), and the 0-- sits at 6.48(9) in SU(3).
+
+Multiplying the two:
+
+    m(0++) = 1.58(2) g_3^2   SU(2)
+           = 2.39(3) g_3^2   SU(3)
+
+That is the "computable coefficient": 1.58 for SU(2), 2.39 for SU(3), with the errors
+being the two quoted errors added in quadrature. Nothing about it is perturbative - it is
+a dynamically generated mass, of order the coupling, which is what "gap proportional to
+g_3^2" means in a super-renormalisable theory.
+
+Two things to notice. First, the ratio m/sqrt(sigma) is larger in D=3 than in D=4
+(4.72 against 3.74, about 26 per cent). The gap does not shrink as the dimension falls;
+what falls is the number of ways to be a glueball. Second, the 0++ is the lightest state
+in 2+1 for every N, so there is no ambiguity about which state sets the gap.
+
+Spacing caveat: these are continuum extrapolations from a*sqrt(sigma) roughly 0.25 to
+0.5, with string tensions extracted using the Nambu-Goto form for the flux-tube energy.
+The extrapolation is short and well controlled, which is why the errors are 1-2 per cent.
+
+Rigorous status: there is no complete construction of the 3D continuum theory with a
+proven gap either, but the obstruction is technical rather than conceptual, because
+super-renormalisability makes the UV trivial. Recent stochastic-quantisation work
+constructs the 3D Yang-Mills-Higgs theory. Label: numerically settled, rigorously open.
+
+4. D=4: OPEN, AND PRECISELY WHAT IS OPEN
+
+What would count as a proof. The Jaffe-Witten requirement, in the words of the 2026
+assessment quoted below: for the non-negative Hamiltonian H one requires
+sigma(H) contained in {0} union [Delta, infinity) for some Delta > 0, with a finite
+supremum of such gaps - plus the theory must be non-trivial (not free), must satisfy the
+Osterwalder-Schrader/Wightman axioms, and must have the predicted short-distance
+behaviour (asymptotic freedom, a stress tensor, an operator product expansion with the
+predicted singularities). Four requirements; the fourth is the mass gap.
+
+Status in December 2026. The existence part has moved, and this is newer than most
+summaries of the problem.
+
+- OpenAI produced a natural-language proof on 2026-09-09, formalised it in Lean by
+  2026-10-16, and submitted the Lean code to the shepherding committee on 2026-10-28.
+- The committee (M. R. Douglas, D. J. Gross (chair), A. Jaffe, I. R. Klebanov,
+  N. Nekrasov) released its assessment on 2026-11-10: "In our judgment the submission
+  proves that a relativistic quantum field theory satisfying the Wightman axioms can be
+  constructed as a scaling limit of four-dimensional Wilson lattice gauge theory for any
+  simple compact gauge group. It does not prove that the infinite-volume limit is unique
+  or that there is a mass gap." And, on the fourth requirement: "The construction
+  provides no evidence for or against a mass gap in the theory."
+- The committee is explicit that the work "does not certify the full Jaffe-Witten
+  problem: no mass gap is claimed", and that it has no connection to the Clay Institute.
+  The prize has not been awarded.
+- The same assessment lists what remains: a uniform mass gap, the area law for Wilson
+  loops, and single-particle states with their energy-momentum spectrum.
+- A November 2026 review of the problem's formulation (Dybalski, Tanimoto & Stottmeister,
+  arXiv:2612.00046) states that "as of today, the mass gap problem appears to have
+  resisted all the human and AI efforts."
+
+So the honest one-line status: existence of the 4D theory is now claimed and
+machine-checked; the mass gap is untouched, and it is now the single piece of the Clay
+problem still standing. Anything written before October 2026 that says "existence is open
+too" is stale.
+
+What is established, by regime.
+
+- Strong coupling (small beta). Osterwalder & Seiler, Ann. Phys. 110 (1978) 440:
+  convergent cluster expansion, exponential clustering uniform in the volume, and the
+  area law, for beta below a threshold. The gap they prove is O(1/a). It is the cutoff
+  talking, not QCD: it says a lattice theory at strong coupling is gapped, which was
+  never in doubt.
+- Weak coupling (large beta). Balaban's renormalisation-group programme (1982-89). The
+  published theorem is conditional: the readable version assumes all effective couplings
+  stay in (0, gamma] with gamma small, and the argument for removing that assumption was
+  described at the time as not yet published. No mass gap. The record now classifies the
+  result as a conditional theorem.
+- Large N. 't Hooft 1974 gives the planar limit; the 1/N expansion for Wilson loops is
+  rigorous at strong coupling in any dimension (Chatterjee & Jafarov,
+  arXiv:1610.03821); the large-N lattice spectrum is computed and m/sqrt(sigma) has a
+  finite N -> infinity limit near 3.8-4.1. The large-N continuum mass gap is open. What
+  is established is that the fixed-a lattice theory is gapped and that the ratio has a
+  limit, not that the limit theory is gapped.
+- The gap between the two limits, which is the whole problem. The strong-coupling gap is
+  O(1/a); the physical gap is Lambda_QCD, of order (1/a) exp(-c/g^2). No expansion
+  connects them, because the mass gap is non-perturbative: it is invisible at every
+  order of perturbation theory. Proving the gap means controlling the RG flow across the
+  entire intermediate coupling range, and neither limit does that.
+
+The numbers.
+
+    m(0++) / sqrt(sigma) = 3.74(12)  SU(2)
+                         = 3.64(9)   SU(3)
+      Teper, arXiv:hep-th/9812187, Table 1, continuum limit.
+
+    m(0++) = 1710(50)(80) MeV  SU(3)
+      Morningstar & Peardon, Phys. Rev. D 60 (1999) 034509, anisotropic lattices with
+      spatial spacings 0.1 to 0.4 fm, scale set by r_0^-1 = 410(20) MeV.
+
+Scale caveat, because it is the dominant systematic in any MeV quote: 1710/3.64 = 470 MeV
+is the sqrt(sigma) implied by the r_0 scale. The Regge-slope value of sqrt(sigma) is
+420-440 MeV, about 10 per cent lower. Quote the ratio, and give the MeV with its scale.
+
+5. D ABOVE 4: THE QUESTION HAS TO BE REFORMULATED
+
+Why. In D dimensions [g^2] = 4 - D. Above four the coupling has negative mass dimension,
+so it is irrelevant, the theory is non-renormalisable and infrared-free, and the only
+continuum limit at infinite cutoff is g -> 0. In the words of the extra-dimensions
+lattice review (arXiv:1605.04341): "five-dimensional gauge theories are perturbatively
+non-renormalisable, due to the negative mass dimension of the gauge coupling g_5. In the
+continuum if the cutoff of the theory is infinite the coupling is necessarily zero." There
+is no interacting continuum theory for a gap to be a property of.
+
+The reformulation, in the three forms it can take:
+
+ (i) Effective theory at fixed cutoff a. Then the gap is O(1/a): it is the cutoff, it
+     changes when you change the lattice, and it carries no universal content. This is not
+     a weaker version of the D=4 question, it is a different question.
+ (ii) Look for an ultraviolet fixed point (asymptotic safety). Then a continuum limit
+     exists after all and the question returns. There is no evidence for such a fixed
+     point in a gauge theory above four dimensions. Label: conjecture, not a result.
+ (iii) Compactify the extra dimensions to radius R. Then the D=4 question returns with a
+     Kaluza-Klein tower of spacing 1/R, and the gap is Delta_4D + n/R. The D>4 theory is a
+     4D theory plus towers, so nothing about the gap is new.
+
+Lattice evidence for why (i) cannot be rescued. Five-dimensional SU(2) and SU(3) with the
+Wilson action show first-order bulk transitions, i.e. hysteresis and two-state signals.
+From arXiv:1403.6277 on pure SU(3) in five dimensions: "In such theory, we cannot give a
+definition of the continuum limit in whole region of the coupling constant. We found that
+there is a hysteresis ..." The anisotropic 5D SU(2) study (arXiv:1305.0752) finds a first
+order confining/deconfining transition. A first-order bulk transition is a wall: there is
+no second-order point to sit on, so there is no continuum limit to take.
+
+Why a finite lattice always has a gap, at every D. The transfer matrix on a finite lattice
+is a finite-dimensional operator, so its spectrum is discrete: there is a lowest eigenvalue
+and a gap to the next, for every D, every beta, every volume. Finding a gap on a finite
+lattice in five dimensions therefore proves nothing about four. The only statement with
+content is whether the gap survives a -> 0 and V -> infinity, and that requires a continuum
+limit to exist. This is the point that stops D>4 from being a shortcut to D=4: a gapped
+finite lattice in high dimension is the default, not a discovery.
+
+6. THE CONTROL CASE: THE MAP FOR A SCALAR FIELD
+
+The only dimension map that is complete is the one for phi^4, and it is worth having
+because it shows where the edge normally sits.
+
+    D=2, D=3   interacting theory exists with a mass gap
+               (Glimm-Jaffe; Feldman-Osterwalder; Brydges-Froehlich-Sokal)
+    D=4        trivial: the scaling limit is Gaussian, so there is no interacting theory
+               and no gap to ask about
+               (Aizenman & Duminil-Copin, Annals of Math. 194 (2021) 163-235)
+    D>4        trivial (Aizenman-Froehlich; mean-field behaviour)
+
+Both phi^4 and gauge theory are marginal at D=4. The difference is the sign of the beta
+function: phi^4 is not asymptotically free, so it is trivial and the map ends at D=4;
+gauge theory is asymptotically free, so it can have an interacting continuum limit at
+D=4 and the map does not end. That single sign is why D=4 gauge theory is a Millennium
+problem and D=3 gauge theory is a two-week lattice calculation.
+
+7. THE D-DEPENDENCE AS A CURVE: N_t IS THE DIAL
+
+The construction. On N_t x L^3 at fixed beta, the temperature is T = 1/(N_t a). Lowering
+N_t at fixed a raises T. At high T the four-dimensional theory reduces to three-dimensional
+Yang-Mills coupled to an adjoint Higgs, with g_3^2 = g^2 T (Ginsparg, Phys. Rev. D 23
+(1981) 2305: beyond the electric Debye length xi_D ~ 1/(alpha T) the 4D theory is
+"determined precisely by the corresponding three-dimensional theory"; Kajantie et al.,
+arXiv:hep-ph/9704416, for the super-renormalisable structure of the effective theory). So
+the N_t series is a path: N_t -> infinity is D=4 at T=0, and N_t -> 0 at fixed T is D=3.
+
+The two endpoints, as numbers.
+
+    T = 0:      m(0++) = 3.74(12) sqrt(sigma_4)
+    T >> T_c:   m -> 4.718(43) sqrt(sigma_3),  sqrt(sigma_3) = 0.334(1) g_3^2 = 0.334 g^2(T) T
+                so  m / (g^2(T) T) -> 1.58(2)
+
+1.58(2) is the number a 4D lattice can aim at. It is the 3D gap written in 4D units.
+
+What the gap should do along the path. Three statements, in decreasing order of certainty:
+
+ (a) In the confined phase the glueball mass falls relative to its T=0 value as T rises.
+     Sourced endpoints: 3.74 sqrt(sigma) at T=0, and of order 2.5 sqrt(sigma) at T_c once
+     the 3D value 1.58 g^2 T is evaluated at g^2 ~ 2.4, T_c ~ 0.65 sqrt(sigma). Factor 1.5.
+ (b) Through T_c the glueball channel is smooth. The glueball is not the order parameter,
+     so it has no critical exponent. The mode that closes at T_c is the centre-symmetry
+     (Z2) mode, and that one has nu = 0.6301(4). Two different gaps, one transition.
+ (c) Above T_c the ratio m/(g^2(T) T) flattens onto 1.58. How fast is not measured; the
+     electric modes are still light at T ~ T_c, so dimensional reduction is not yet
+     justified there and the crossover is not a slice you can scrub.
+
+8. WHAT HIS LATTICE CAN REACH
+
+Where he is. beta = 2.2986 is beta_c(N_t = 4) for SU(2) (2.29895(10); 2.2986(6) is the
+older value). For reference beta_c(N_t = 6) = 2.4265(30) and beta_c(N_t = 8) = 2.5115(40)
+(Fingberg-Heller-Karsch and later confirmations). At beta_c(4), a sqrt(sigma) is about
+0.38, so T_c is about 0.65 sqrt(sigma) and 4 x 32^3 is a 12.3/sqrt(sigma) box in string
+units. The transition is in the 3D Ising universality class, with nu = 0.6301(4) and
+alpha = 0.110(1).
+
+The crux: two gaps live in his data and they are not the same object.
+
+ (a) The order-parameter gap, m_Z2 = 1/xi, scaling as t^nu with t = T/T_c - 1, which is
+     exactly his t_red = a(beta_c)/a(beta) - 1. This one closes at beta_c and has
+     nu = 0.6301(4).
+ (b) The glueball gap, which has no critical behaviour and drops by a factor 1.5-2 through
+     the transition.
+
+His numbers against (a). xi = 1.38, 1.64, 2.26, 2.95 at t = 0.660, 0.290, 0.138, 0.0552.
+Over that window t falls by 11.95, so Ising predicts xi to rise by 11.95^0.6301 = 4.77,
+i.e. from 1.38 to 6.6. He measures 2.95, a factor 2.14. So his xi is not scaling with
+nu = 0.63; it behaves like (b), a mass dropping by about 2 through the transition. Fitting
+nu to it returns 0.31-0.32, which is what he got. That is the signature of the glueball,
+not of the order parameter. If he wants nu, it has to come from Polyakov-loop correlators,
+the Binder cumulant, or susceptibility scaling - not from a glueball mass. (This is my
+arithmetic on the numbers he sent, not a claim about his code.)
+
+His tau against the same picture. tau = 0.58 at beta = 2.50 (xi = 1.38) and 3.45 at
+beta = 2.32 (xi = 2.95) give tau ~ xi^z with z = ln(3.45/0.58)/ln(2.95/1.38) = 2.35.
+The 3D Ising dynamical exponent for local updates is about 2.0-2.2, so critical slowing
+down is consistent with the Ising class even though xi is not. Two independent readings
+of the same data pointing the same way: the transition is Ising; the xi he plots is not
+the Ising correlation length.
+
+What a clean measurement looks like on N_t x L^3, L = 48.
+
+ 1. The Ising gap (cheap, N_t = 4). Polyakov-loop correlators at beta = 2.31, 2.32, 2.33
+    on L = 48, so xi reaches 4-6 with L/xi >= 8. Fit xi = xi_0 t^(-nu) with
+    t = a(beta_c)/a(beta) - 1, and test the window by dropping the largest-t point.
+    Cost: 4 x 48^3 is 3.4x the sites of 4 x 32^3 per configuration.
+
+ 2. The glueball screening mass. 0++ operator, spatial correlator, N_t = 4 and 6 at
+    matched T/T_c. Expected m a is about 0.95 at N_t = 4 and 0.63 at N_t = 6, from
+    m ~ 2.5 sqrt(sigma). Both are marginal: a correlation length of 1 to 1.6 lattice
+    spacings, so a two-state fit has almost no lever arm. You get the trend (m a should
+    fall by about 1.5x from N_t = 4 to 6) but not a plateau. Cost: 6 x 48^3 is 5.1x.
+
+ 3. The 3D endpoint. Needs m a <= 0.3, which needs N_t >= 8 at matched T/T_c, since
+    m a is roughly 2.5/N_t. 8 x 48^3 is 6.75x the sites of the current run. That is the
+    first configuration that could actually show the plateau.
+
+Not reachable, and worth saying so plainly:
+ - The 3D continuum endpoint itself. It needs T >> T_c and N_t >= 8 at the same time; at
+   T ~ 3 T_c on N_t = 8 one is at beta ~ 2.6-2.7 with L sqrt(sigma) ~ 6, i.e. a 2 fm box,
+   so the measurement becomes volume-limited before it becomes clean.
+ - The T = 0 4D glueball on 48^4: 5.3 million sites, 40x the current run. Use the
+   published 3.74(12) instead of measuring it.
+ - Anything about D > 4.
+
+The single number to carry: 1.58(2). If his 0++ screening mass in units of g^2(T) T does
+not approach about 1.6 as T/T_c rises, either the operator is not the 0++ or the reduction
+is not yet in its window.
+
+9. BOUNDARIES OF THE MAP
+
+Proved: D=2 exact; the phi^4 map; strong-coupling clustering in any D.
+Settled numerically: D=3, to 1-2 per cent.
+Claimed and machine-checked, not yet a Clay solution: existence at D=4 (2026), with
+uniqueness of the infinite-volume limit and the mass gap both explicitly open.
+Open: the D=4 mass gap, by any method, human or machine.
+Conjecture, labelled: asymptotic safety above four dimensions.
+Not a question: D>4 at fixed cutoff, where the gap is the cutoff.
+
+10. SOURCES
+
+Migdal, Sov. Phys. JETP 42 (1976) 413; Gross & Witten, Phys. Rev. D 21 (1980) 446;
+Wadia, Phys. Rev. D 21 (1980) 446 - 2D exact solution.
+Bringoltz & Teper, arXiv:hep-lat/0610035 (POS LAT2006:041) - 3D string tensions.
+Johnson & Teper, Phys. Rev. D 66 (2002) 036006, arXiv:hep-ph/0012287 - 3D glueball masses.
+Teper, arXiv:hep-th/9812187 - 4D glueball masses in units of sqrt(sigma).
+Morningstar & Peardon, Phys. Rev. D 60 (1999) 034509, arXiv:hep-lat/9901004 - 1710 MeV.
+Osterwalder & Seiler, Ann. Phys. 110 (1978) 440 - strong-coupling mass gap and area law.
+Balaban, Commun. Math. Phys. 102 (1985) 571 and later papers - conditional RG theorem.
+Chatterjee & Jafarov, arXiv:1610.03821 - rigorous 1/N expansion at strong coupling.
+Aizenman & Duminil-Copin, Annals of Math. 194 (2021) 163-235 - 4D triviality.
+Ginsparg, Phys. Rev. D 23 (1981) 2305 - dimensional reduction at high T.
+Kajantie, Laine, Rummukainen, Shaposhnikov, arXiv:hep-ph/9704416 - 3D effective theory.
+arXiv:1605.04341 - extra-dimensional lattice review, non-renormalisability of g_5.
+arXiv:1403.6277 - 5D SU(3) phase structure, no continuum limit, hysteresis.
+arXiv:1305.0752 - 5D SU(2) anisotropic, first-order transition.
+Fingberg, Heller & Karsch; arXiv:hep-lat/9208012 - beta_c(N_t) for SU(2).
+Yang-Mills group (Douglas, Gross, Jaffe, Klebanov, Nekrasov), assessment of 2026-11-10,
+github.com/yang-mills-group/YM - OpenAI construction, existence without mass gap.
+Dybalski, Tanimoto & Stottmeister, arXiv:2612.00046 (2026-11-27) - status of the problem.
