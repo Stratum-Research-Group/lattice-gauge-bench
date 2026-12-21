@@ -151,20 +151,43 @@ def jackknife_tau_int(x: np.ndarray, n_blocks: int) -> tuple[float, float]:
 
 # ------------------------------------------------------------------------------------ observables
 
+def per_config_trace_correlator(ops: np.ndarray) -> np.ndarray:
+    """Per-configuration trace correlator, shape (N, Lt//2 + 1).
+
+    For each configuration n and separation dt this is the same folded, time-averaged, trace-of-matrix
+    quantity that folded_correlator_jk averages over configurations:
+
+        s_n(dt) = (1/Lt) sum_t 0.5 * ( <O_n(t), O_n(t+dt)> + <O_n(t), O_n(t-dt)> )
+
+    so tau_int measured on s_n(dt) over n is the autocorrelation time of exactly the observable the
+    mass analysis uses.  The ensemble vacuum subtraction in folded_correlator_jk is a
+    configuration-independent constant at each dt, and a constant shift leaves an autocovariance
+    unchanged, so it is not needed here.
+    """
+    n, k, lt = ops.shape
+    max_dt = lt // 2
+    out = np.empty((n, max_dt + 1), dtype=np.float64)
+    for dt in range(max_dt + 1):
+        fwd = np.einsum("nkt,nkt->nt", ops, np.roll(ops, -dt, axis=2))
+        bwd = np.einsum("nkt,nkt->nt", ops, np.roll(ops, dt, axis=2))
+        out[:, dt] = (0.5 * (fwd + bwd)).mean(axis=1)
+    return out
+
+
 def observable_series(data: dict, channel: str, which: str) -> list[tuple[str, np.ndarray]]:
     """(label, series over configurations) pairs to measure."""
     ops, label = channel_ops(data, channel)
     n, k, lt = ops.shape
     out: list[tuple[str, np.ndarray]] = []
     if which in ("trace", "both"):
-        C, _ = trace_correlator(ops, [(0, n)], subtract_vac=True)
-        for t in range(C.size):
-            out.append((f"trace C(t={t})", C[t]))
+        C = per_config_trace_correlator(ops)
+        for dt in range(C.shape[1]):
+            out.append((f"trace C(dt={dt})", C[:, dt]))
     if which in ("ops", "both"):
         for j in range(k):
             for t in range(lt):
                 out.append((f"op{j} t={t}", ops[:, j, t]))
-    return [(lab, s) for lab, s in out if np.all(np.isfinite(s))]
+    return [(lab, s) for lab, s in out if np.all(np.isfinite(s)) and s.size >= 4]
 
 
 # ------------------------------------------------------------------------------------- synthetic
@@ -278,21 +301,24 @@ def main() -> int:
     print(f"{'block':>6} {'2*tau_int(block)':>17} {'N_eff':>10}")
     curve = []
     for b in blocks:
+        if x.size // b < 8:
+            continue
         ratio = blocked_variance_ratio(x, b)
         if not math.isfinite(ratio) or ratio <= 0.0:
             continue
-        nb = x.size // b
-        curve.append({"block": b, "two_tau_int": ratio, "n_eff": nb / ratio})
-        print(f"{b:>6d} {ratio:>17.3f} {nb / ratio:>10.1f}")
-    if curve:
-        last = curve[-1]["two_tau_int"]
-        first_plateau = next((c for c in curve if abs(c["two_tau_int"] - last) < 0.25 * last), None)
-        if first_plateau:
-            print(f"flattens from block {first_plateau['block']} at 2*tau_int ~ {last:.2f}, against the "
-                  f"IPS estimate {2 * ref['tau_int']:.2f}")
+        curve.append({"block": b, "two_tau_int": ratio, "n_eff": x.size / ratio})
+        print(f"{b:>6d} {ratio:>17.3f} {x.size / ratio:>10.1f}")
+    if len(curve) >= 2:
+        ratios = [c["two_tau_int"] for c in curve]
+        peak = max(ratios)
+        i = ratios.index(peak)
+        if i == len(curve) - 1:
+            print(f"still climbing at block {curve[i]['block']}: the run does not resolve the tail, so "
+                  f"the IPS estimate above is biased low and N_eff is an upper bound.")
         else:
-            print("still climbing at the largest block: the run does not resolve the tail, so the "
-                  "IPS estimate above is biased low and N_eff is an upper bound.")
+            print(f"peaks at {peak:.2f} at block {curve[i]['block']} against the IPS estimate "
+                  f"{2 * ref['tau_int']:.2f}; a peak well above the IPS value means the IPS window "
+                  f"stopped early and N_eff is too high.")
     print()
 
     taus = np.array([r["tau_int"] for r in rows])
