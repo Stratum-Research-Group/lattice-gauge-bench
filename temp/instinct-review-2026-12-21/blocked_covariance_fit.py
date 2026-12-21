@@ -364,15 +364,32 @@ def summarise_stability(rows: list[dict]) -> dict:
         return out
     vals = np.array([r["a_Ew"] for r in usable])
     errs = np.array([r["a_Ew_se"] for r in usable])
+    spread = float(vals.max() - vals.min())
     med = float(np.nanmedian(errs))
+    best = float(np.nanmin(errs))
+    # Two tolerances, and the verdict has to clear both. The median error across the scan is the
+    # lenient one: the noisiest windows are in it, so a scan with one tight late window can look
+    # stable against a tolerance set by its own worst row. The best single error is the strict one:
+    # if the spread is more than twice the smallest error in the scan, the window is a real
+    # systematic and quoting any one row hides it.
+    ok_med = spread <= 2.0 * med
+    ok_best = spread <= 2.0 * best
+    if ok_med and ok_best:
+        verdict = "window-stable"
+    elif ok_med and not ok_best:
+        verdict = ("window-dependent against the tightest row: the spread exceeds twice the smallest "
+                   "statistical error, so quote the spread as the systematic")
+    else:
+        verdict = "window-dependent: quote the spread as the systematic"
     out.update({
         "a_Ew_min": float(vals.min()),
         "a_Ew_max": float(vals.max()),
-        "a_Ew_spread": float(vals.max() - vals.min()),
+        "a_Ew_spread": spread,
         "median_stat_error": med,
-        "spread_over_stat_error": float((vals.max() - vals.min()) / med) if med > 0 else None,
-        "verdict": "window-stable" if (vals.max() - vals.min()) <= 2.0 * med
-        else "window-dependent: quote the spread as the systematic",
+        "min_stat_error": best,
+        "spread_over_stat_error": float(spread / med) if med > 0 else None,
+        "spread_over_best_stat_error": float(spread / best) if best > 0 else None,
+        "verdict": verdict,
     })
     return out
 

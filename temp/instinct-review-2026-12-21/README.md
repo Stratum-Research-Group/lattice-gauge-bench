@@ -5,7 +5,7 @@ nothing here changes behaviour. The only item that would change the tree is `su2
 which is a working-tree diff and is deliberately not applied.
 
 Repo state when this was written: `master` at `e70dd24`. Revised 21 December after the first review:
-`blocked_covariance_fit.py` is now v3.1 (the stability band excludes rows flagged as not measurements),
+`blocked_covariance_fit.py` is now v3.2 (the stability band excludes rows flagged as not measurements, and the verdict must clear both the median and the tightest statistical error),
 `mass-gap-map.py` takes its output path as `argv[1]`, and `blocked-covariance-fit-v3.1-addendum.txt`
 records both changes, the test for them, and the answer to the sidecar-wiring finding.
 

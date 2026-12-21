@@ -81,3 +81,21 @@ runner, not mine to edit.
 FSS FIGURE
 mass-gap-map.py had fig.savefig("/downloads/mass-gap-map.png") hardcoded. It now takes the output path
 as argv[1] and defaults to mass-gap-map.png in the working directory.
+
+v3.2, same day: the verdict now has to clear two tolerances
+The first verification run on real data showed the band was clean but the tolerance was not. On the
+30^4 a1pp scan the four usable rows gave a spread of 0.0126 in a*Ew and a median statistical error of
+0.0575, so the verdict was being decided against twice the median, which is set by the noisiest
+windows in the scan. A scan whose only tight row is the last one can look stable against a tolerance
+its own worst row supplied.
+
+So the verdict now has to clear both:
+  spread <= 2 * median error   (lenient, unchanged, kept so the old number stays comparable)
+  spread <= 2 * min error      (strict: if the spread exceeds twice the tightest error in the scan,
+                                the window is a real systematic and quoting one row hides it)
+Failing only the strict one gets its own wording rather than being reported as plain window-dependent.
+Both ratios and both errors are written into the stability block, so either reading is available from
+the JSON.
+
+On that same scan the answer does not change: spread 0.0126 against a tightest error of 0.0136 is
+0.93, so the verdict stays window-stable. The change is there for the scans where it would not.
