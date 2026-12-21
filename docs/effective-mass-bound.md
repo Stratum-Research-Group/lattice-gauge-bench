@@ -66,10 +66,13 @@ calibration (at `eps = B sqrt (log (2/δ) / (2N))` the bound is exactly `δ`) an
 `delta_of_hoeffding_tail` composes the calibration with the hypothesis. `hoeffding_mean_exp_arg_eq`
 records that Mathlib's sum convention and the mean convention used here agree at `N eps`.
 
-Deriving `HoeffdingTail` from Mathlib's own Hoeffding lemma (`hasSubgaussianMGF_of_mem_Icc`) and
-Hoeffding inequality (`ProbabilityTheory.HasSubgaussianMGF.measure_sum_range_ge_le_of_iIndepFun`) is
-in progress on a branch and is **not** in this file, because it does not build yet. When it lands,
-`iIndepFun` becomes the only assumption, and it is the one no mixing bound supplies.
+`hoeffding_tail_of_iIndepFun` derives that bound from Mathlib's own Hoeffding lemma
+(`hasSubgaussianMGF_of_mem_Icc`) and Hoeffding inequality
+(`ProbabilityTheory.HasSubgaussianMGF.measure_sum_range_ge_le_of_iIndepFun`), and
+`hoeffdingTail_of_iIndepFun` discharges `HoeffdingTail` itself, so `iIndepFun` is the only
+assumption left. That is the assumption no mixing bound supplies at these couplings, which is why it
+stays visible in the statement rather than in prose. Both theorems are on a branch pending CI: they
+have not been built, so treat them as unverified until the build is green.
 
 **Layer 3, mixing (`mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`).**
 Replace independence by a spectral gap `γ` at separation `t₀`: if `exp (-γ t₀) ≤ δ'` the variance of
