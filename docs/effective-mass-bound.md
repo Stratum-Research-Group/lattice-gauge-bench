@@ -9,8 +9,8 @@
 `lean/LatticeGauge/EffectiveMassBound.lean` (`mmin_le_mEff`, `mEff_antitone`, `tendsto_mEff`) is
 verified and imported in `lean/LatticeGauge.lean`; it builds cleanly against `leanprover/lean4:v4.37.0`
 and Mathlib `625bded` via `cd lean && lake build LatticeGauge.EffectiveMassBound`. The Monte Carlo
-layers added on 21 December (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`, `hoeffding_two_exp`,
-`delta_of_hoeffding_tail`, `hoeffding_tail_of_iIndepFun`, `hoeffdingTail_of_iIndepFun`, `mixFactor_le_of_decorrelation`,
+layers added on 21 December (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`, `hoeffding_exp_eq_delta`,
+`delta_of_hoeffding_tail`, `hoeffding_mean_exp_arg_eq`, `mixFactor_le_of_decorrelation`,
 `chebyshev_ratio_le`, `mixing_certificate`) are written but **not yet built**; the module's status header says so and the
 build is the outstanding step.
 
@@ -58,17 +58,18 @@ discharged.
 No probability, no independence, no sampling assumption. This is the part that is true today and it
 composes with whatever error you trust, jackknife or otherwise.
 
-**Layer 2, Hoeffding (`hoeffding_tail_of_iIndepFun`, `delta_of_hoeffding_tail`).** For `N`
+**Layer 2, Hoeffding (`hoeffding_exp_eq_delta`, `delta_of_hoeffding_tail`).** For `N`
 independent configurations whose per-configuration value lies in `[a, B]`, the deviation `eps` has
-probability at most `2 exp (-eps^2 / (2 N c))` with `c = ((B - a)/2)^2`. That is not posited: it is
-derived in `hoeffding_tail_of_iIndepFun` from Mathlib's Hoeffding lemma
-(`hasSubgaussianMGF_of_mem_Icc`) and Mathlib's Hoeffding inequality for sums of independent
-sub-Gaussian variables (`measure_sum_range_ge_le_of_iIndepFun`), the one-sided bound applied to the
-sum and to its negative and combined with `measureReal_union_le`. `hoeffdingTail_of_iIndepFun` discharges the named input `HoeffdingTail` itself (the sum
-convention and the mean convention are bridged by `hoeffding_mean_exp_arg_eq`), `hoeffding_exp_eq_delta`
-proves the calibration (at `eps = B sqrt (log (2/δ) / (2N))` the bound is exactly `δ`) and
-`delta_of_hoeffding_tail` composes them. The independence of the configurations, `iIndepFun`, is
-now the only assumption, and it is the one no mixing bound supplies.
+probability at most `2 exp (-eps^2 / (2 N c))` with `c = ((B - a)/2)^2`. Here that bound is a named
+hypothesis, `HoeffdingTail`, not a theorem of this module: `hoeffding_exp_eq_delta` proves the
+calibration (at `eps = B sqrt (log (2/δ) / (2N))` the bound is exactly `δ`) and
+`delta_of_hoeffding_tail` composes the calibration with the hypothesis. `hoeffding_mean_exp_arg_eq`
+records that Mathlib's sum convention and the mean convention used here agree at `N eps`.
+
+Deriving `HoeffdingTail` from Mathlib's own Hoeffding lemma (`hasSubgaussianMGF_of_mem_Icc`) and
+Hoeffding inequality (`ProbabilityTheory.HasSubgaussianMGF.measure_sum_range_ge_le_of_iIndepFun`) is
+in progress on a branch and is **not** in this file, because it does not build yet. When it lands,
+`iIndepFun` becomes the only assumption, and it is the one no mixing bound supplies.
 
 **Layer 3, mixing (`mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`).**
 Replace independence by a spectral gap `γ` at separation `t₀`: if `exp (-γ t₀) ≤ δ'` the variance of

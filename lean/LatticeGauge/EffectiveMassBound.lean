@@ -6,9 +6,8 @@ The three theorems of the finite-spectral-representation result (`mmin_le_mEff`,
 625bded993825da3300647b38d2643b2f72462cd via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
 
 The Monte Carlo layers added below them (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`,
-`hoeffding_exp_eq_delta`, `delta_of_hoeffding_tail`, `hoeffding_tail_of_iIndepFun`,
-`hoeffding_mean_exp_arg_eq`, `hoeffdingTail_of_iIndepFun`, `mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`,
-`mixing_certificate`) are NOT yet built: they were written without a Lean
+`hoeffding_exp_eq_delta`, `delta_of_hoeffding_tail`, `hoeffding_mean_exp_arg_eq`,
+`mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`) are NOT yet built: they were written without a Lean
 toolchain in reach and need `cd lean && lake build LatticeGauge.EffectiveMassBound` before any of
 them is quoted. Do not report the module as verified until that build is clean.
 -/
@@ -443,11 +442,11 @@ the theory; layer 3 below replaces it with a hypothesis on the mixing rate inste
 -/
 
 /-- The statistical input of layer 2: the deviation probability `p` of the sample mean of `N`
-bounded per-configuration values is at most `2 exp (-2 N eps^2 / B^2)`. `hoeffding_tail_of_iIndepFun`
-below derives this shape from Mathlib's `hasSubgaussianMGF_of_mem_Icc` and
-`measure_sum_range_ge_le_of_iIndepFun`, leaving `iIndepFun` as the only assumption; that assumption
-is the one no rigorous mixing bound supplies at these couplings, so the input stays a named
-hypothesis rather than a consequence of the theory. -/
+bounded per-configuration values is at most `2 exp (-2 N eps^2 / B^2)`. The derivation of this shape from Mathlib's
+`hasSubgaussianMGF_of_mem_Icc` and `measure_sum_range_ge_le_of_iIndepFun` is not in this file:
+it is in progress on a branch, because it does not build yet. So the input stays a named
+hypothesis. `iIndepFun` is the assumption it rests on, and that is the assumption no rigorous
+mixing bound supplies at these couplings. -/
 def HoeffdingTail (N : ℕ) (B eps p : ℝ) : Prop :=
   p ≤ 2 * Real.exp (-(2 * (N : ℝ) * eps ^ 2 / B ^ 2))
 
@@ -551,71 +550,6 @@ theorem mixing_certificate {N : ℕ} {B γ t₀ δ δ' varMean : ℝ} (hN : 0 < 
     (hδ : 0 < δ) (hγt : 0 < γ * t₀) (hdec : Real.exp (-(γ * t₀)) ≤ δ') (hδ' : δ' < 1)
     (hVar : varMean ≤ B ^ 2 / (N : ℝ) * mixFactor γ t₀) :
     varMean / (B * Real.sqrt (mixFactor γ t₀ / ((N : ℝ) * δ))) ^ 2 ≤ δ :=
-  chebyshev_ratio_le hN hB (mixFactor_pos hγt) hδ hVar
-
-/-! ## Layer 2, derived from Mathlib's Hoeffding inequality
-
-Mathlib carries the two ingredients of Hoeffding's inequality, so the statistical input of layer 2
-does not have to be posited. `ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc` is Hoeffding's lemma
-(a bounded random variable, centred, is sub-Gaussian with parameter `((b - a) / 2) ^ 2`) and
-`ProbabilityTheory.measure_sum_range_ge_le_of_iIndepFun` is Hoeffding's inequality for a sum of
-independent sub-Gaussian variables (Chernoff bound on the sub-Gaussian MGF, minimised at
-`t = ε / c`). Composing them, and applying the one-sided bound to the sum and to its negative,
-gives the two-sided deviation bound below.
-
-The only assumption left is `iIndepFun`, the independence of the configurations, which is exactly
-what a mixing bound would have to replace. -/
-
-open MeasureTheory ProbabilityTheory in
-/-- **Hoeffding's inequality for bounded independent configurations**, derived rather than assumed.
-If `X 0, X 1, …` are independent with values in `[a, B]`, the sample sum of the centred variables
-deviates from zero by more than `eps` with probability at most `2 exp (-eps^2 / (2 N c))`, where
-`c = ((‖B - a‖₊) / 2) ^ 2`. -/
-theorem hoeffding_tail_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {N : ℕ} {a B eps : ℝ} (hε : 0 ≤ eps)
-    {X : ℕ → Ω → ℝ} (h_indep : iIndepFun X μ)
-    (h_meas : ∀ i, AEMeasurable (X i) μ)
-    (h_bdd : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc a B) :
-    μ.real {ω | eps ≤ |∑ i ∈ Finset.range N, (X i ω - μ[X i])|} ≤
-      2 * Real.exp (-(eps ^ 2 / (2 * (N : ℝ) * (((‖B - a‖₊ : ℝ) / 2) ^ 2)))) := by
-  classical
-  haveI : IsProbabilityMeasure μ := h_indep.isProbabilityMeasure
-  set c : ℝ≥0 := (‖B - a‖₊ / 2) ^ 2 with hc
-  have hcen : ∀ i, HasSubgaussianMGF (fun ω => X i ω - μ[X i]) c μ := fun i =>
-    hasSubgaussianMGF_of_mem_Icc (h_meas i) (h_bdd i)
-  have hindep_c : iIndepFun (fun i ω => X i ω - μ[X i]) μ :=
-    h_indep.comp₀ fun _ => by fun_prop
-  have hindep_n : iIndepFun (fun i ω => -(X i ω - μ[X i])) μ :=
-    hindep_c.comp₀ fun _ => by fun_prop
-  have hsub_n : ∀ i, HasSubgaussianMGF (fun ω => -(X i ω - μ[X i])) c μ := fun i => (hcen i).neg
-  have hpos := measure_sum_range_ge_le_of_iIndepFun (X := fun i ω => X i ω - μ[X i])
-    hindep_c (c := c) (n := N) (fun i _ => hcen i) hε
-  have hneg := measure_sum_range_ge_le_of_iIndepFun (X := fun i ω => -(X i ω - μ[X i]))
-    hindep_n (c := c) (n := N) (fun i _ => hsub_n i) hε
-  have hneg' : μ.real {ω | eps ≤ -∑ i ∈ Finset.range N, (X i ω - μ[X i])}
-      ≤ Real.exp (-(eps ^ 2 / (2 * (N : ℝ) * (c : ℝ)))) := by
-    simpa [Finset.sum_neg_distrib] using hneg
-  have hsub : {ω | eps ≤ |∑ i ∈ Finset.range N, (X i ω - μ[X i])|}
-      ⊆ {ω | eps ≤ ∑ i ∈ Finset.range N, (X i ω - μ[X i])}
-        ∪ {ω | eps ≤ -∑ i ∈ Finset.range N, (X i ω - μ[X i])} := by
-    intro ω hω
-    rcases le_abs.mp hω with h | h
-    · exact Or.inl h
-    · exact Or.inr h
-  have hcR : (c : ℝ) = ((‖B - a‖₊ : ℝ) / 2) ^ 2 := by
-    rw [hc]
-    push_cast
-    ring
-  calc μ.real {ω | eps ≤ |∑ i ∈ Finset.range N, (X i ω - μ[X i])|}
-      ≤ μ.real ({ω | eps ≤ ∑ i ∈ Finset.range N, (X i ω - μ[X i])}
-          ∪ {ω | eps ≤ -∑ i ∈ Finset.range N, (X i ω - μ[X i])}) := measureReal_mono hsub
-    _ ≤ μ.real {ω | eps ≤ ∑ i ∈ Finset.range N, (X i ω - μ[X i])}
-          + μ.real {ω | eps ≤ -∑ i ∈ Finset.range N, (X i ω - μ[X i])} := measureReal_union_le _ _
-    _ ≤ Real.exp (-(eps ^ 2 / (2 * (N : ℝ) * (c : ℝ))))
-          + Real.exp (-(eps ^ 2 / (2 * (N : ℝ) * (c : ℝ)))) := by linarith [hpos, hneg']
-    _ = 2 * Real.exp (-(eps ^ 2 / (2 * (N : ℝ) * (((‖B - a‖₊ : ℝ) / 2) ^ 2)))) := by
-        rw [hcR]; ring
-
 /-- The two exponent conventions agree: for the sum of `N` centred variables with `c = (B/2)^2`,
 Hoeffding's exponent at sum-deviation `N eps` is `2 N eps^2 / B^2`, the mean convention used in
 `HoeffdingTail`. -/
@@ -623,34 +557,5 @@ theorem hoeffding_mean_exp_arg_eq {N : ℕ} {B eps : ℝ} (hN : 0 < N) (hB : 0 <
     ((N : ℝ) * eps) ^ 2 / (2 * (N : ℝ) * ((B / 2) ^ 2)) = 2 * (N : ℝ) * eps ^ 2 / B ^ 2 := by
   have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
   field_simp
-  ring
-
-open MeasureTheory ProbabilityTheory in
-/-- **`HoeffdingTail` is discharged, not posited.** For independent configurations with values in
-`[0, B]`, the deviation of the sample mean is at most the Hoeffding bound, so `HoeffdingTail` holds
-for it with independence as the only assumption. -/
-theorem hoeffdingTail_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {N : ℕ} {B eps : ℝ} (hN : 0 < N) (hB : 0 < B) (hε : 0 ≤ eps)
-    {X : ℕ → Ω → ℝ} (h_indep : iIndepFun X μ)
-    (h_meas : ∀ i, AEMeasurable (X i) μ)
-    (h_bdd : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) B) :
-    HoeffdingTail N B eps
-      (μ.real {ω | eps ≤ |(∑ i ∈ Finset.range N, (X i ω - μ[X i])) / (N : ℝ)|}) := by
-  have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  have hεN : 0 ≤ (N : ℝ) * eps := by positivity
-  have h := hoeffding_tail_of_iIndepFun (N := N) (a := 0) (B := B) (eps := (N : ℝ) * eps)
-    hεN h_indep h_meas h_bdd
-  have hnorm : (‖B - (0 : ℝ)‖₊ : ℝ) = B := by
-    rw [sub_zero]
-    simp [Real.coe_nnabs, abs_of_pos hB]
-  rw [hnorm, hoeffding_mean_exp_arg_eq hN hB] at h
-  have hset : {ω | eps ≤ |(∑ i ∈ Finset.range N, (X i ω - μ[X i])) / (N : ℝ)|}
-      = {ω | (N : ℝ) * eps ≤ |∑ i ∈ Finset.range N, (X i ω - μ[X i])|} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, abs_div, abs_of_pos hN', le_div_iff₀ hN', mul_comm eps]
-  unfold HoeffdingTail
-  rw [hset]
-  exact h
-
 
 end LatticeGauge.EffectiveMassBound
