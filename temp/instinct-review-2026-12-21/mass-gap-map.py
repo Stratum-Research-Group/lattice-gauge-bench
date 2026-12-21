@@ -1,3 +1,5 @@
+import sys
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -60,6 +62,8 @@ ax2.annotate("peak somewhere in here,\nnot measured", xy=(2.28, 3.2), fontsize=9
 for s in ("top","right"): ax2.spines[s].set_visible(False)
 
 fig.tight_layout()
-fig.savefig("/downloads/mass-gap-map.png", dpi=300, facecolor="white")
+out = sys.argv[1] if len(sys.argv) > 1 else "mass-gap-map.png"
+fig.savefig(out, dpi=300, facecolor="white")
+print(f"wrote {out}")
 print("wrote /downloads/mass-gap-map.png")
 print("m =", np.round(m,3), " n_ind =", np.round(nind,0))

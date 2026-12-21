@@ -328,22 +328,53 @@ def analyse(P_full: np.ndarray, P_jk: np.ndarray, Lt: int, L: int, t_min_scan, t
             "a_sqrt_sigma_luscher": {"value": a_sig_lu, "se": jk_se(lu_jk, a_sig_lu)},
         })
 
-    good = [r for r in rows if "a_Ew" in r]
     summary = {"label": label, "n_blocks": int(B), "rows": rows}
-    if good:
-        vals = np.array([r["a_Ew"] for r in good])
-        errs = np.array([r["a_Ew_se"] for r in good])
-        summary["stability"] = {
-            "a_Ew_min": float(vals.min()),
-            "a_Ew_max": float(vals.max()),
-            "a_Ew_spread": float(vals.max() - vals.min()),
-            "median_stat_error": float(np.nanmedian(errs)),
-            "spread_over_stat_error": float((vals.max() - vals.min()) / np.nanmedian(errs))
-            if np.nanmedian(errs) > 0 else None,
-            "verdict": "window-stable" if (vals.max() - vals.min()) <= 2.0 * np.nanmedian(errs)
-            else "window-dependent: quote the spread as the systematic",
-        }
+    summary["stability"] = summarise_stability(rows)
     return summary
+
+
+def summarise_stability(rows: list[dict]) -> dict:
+    """Fit-window stability, computed from usable rows only.
+
+    A row flagged fit_collapsed or fit_at_parameter_bound is not a measurement: its a_Ew is a
+    collapsed or clipped value. Including such a row in the band is not conservative, it is wrong in
+    both directions. It widens the spread (a collapsed row at 0.0000 next to a good row at 0.5085
+    reports a spread of 0.5085) and it can carry the verdict, so a scan whose only stable-looking
+    rows all failed can still print "window-stable".
+
+    So: split the rows, compute the band from the usable ones, and name the excluded ones in the
+    output with the reason and the value they would have contributed.
+    """
+    usable = [
+        r for r in rows
+        if "a_Ew" in r and not r.get("fit_collapsed") and not r.get("fit_at_parameter_bound")
+    ]
+    excluded = [
+        {
+            "t_min": r.get("t_min"),
+            "reason": "failed fit" if r.get("fit_collapsed") else "at parameter bound",
+            "a_Ew": r.get("a_Ew"),
+        }
+        for r in rows
+        if "a_Ew" in r and (r.get("fit_collapsed") or r.get("fit_at_parameter_bound"))
+    ]
+    out = {"usable_rows": len(usable), "excluded_rows": excluded}
+    if not usable:
+        out["verdict"] = "no usable window: every fit in the scan failed"
+        return out
+    vals = np.array([r["a_Ew"] for r in usable])
+    errs = np.array([r["a_Ew_se"] for r in usable])
+    med = float(np.nanmedian(errs))
+    out.update({
+        "a_Ew_min": float(vals.min()),
+        "a_Ew_max": float(vals.max()),
+        "a_Ew_spread": float(vals.max() - vals.min()),
+        "median_stat_error": med,
+        "spread_over_stat_error": float((vals.max() - vals.min()) / med) if med > 0 else None,
+        "verdict": "window-stable" if (vals.max() - vals.min()) <= 2.0 * med
+        else "window-dependent: quote the spread as the systematic",
+    })
+    return out
 
 
 def main() -> int:
@@ -444,9 +475,15 @@ def main() -> int:
               f"{r['a_Ew_se']:>8.4f} {ng['value']:>15.5f} {ng['se']:>8.5f} {lu['value']:>9.5f}{flag}")
     st = out.get("stability")
     if st:
-        print(f"\nstability: a*Ew {st['a_Ew_min']:.4f} .. {st['a_Ew_max']:.4f}  "
-              f"spread {st['a_Ew_spread']:.4f}  median stat error {st['median_stat_error']:.4f}")
-        print(f"verdict: {st['verdict']}")
+        if st.get("usable_rows"):
+            print(f"\nstability: a*Ew {st['a_Ew_min']:.4f} .. {st['a_Ew_max']:.4f}  "
+                  f"spread {st['a_Ew_spread']:.4f}  median stat error {st['median_stat_error']:.4f}  "
+                  f"from {st['usable_rows']} usable row(s)")
+            print(f"verdict: {st['verdict']}")
+        else:
+            print(f"\nstability: {st['verdict']}")
+        for ex in st.get("excluded_rows", []):
+            print(f"  excluded t_min={ex['t_min']}: {ex['reason']} (a*Ew {ex['a_Ew']:.4f})")
 
     dest = Path(args.out) if args.out else ROOT / "runs" / f"blocked_covariance_{label}_{args.channel}.json"
     dest.parent.mkdir(parents=True, exist_ok=True)

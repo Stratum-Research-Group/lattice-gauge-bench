@@ -4,7 +4,10 @@ Review bundle, not code. Nothing in this folder is imported by any test or Makef
 nothing here changes behaviour. The only item that would change the tree is `su2-sidecar.diff`,
 which is a working-tree diff and is deliberately not applied.
 
-Repo state when this was written: `master` at `e70dd24`.
+Repo state when this was written: `master` at `e70dd24`. Revised 21 December after the first review:
+`blocked_covariance_fit.py` is now v3.1 (the stability band excludes rows flagged as not measurements),
+`mass-gap-map.py` takes its output path as `argv[1]`, and `blocked-covariance-fit-v3.1-addendum.txt`
+records both changes, the test for them, and the answer to the sidecar-wiring finding.
 
 ## What is in here
 
@@ -14,6 +17,7 @@ Repo state when this was written: `master` at `e70dd24`.
 | `mass-gap-map.py`, `mass-gap-map.png` | The script and figure for the finite-size-scaling part of the map. It plots the 4 x 32^3 numbers at beta = 2.50, 2.40, 2.35, 2.32 (beta_c = 2.2986, 2000 configurations each): reduced temperature, chi, tau and xi, with point size by independent configuration count. |
 | `blocked-covariance-fit-v3.txt` | Spec and results note for `analysis/blocked_covariance_fit.py` v3: the one-state option for the torelon, the `ground_state_share` failed-fit flag, the run commands, the values the one-state fit should return, and the open 30x36^3 error problem. |
 | `blocked_covariance_fit.py` | The script itself, as it sits in the working tree. It is untracked in the repo at `e70dd24`, so this is the only copy in the repo. |
+| `blocked-covariance-fit-v3.1-addendum.txt` | What changed in v3.1, the two real-data cases that motivated it, the test, and why the sidecar-wiring finding is not a gap. |
 | `su2-sidecar.diff` | Working-tree diff to `analysis/su2_spectroscopy.py` and `analysis/su2_gate04_05_runner.py` (+111 / -6): the per-config sidecar writer the blocked-covariance fit reads. |
 
 ## How far to trust each part

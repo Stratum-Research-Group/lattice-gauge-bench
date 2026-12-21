@@ -1,0 +1,83 @@
+Blocked-covariance fit v3.1: the stability band now excludes rows that are not measurements
+file: blocked_covariance_fit.py (replaces the copy in this bundle; analysis/blocked_covariance_fit.py
+      in the working tree is byte-identical to it after this revision)
+date: 21 December 2026
+review item: P2, stability includes failed fits
+
+WHAT WAS WRONG
+The band was built from every row that had an a_Ew key:
+
+    good = [r for r in rows if "a_Ew" in r]
+
+A row flagged fit_collapsed or fit_at_parameter_bound has an a_Ew, but that number is a collapsed or
+clipped value, not a measurement. Including it does not make the band conservative, it makes it wrong
+in both directions: it widens the spread, and it can carry the verdict.
+
+Two cases on real data, both from the 30^4 box at beta = 2.600, --states 2:
+
+  a1pp    t_min=5 flagged failed fit (ground state carries 0.00% of C(t_min), a*Ew 0.4308 +- 0.0136)
+          t_min=6 flagged at parameter bound
+          old band: 0.4308 .. 0.4859
+
+  torelon t_min=4,5,6 all flagged failed fit (a*Ew 0.0000 +- 0.0002, 0.0001, 0.0001; shares 1.35%,
+          3.27%, 7.75%)
+          old band: 0.0000 .. 0.5085, spread 0.5085
+
+The torelon case is the bad one: a spread of 0.5085 in a*Ew is being reported from three fits that
+all collapsed to zero, and the one real measurement in the scan is the only row that should have
+entered it.
+
+WHAT CHANGED
+1. summarise_stability(rows) is now its own function, and it splits the rows before doing any
+   arithmetic. Usable means: has a_Ew, not fit_collapsed, not fit_at_parameter_bound.
+2. The stability block carries usable_rows and excluded_rows, each excluded row named with its t_min,
+   the reason, and the a_Ew it would have contributed. The band comes from the usable rows only.
+3. If every row in the scan failed, there is no band and the verdict reads "no usable window: every
+   fit in the scan failed". That case previously produced a band from failed rows.
+4. The printed summary names the excluded rows, so a scan that looks stable because its good rows are
+   few is visible at the terminal and not only in the JSON.
+
+TEST
+Synthetic rows mirroring the two reported scans, run through summarise_stability:
+
+  A, a1pp-shaped: 4 good rows 0.4912 .. 0.5201, t_min=5 collapsed, t_min=6 at the bound
+     old band 0.4308 .. 0.5201  ->  new band 0.4912 .. 0.5201, spread 0.0289, window-stable,
+     excluded [(5, failed fit), (6, at parameter bound)]
+
+  B, torelon-shaped: 3 good rows 0.5085 .. 0.5310, t_min=4,5,6 collapsed to 0.0000
+     old band 0.0000 .. 0.5310  ->  new band 0.5085 .. 0.5310, spread 0.0225, window-stable,
+     excluded [(4, failed fit), (5, failed fit), (6, failed fit)]
+
+  C, every row failed: usable_rows 0, no band, verdict "no usable window: every fit in the scan failed"
+
+The synthetic values are constructed to match the shape of the reported rows, not copied from them; the
+real numbers above are the ones from your runs.
+
+STILL OPEN, UNCHANGED BY THIS
+The 30x36^3 torelon error being 2.6 to 3.4 times the 30^4 error on identical statistics. The v3
+diagnostic order stands: per-direction correlators at L=36 before the 3-axis average, smearing-level
+overlap at L=36, then the plateau window.
+
+REVIEW ITEM P2, SIDECAR WIRING: NOT A GAP
+su2_gate06_runner.py:167 defines strip_jk as
+
+    {k: v for k, v in d.items() if not k.endswith("_jk")}
+
+and "per_config_sidecar" does not end in _jk, so the sidecar path, sha256, byte count and array shapes
+survive into the box result and therefore into the run JSON under a1_0pp, torelon and e_2pp. The
+default directory is not implicit-by-accident either: su2_spectroscopy.py:226 sets
+DEFAULT_SIDECAR_DIR = <repo>/runs/correlators, and sidecar_path() uses it when no directory is passed.
+So gate06 writing to runs/correlators is the intended default, and the run JSON proves which file its
+numbers came from.
+
+What is true in the finding is that gate06 does not pass the directory explicitly. If you want it
+explicit, it is three call sites in analyze_full_box (su2_gate06_runner.py:136-138):
+
+    sidecar_dir=ROOT / "runs" / "correlators"
+
+on each. I have not put that in the diff because it changes nothing about behaviour and it is your
+runner, not mine to edit.
+
+FSS FIGURE
+mass-gap-map.py had fig.savefig("/downloads/mass-gap-map.png") hardcoded. It now takes the output path
+as argv[1] and defaults to mass-gap-map.png in the working directory.
