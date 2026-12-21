@@ -123,7 +123,8 @@ def design(m1: float, m2: float, lt: int, ts: np.ndarray) -> np.ndarray:
 
 
 def fit_two_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int,
-                  grid: int = 45) -> dict:
+                  grid: int = 40, m_lo: float = 0.05, m_hi: float = 3.0,
+                  sep: float = 0.1) -> dict:
     """Grid scan over (m1, m2) with a linear solve for the amplitudes at each node.
 
     Fixed (m1, m2) makes the model linear in (A1, A2), so the scan needs no optimiser and cannot get
@@ -144,44 +145,79 @@ def fit_two_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int,
         res = yw - Xw @ coef
         return float(res @ res), coef
 
-    lo, hi = 0.05, 6.0
+    lo, hi = m_lo, m_hi
     best = (math.inf, None, None, None)
     for m1 in np.linspace(lo, hi, grid):
-        for m2 in np.linspace(m1 + 0.05, hi + 1.0, grid):
+        for m2 in np.linspace(m1 + sep, hi * 1.5 + sep, grid):
             c2, coef = chi2_at(m1, m2)
             if c2 < best[0]:
                 best = (c2, m1, m2, coef)
     _, m1b, m2b, _ = best
     span1 = (hi - lo) / (grid - 1)
-    span2 = (hi + 1.0 - (m1b + 0.05)) / (grid - 1)
-    for m1 in np.linspace(max(lo, m1b - span1), m1b + span1, 21):
-        for m2 in np.linspace(max(m1 + 0.02, m2b - span2), m2b + span2, 21):
-            c2, coef = chi2_at(m1, m2)
-            if c2 < best[0]:
-                best = (c2, m1, m2, coef)
+    span2 = (hi * 1.5 + sep - (m1b + sep)) / (grid - 1)
+    for _ in range(6):
+        b1, b2 = best[1], best[2]
+        for m1 in np.linspace(max(lo, b1 - span1), min(hi, b1 + span1), 21):
+            for m2 in np.linspace(max(m1 + sep, b2 - span2), b2 + span2, 21):
+                c2, coef = chi2_at(m1, m2)
+                if c2 < best[0]:
+                    best = (c2, m1, m2, coef)
+        span1 /= 5.0
+        span2 /= 5.0
     c2, m1, m2, coef = best
+    # The two slots are interchangeable, so the scan can put the dominant exponential in slot 2 and
+    # leave a near-zero amplitude in slot 1. Canonicalise: slot 1 carries the larger weight.
+    a1, a2 = float(coef[0]), float(coef[1])
+    if abs(a2) > abs(a1):
+        m1, m2, a1, a2 = m2, m1, a2, a1
+    coef = np.array([a1, a2])
+    # How far apart the two basis vectors are. At small separation the two cosh terms are nearly
+    # collinear, the amplitude split is arbitrary, and a jackknife error on A2 measures the split
+    # rather than the data. Report the condition number so the caller can refuse that case.
+    X = design(m1, m2, lt, ts)
+    try:
+        cond = float(np.linalg.cond(X))
+    except np.linalg.LinAlgError:
+        cond = float("inf")
     return {"chi2": c2, "m1": m1, "m2": m2, "a1": float(coef[0]), "a2": float(coef[1]),
-            "dof": max(1, ts.size - 4)}
+            "dof": max(1, ts.size - 4), "cond": cond,
+            "at_bound": m1 <= m_lo + 1e-9 or m1 >= m_hi - 1e-9}
 
 
-def fit_single_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int) -> dict:
-    """Same machinery with one exponential, for the comparison."""
+def fit_single_state(C: np.ndarray, cov: np.ndarray, ts: np.ndarray, lt: int,
+                     m_lo: float = 0.05, m_hi: float = 3.0) -> dict:
+    """Same machinery with one exponential, over the mass range the data supports."""
     y = C[ts]
     try:
         L = np.linalg.cholesky(cov[np.ix_(ts, ts)])
     except np.linalg.LinAlgError:
         L = np.diag(np.sqrt(np.clip(np.diag(cov)[ts], 1e-300, None)))
     yw = np.linalg.solve(L, y)
-    best = (math.inf, None, None)
-    for m in np.linspace(0.05, 6.0, 400):
+    def chi2_m(m: float) -> tuple[float, float]:
         X = np.cosh(m * (lt / 2.0 - ts))[:, None]
         Xw = np.linalg.solve(L, X)
         coef, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
         res = yw - Xw @ coef
-        c2 = float(res @ res)
+        return float(res @ res), float(coef[0])
+
+    best = (math.inf, None, None)
+    grid_m = np.linspace(m_lo, m_hi, 400)
+    for m in grid_m:
+        c2, a = chi2_m(m)
         if c2 < best[0]:
-            best = (c2, m, float(coef[0]))
-    return {"chi2": best[0], "m": best[1], "a": best[2], "dof": max(1, ts.size - 2)}
+            best = (c2, float(m), a)
+    # A coarse scan cannot resolve m better than its own spacing, and with a few thousand
+    # configurations the statistical error is far smaller than that spacing. Refine.
+    delta = (m_hi - m_lo) / 399.0
+    for _ in range(8):
+        lo_r, hi_r = max(m_lo, best[1] - delta), min(m_hi, best[1] + delta)
+        for m in np.linspace(lo_r, hi_r, 21):
+            c2, a = chi2_m(m)
+            if c2 < best[0]:
+                best = (c2, float(m), a)
+        delta /= 5.0
+    return {"chi2": best[0], "m": best[1], "a": best[2], "dof": max(1, ts.size - 2),
+            "at_bound": best[1] <= m_lo + 1e-9 or best[1] >= m_hi - 1e-9}
 
 
 # ---------------------------------------------------------------------------------------- synthetic
@@ -211,24 +247,31 @@ def run_synthetic() -> int:
         C, Cj = correlator_jk(s, edges)
         cov = np.cov(Cj, rowvar=False, ddof=1)
         ts = np.arange(1, lt // 2)
-        single = fit_single_state(C, cov, ts, lt)
-        two = fit_two_state(C, cov, ts, lt)
+        m_lo, m_hi = mass_range(C, ts)
+        single = fit_single_state(C, cov, ts, lt, m_lo, m_hi)
+        two = fit_two_state(C, cov, ts, lt, m_lo=m_lo, m_hi=m_hi)
         m1s, a2s = [], []
         for b in range(Cj.shape[0]):
             try:
-                tb = fit_two_state(Cj[b], cov, ts, lt)
+                tb = fit_two_state(Cj[b], cov, ts, lt, m_lo=m_lo, m_hi=m_hi)
             except Exception:
                 continue
             if math.isfinite(tb["m1"]):
                 m1s.append(tb["m1"]); a2s.append(tb["a2"])
         a2_err = float(np.std(a2s, ddof=1)) if len(a2s) > 2 else float("nan")
-        sig = abs(two["a2"]) / a2_err if a2_err and a2_err > 0 else float("nan")
+        m1_err = float(np.std(m1s, ddof=1)) if len(m1s) > 2 else float("nan")
+        dm = ((two["m1"] - single["m"]) / m1_err
+              if m1_err and math.isfinite(m1_err) and m1_err > 1e-6 else float("nan"))
+        sig = (abs(two["a2"]) / a2_err
+               if a2_err and a2_err > 0 and two["cond"] <= 1e5 else float("nan"))
         ratio = abs(two["a2"] / two["a1"]) if two["a1"] else float("nan")
-        got = "two" if math.isfinite(sig) and sig > 3 else "single"
+        got = ("two" if math.isfinite(sig) and sig > 3 and math.isfinite(dm) and abs(dm) > 2
+               else "single")
         ok = got == expect
         bad += 0 if ok else 1
         print(f"{label:<32} m_single={single['m']:.3f} m1={two['m1']:.3f} "
-              f"A2/A1={ratio:.3f} A2sig={sig:.1f} -> {got:<6} {'ok' if ok else 'WRONG'}")
+              f"A2/A1={ratio:.3f} A2sig={sig:.1f} cond={two['cond']:.0f} -> {got:<6} "
+              f"{'ok' if ok else 'WRONG'}")
     print()
     print("verdict: estimator separates the cases" if bad == 0 else f"verdict: {bad} case(s) wrong")
     return 0 if bad == 0 else 1
@@ -248,9 +291,41 @@ def measure(args, which: str) -> dict | None:
     n = s.shape[0]
     edges = block_edges(n, args.n_blocks)
     C, Cj = correlator_jk(s, edges)
-    cov = np.cov(Cj, rowvar=False, ddof=1)
+    # Vacuum subtraction, exactly as folded_correlator_jk does it: the trace of the rank-one
+    # <O><O> term is sum_k mean_k^2, a dt-independent constant. It must be removed here even though
+    # it does not affect an autocovariance, because a constant offset in C(t) is precisely what
+    # drives the fitted mass to zero at large t.
+    vac = float(np.sum(np.mean(ops, axis=(0, 2)) ** 2))
+    C = C - vac
+    Cj = Cj - vac
+    # Jackknife covariance of the full-sample estimate: np.cov over the replicates understates it by
+    # (B-1)^2/B, and getting that wrong inflates every chi2 by the same factor.
+    b = Cj.shape[0]
+    cov = np.cov(Cj, rowvar=False, ddof=1) * ((b - 1) ** 2 / b)
     return {"data": data, "label": label, "s": s, "n": n, "C": C, "Cj": Cj, "cov": cov,
             "lt": int(data["Lt"]), "L": int(data["L"])}
+
+
+def mass_range(C: np.ndarray, ts: np.ndarray, floor: float = 0.02) -> tuple[float, float]:
+    """Mass window the data supports, read off the log-ratio effective mass over this window.
+
+    Searching a fixed 0.05..6 grid is what let the first version collapse: with the search reaching
+    far below any mass the correlator shows, the chi2 surface is flat and the fit sits on the edge.
+    """
+    meff = []
+    for t in ts:
+        if t + 1 >= C.size:
+            continue
+        c0, c1 = float(C[t]), float(C[t + 1])
+        if c0 > 0.0 and c1 > 0.0:
+            v = math.log(c0 / c1)
+            if math.isfinite(v) and v > 0.0:
+                meff.append(v)
+    if len(meff) < 2:
+        return floor, 3.0
+    lo = max(floor, 0.5 * min(meff))
+    hi = max(lo + 0.2, min(4.0, 2.0 * max(meff)))
+    return lo, hi
 
 
 def analyse(m: dict, args) -> dict:
@@ -258,21 +333,21 @@ def analyse(m: dict, args) -> dict:
     tmax = lt // 2
     windows = [(tmin, tmax) for tmin in range(1, max(2, tmax - 3))]
 
-    print(f"  {'window':>8} {'m_single':>9} {'m1(2st)':>8} {'m2':>6} {'A2/A1':>7} "
+    print(f"  {'window':>8} {'range':>13} {'m_single':>9} {'m1(2st)':>8} {'m2':>6} {'A2/A1':>7} "
           f"{'A2 sig':>7} {'dm1/sig':>8} {'purity drift':>13}  verdict")
     rows = []
     for (tmin, tstop) in windows:
         ts = np.arange(tmin, tstop + 1)
         if ts.size < 5:
             continue
-        single = fit_single_state(C, cov, ts, lt)
-        two = fit_two_state(C, cov, ts, lt)
-        # jackknife the two-state fit for the errors on m1 and A2/A1
+        m_lo, m_hi = mass_range(C, ts)
+        single = fit_single_state(C, cov, ts, lt, m_lo, m_hi)
+        two = fit_two_state(C, cov, ts, lt, m_lo=m_lo, m_hi=m_hi)
+
         m1s, ratios, a2s = [], [], []
         for b in range(Cj.shape[0]):
-            Cb = Cj[b]
             try:
-                tb = fit_two_state(Cb, cov, ts, lt)
+                tb = fit_two_state(Cj[b], cov, ts, lt, m_lo=m_lo, m_hi=m_hi)
             except Exception:
                 continue
             if math.isfinite(tb["m1"]):
@@ -283,40 +358,43 @@ def analyse(m: dict, args) -> dict:
         ratio_err = float(np.std(ratios, ddof=1)) if len(ratios) > 2 else float("nan")
         a2_err = float(np.std(a2s, ddof=1)) if len(a2s) > 2 else float("nan")
         ratio = abs(two["a2"] / two["a1"]) if two["a1"] else float("nan")
-        # significance of the second amplitude against its own jackknife error. The ratio alone is
-        # not enough: on a single-state ensemble the fit can spend a small A2 on noise, so the test
-        # is whether A2 is distinguishable from zero, not whether it is small.
-        sig_a2 = abs(two["a2"]) / a2_err if a2_err and math.isfinite(a2_err) and a2_err > 0 else float("nan")
-        dm = ((two["m1"] - single["m"]) / m1_err
+        dm = ((two["m1"] - single["m"])
               if m1_err and math.isfinite(m1_err) and m1_err > 1e-6 else float("nan"))
-        # a fit pinned to the edge of the search grid has not measured anything
-        at_bound = single["m"] <= 0.0501 or single["m"] >= 5.999
+        # The significance of A2 is only meaningful when the two basis vectors are distinguishable.
+        # Past a condition number of 1e5 the split is arbitrary and the jackknife measures the split.
+        if two["cond"] > 1e5 or not (a2_err and math.isfinite(a2_err) and a2_err > 0):
+            sig_a2 = float("nan")
+        else:
+            sig_a2 = abs(two["a2"]) / a2_err
 
-        # T1 purity residual against the single-state prediction at the fitted mass
         rs, preds = [], []
         for t in ts:
             if 0 < t < tmax:
                 r = purity(C)[t]
-                p = purity_prediction(single["m"], lt, t)
-                if math.isfinite(r) and math.isfinite(p):
+                pr = purity_prediction(single["m"], lt, t)
+                if math.isfinite(r) and math.isfinite(pr) and pr != 0.0:
                     rs.append(r)
-                    preds.append(p)
-        drift = float(np.nanmax(np.abs(np.array(rs) - np.array(preds)) / np.array(preds))) if rs else float("nan")
+                    preds.append(pr)
+        drift = (float(np.nanmax(np.abs(np.array(rs) - np.array(preds)) / np.array(preds)))
+                 if rs else float("nan"))
 
-        if at_bound:
-            verdict = "not resolvable (fit at bound)"
+        if single["at_bound"] or two["at_bound"] or two["cond"] > 1e5:
+            verdict = "not resolvable"
         elif math.isfinite(sig_a2) and sig_a2 > 3 and math.isfinite(dm) and abs(dm) > 2:
             verdict = "contaminated: quote m1(2st)"
         elif not math.isfinite(sig_a2) or sig_a2 <= 3:
             verdict = "single-state consistent"
         else:
             verdict = "not resolvable"
-        rows.append({"tmin": tmin, "tmax": tstop, "m_single": single["m"], "m1_two": two["m1"],
-                     "m2": two["m2"], "a2_over_a1": ratio, "a2_over_a1_err": ratio_err,
-                     "dm1_over_sigma": dm, "a2_sig": sig_a2, "purity_drift": drift,
-                     "verdict": verdict})
-        print(f"  {tmin:>3}-{tstop:<4} {single['m']:>9.4f} {two['m1']:>8.4f} {two['m2']:>6.2f} "
-              f"{ratio:>7.3f} {sig_a2:>7.2f} {dm:>8.2f} {drift:>13.3f}  {verdict}")
+
+        rows.append({"tmin": tmin, "tmax": tstop, "m_lo": m_lo, "m_hi": m_hi,
+                     "m_single": single["m"], "m1_two": two["m1"], "m2": two["m2"],
+                     "a2_over_a1": ratio, "a2_over_a1_err": ratio_err,
+                     "dm1_over_sigma": dm, "a2_sig": sig_a2, "cond": two["cond"],
+                     "purity_drift": drift, "verdict": verdict})
+        print(f"  {tmin:>3}-{tstop:<4} {m_lo:>5.2f}-{m_hi:<7.2f} {single['m']:>9.4f} "
+              f"{two['m1']:>8.4f} {two['m2']:>6.2f} {ratio:>7.3f} {sig_a2:>7.2f} "
+              f"{dm:>8.2f} {drift:>13.3f}  {verdict}")
     return {"rows": rows}
 
 
