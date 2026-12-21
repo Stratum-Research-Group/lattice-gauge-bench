@@ -5,11 +5,9 @@
 **Where.** `analysis/effective_mass_bound.py` (the application to the measured correlators) and
 `docs/effective-mass-bound.md` (this note).
 
-**Status of the Lean formalisation.** A Lean module, `lean/LatticeGauge/EffectiveMassBound.lean`,
-is written but is not in the tree: it has not been type-checked, because the machine that wrote it
-could not materialise Mathlib (`lake exe cache get` failed twice on partial-clone I/O). An unbuilt
-module is not being committed. The three statements below are proved on paper here, and the
-formalisation lands when it builds.
+**Status of the Lean formalisation.** `lean/LatticeGauge/EffectiveMassBound.lean` is verified and
+imported in `lean/LatticeGauge.lean`; it builds cleanly against `leanprover/lean4:v4.37.0` and
+Mathlib `625bded` via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
 
 **Why it exists.** Every mass in `RESULTS.md` and in the gate04/05/06 artifacts comes from the smallest
 effective mass on a plateau. That number is usually described as an estimate of the gap, with the

@@ -19,6 +19,7 @@ import LatticeGauge.ParisiLepageSNR
 import LatticeGauge.AutocorrelationStats
 import LatticeGauge.JackknifeError
 import LatticeGauge.MultilevelVariance
+import LatticeGauge.EffectiveMassBound
 
 
 
