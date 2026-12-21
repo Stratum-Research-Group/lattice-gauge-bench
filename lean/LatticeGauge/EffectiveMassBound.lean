@@ -550,6 +550,8 @@ theorem mixing_certificate {N : ℕ} {B γ t₀ δ δ' varMean : ℝ} (hN : 0 < 
     (hδ : 0 < δ) (hγt : 0 < γ * t₀) (hdec : Real.exp (-(γ * t₀)) ≤ δ') (hδ' : δ' < 1)
     (hVar : varMean ≤ B ^ 2 / (N : ℝ) * mixFactor γ t₀) :
     varMean / (B * Real.sqrt (mixFactor γ t₀ / ((N : ℝ) * δ))) ^ 2 ≤ δ :=
+  chebyshev_ratio_le hN hB (mixFactor_pos hγt) hδ hVar
+
 /-- The two exponent conventions agree: for the sum of `N` centred variables with `c = (B/2)^2`,
 Hoeffding's exponent at sum-deviation `N eps` is `2 N eps^2 / B^2`, the mean convention used in
 `HoeffdingTail`. -/
