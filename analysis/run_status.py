@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 import time
 from collections import defaultdict
@@ -75,6 +76,21 @@ def main() -> int:
             missing = sorted(set(range(indices[-1] + 1)) - set(indices))
             state = f"STOPPED, gaps at {missing[:6]}{'...' if len(missing) > 6 else ''}"
         print(f"{label:44.44s} {len(chunks):6d} {n_meas:8d} {','.join(versions):>9s} {age_min:6.0f}m  {state}")
+
+    print()
+    try:
+        ps = subprocess.run(["ps", "-o", "pid,etime,pcpu,rss,args", "-C", "su2_run"],
+                            capture_output=True, text=True, timeout=10)
+        body = [ln for ln in ps.stdout.splitlines()[1:] if ln.strip()]
+        if body:
+            print("live su2_run processes (a chunk file appears only when that chunk is complete, so a "
+                  "run inside its first chunk shows nothing above):")
+            for ln in body:
+                print("  " + ln.strip()[:180])
+        else:
+            print("no su2_run process is running")
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"could not list processes: {exc}")
 
     total = sum(p.stat().st_size for paths in runs.values() for _, _, p in paths)
     print(f"\n{len(runs)} run label(s), {sum(len(v) for v in runs.values())} chunk file(s), "
