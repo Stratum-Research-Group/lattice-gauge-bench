@@ -1,0 +1,42 @@
+a1pp extraction audit: six checks in order, and what each one can move
+date: 21 December 2026
+context: m(0++)/sqrt(sigma) is 3.51 +- 0.20 at beta 2.600 and 3.74 +- 0.12 at 2.509, while
+         a*sqrt(sigma) agrees with published values at both. The glueball mass sits low at both
+         spacings by a similar amount, which is the signature of an extraction bias rather than a
+         spacing effect. t0/t_ref is already ruled out (0.6760 vs 0.6757, under 0.1 per cent).
+
+1. BASIS OVERLAP. Full basis against single smearing levels.
+   Run a1pp restricted to one APE level at a time (indices lv*5 .. lv*5+3 for lv = 0, 1, 2) and with
+   the 12 contractible operators only (no winding pairs).
+   Why it can move a mass by percent: a variational basis cannot do worse than a sub-basis at fixed
+   t, so the full-basis mass must sit at or above every sub-basis mass. If a sub-basis returns a
+   lower mass, the fixed-eigenvector projection at (t0, t_ref) is not behaving variationally, and
+   that is a bug in the projection rather than physics. If the full basis sits well above the
+   single-level values, the coarse levels dominate the eigenvector and the ground state is not
+   isolated.
+
+2. t_max. Fix t_min and vary t_max over 6, 7, 8 instead of letting it run to Lt/2 - 1.
+   Why: if the mass falls as t_max grows, the tail is noise and the low value is the fit, not the
+   state. Pass means the mass is flat in t_max at fixed t_min.
+
+3. VACUUM SUBTRACTION. Toggle subtract_vac in folded_correlator_jk and refit.
+   Why: it is all-or-nothing. A real shift means the subtraction is applied inconsistently between
+   the GEVP and the fit; no shift means it is fine. This one shows up in every channel, which is how
+   you tell it apart from a channel-specific bias.
+
+4. CROSS-CHANNEL RATIO. m(2++)/m(0++) at beta 2.600 against the published value near 1.5.
+   Why: it separates the two remaining stories. If both masses come out low by the same factor while
+   a*sqrt(sigma) matches published, the whole spectrum is scaled and the torelon scale is the odd one
+   out. If only the 0++ is low, the bias is inside a1pp and checks 1 and 2 are where it lives.
+
+5. WHITENING CUT. rcond 0.01 and 0.05 against the 0.02 default for a1pp.
+   Why: expected to be percent level, so it should not explain a 5 per cent deficit. Run it last so a
+   null result closes the question rather than leaving it open.
+
+6. YOUR OWN PREREGISTERED GATE. configs/su2.json sets precision_prerequisites.a_m0_rel_se_max = 0.02.
+   The 2.600 value is 0.0275/0.4733 = 5.8 per cent relative, so under the spec in the repo the ratio
+   is not quotable yet. This is the check that decides what "tighten the 2.600 error" means: more
+   configurations, or a better operator basis. Checks 1 to 5 answer which.
+
+Order matters: 1 and 2 are the only two that can plausibly move a mass by five per cent. 3 and 4
+distinguish the stories. 5 is the null test. 6 is the gate that says when the number may be quoted.
