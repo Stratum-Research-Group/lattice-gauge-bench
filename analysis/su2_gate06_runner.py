@@ -92,6 +92,7 @@ def ensure_run_chunked(
     chunk_meas: int = 1000,
     min_avail_gib: float = 6.0,
     reuse: bool = True,
+    n_smear_levels: int = 4,
 ) -> list[Path]:
     WORK.mkdir(parents=True, exist_ok=True)
     n_chunks = max(1, (n_meas_total + chunk_meas - 1) // chunk_meas)
@@ -101,11 +102,20 @@ def ensure_run_chunked(
         nm = min(chunk_meas, n_meas_total - done)
         done += nm
         seed_hex = f"0x{base_seed + c + 1:012x}"
-        out_bin = WORK / f"meas_v2_{label}_c{c}_n{nm}_s{stride}.bin"
+        out_bin = WORK / f"meas_v2_{label}_l{n_smear_levels}_c{c}_n{nm}_s{stride}.bin"
         if reuse and out_bin.exists():
             try:
                 d = load_su2_meas_bin(out_bin)
-                if d["n_meas"] == nm and d["Lt"] == Lt and d["L"] == L:
+                smear_ok = ("smear_steps" not in d or list(d["smear_steps"])[:3] == [4, 10, 20])
+                alpha_ok = ("alpha_ape" not in d or abs(float(d["alpha_ape"]) - 0.5) < 1e-6)
+                if (
+                    d["n_meas"] == nm
+                    and d["Lt"] == Lt
+                    and d["L"] == L
+                    and d["a1_ops"].shape[1] == n_smear_levels * 5
+                    and smear_ok
+                    and alpha_ok
+                ):
                     print(f"[reuse] {out_bin.name} ({nm} meas)")
                     paths.append(out_bin)
                     continue
