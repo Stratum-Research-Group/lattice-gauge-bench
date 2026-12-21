@@ -12,8 +12,8 @@ Mathlib `625bded` via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
 **Why it exists.** Every mass in `RESULTS.md` and in the gate04/05/06 artifacts comes from the smallest
 effective mass on a plateau. That number is usually described as an estimate of the gap, with the
 plateau choice as a systematic. For a correlator that is a finite sum of decaying exponentials it is
-more than that: it is an upper bound on the lightest mass in the representation. That statement is proved below and is
-being formalised; this note says exactly how far it reaches.
+more than that: it is an upper bound on the lightest mass in the representation. That statement is proved below and formalised in
+`lean/LatticeGauge/EffectiveMassBound.lean`; this note says exactly how far it reaches.
 
 ## What is proved
 
