@@ -359,11 +359,11 @@ theorem mmin_le_log_corrected {s : Finset ι} {w m : ι → ℝ} {mmin eps : ℝ
   have hCt1 : 0 < corr s w m (t + 1) := corr_pos hw hpos (t + 1)
   -- the measured value at `t` does not undershoot the true one by more than `eps`
   have hup : corr s w m t ≤ meas t + eps := by
-    have h := (abs_le.mp (hε t)).2
+    have h := (abs_le.mp (hε t)).1
     linarith
   -- the measured value at `t + 1` does not overshoot the true one by more than `eps`
   have hlo : meas (t + 1) - eps ≤ corr s w m (t + 1) := by
-    have h := (abs_le.mp (hε (t + 1))).1
+    have h := (abs_le.mp (hε (t + 1))).2
     linarith
   have hstep : corr s w m (t + 1) ≤ Real.exp (-mmin) * corr s w m t := corr_succ_le hw hm t
   have hbase : 0 < meas t + eps := by linarith
@@ -396,6 +396,7 @@ theorem mmin_le_mEffOf_add {s : Finset ι} {w m : ι → ℝ} {mmin eps : ℝ}
     (meas : ℕ → ℝ) (hε : ∀ t, |meas t - corr s w m t| ≤ eps) (t : ℕ)
     (hCt : 0 < meas t) (hCt1 : eps < meas (t + 1)) :
     mmin ≤ mEffOf meas t + (eps / meas t + eps / (meas (t + 1) - eps)) := by
+  have heps : 0 ≤ eps := (abs_nonneg _).trans (hε 0)
   have hden : 0 < meas (t + 1) - eps := by linarith
   have hbase : 0 < meas t + eps := by linarith
   have hmain := mmin_le_log_corrected hw hm hpos meas hε t hden
