@@ -80,7 +80,8 @@ def load_su2_meas_bin(path: Path) -> dict:
         Lt, L = shape[0], shape[1]
         hdr_bytes = 80
         n_e2 = n_e1
-        n_podd = 3 * (D - 1) if D > 1 else 0
+        n_levels = max(1, n_a1 // 5)
+        n_podd = n_levels * (D - 1) if D > 1 else 0
     else:
         raise ValueError(f"{path}: bad magic {magic!r} (expected SU2MV001 or SU2MV002)")
 
@@ -114,6 +115,7 @@ def load_su2_meas_bin(path: Path) -> dict:
         "burn_in": burn_in,
         "n_or": n_or,
         "smear_steps": [s0, s1, s2],
+        "n_smear_levels": n_a1 // 5,
         "beta": beta,
         "alpha_ape": alpha_ape,
         "plaquette": plaq,
@@ -136,10 +138,12 @@ def load_su2_meas_bins(paths: list[Path]) -> dict:
     parts = [load_su2_meas_bin(p) for p in paths]
     ref = parts[0]
     for p, d in zip(paths[1:], parts[1:]):
-        for k in ("Lt", "L", "meas_stride", "n_or", "smear_steps", "beta", "alpha_ape"):
+        for k in ("D", "shape", "Lt", "L", "meas_stride", "n_or", "smear_steps", "beta", "alpha_ape", "n_meas"):
             if d[k] != ref[k]:
                 raise ValueError(f"Mismatch on {k} when concatenating {p}: {d[k]} != {ref[k]}")
     return {
+        "D": ref["D"],
+        "shape": ref["shape"],
         "Lt": ref["Lt"],
         "L": ref["L"],
         "n_meas": sum(d["n_meas"] for d in parts),
@@ -147,6 +151,7 @@ def load_su2_meas_bins(paths: list[Path]) -> dict:
         "burn_in": ref["burn_in"],
         "n_or": ref["n_or"],
         "smear_steps": ref["smear_steps"],
+        "n_smear_levels": ref.get("n_smear_levels", ref["a1_ops"].shape[1] // 5),
         "beta": ref["beta"],
         "alpha_ape": ref["alpha_ape"],
         "plaquette": np.concatenate([d["plaquette"] for d in parts], axis=0),
@@ -219,6 +224,72 @@ def folded_correlator_jk(ops: np.ndarray, blocks: list[tuple[int, int]], subtrac
         C_jk[b_idx] = c_b
 
     return C_full, C_jk
+
+
+DEFAULT_SIDECAR_DIR = Path(__file__).resolve().parent.parent / "runs" / "correlators"
+
+
+def box_label(data: dict) -> str:
+    """Collision-free box label from the loaded ensemble header, e.g. 2.600_30x30x36x36.
+
+    Must use the full shape: 30^4 and 30x36^3 both have Lt = 30 and L = 30, so a label built from
+    (beta, Lt, L) alone maps two different boxes onto one filename.
+    """
+    beta = float(data["beta"])
+    shape = data.get("shape") or [data["Lt"], data["L"], data["L"], data["L"]]
+    return f"{beta:.3f}_" + "x".join(str(int(s)) for s in shape)
+
+
+def sidecar_path(channel: str, data: dict, directory=None) -> Path:
+    d = Path(directory) if directory is not None else DEFAULT_SIDECAR_DIR
+    return d / f"{box_label(data)}__{channel}_per_config.npz"
+
+
+def save_per_config_sidecar(path, *, channel: str, data: dict, arrays: dict, extra_meta: dict | None = None) -> dict:
+    """Persist the per-configuration operator time series that a fit was computed from.
+
+    Every *_jk key is stripped from runs/*.json, so once the raw .bin ensemble is gone the
+    configuration-level covariance of any fitted number is unrecoverable. These arrays are the
+    primitive that fixes that: from them the blocked covariance, a multi-state re-fit or a
+    different plateau window can all be recomputed without the gauge configurations.
+
+    Stored uncompressed: float64 Monte Carlo operator data does not compress, and a compression
+    pass on a ~50 MB array costs seconds per box for no saving.
+
+    The manifest carries the npz's sha256 so the run artifact proves which sidecar its numbers came from.
+    """
+    import hashlib
+    import json as _json
+
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    payload = {name: np.ascontiguousarray(np.asarray(arr, dtype=np.float64)) for name, arr in arrays.items()}
+    meta = {
+        "channel": channel,
+        "box_label": box_label(data),
+        "shape": [int(x) for x in (data.get("shape") or [data["Lt"], data["L"], data["L"], data["L"]])],
+        "Lt": int(data["Lt"]),
+        "L": int(data["L"]),
+        "n_meas": int(data["n_meas"]),
+        "meas_stride": int(data["meas_stride"]),
+        "burn_in": int(data["burn_in"]),
+        "n_or": int(data["n_or"]),
+        "beta": float(data["beta"]),
+        "alpha_ape": float(data["alpha_ape"]),
+        "smear_steps": [int(x) for x in data["smear_steps"]],
+        "arrays": {name: [int(x) for x in arr.shape] for name, arr in payload.items()},
+        **(extra_meta or {}),
+    }
+    np.savez(p, **payload, meta_json=np.array(_json.dumps(meta, sort_keys=True)))
+    raw = p.read_bytes()
+    return {
+        "path": str(p),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "bytes": len(raw),
+        "channel": channel,
+        "n_meas": int(data["n_meas"]),
+        "arrays": {name: [int(x) for x in arr.shape] for name, arr in payload.items()},
+    }
 
 
 def solve_cosh_meff(ratio: float, t: int, Lt: int) -> float:

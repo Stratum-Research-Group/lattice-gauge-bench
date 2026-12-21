@@ -69,9 +69,12 @@ def load_channel(args) -> dict:
         data["_source"] = str(args.npz)
         return data
 
+    from bin_guard import check_bin_glob
+
     paths = sorted(glob.glob(args.bin_glob))
     if not paths:
         raise SystemExit(f"no files match {args.bin_glob!r}")
+    check_bin_glob(paths)
     paths.sort(key=lambda p: int(p.rsplit("_c", 1)[1].split("_", 1)[0]))
     data = load_su2_meas_bins([Path(p) for p in paths])
     data["_source"] = f"{len(paths)} chunks: {Path(paths[0]).name} .. {Path(paths[-1]).name}"

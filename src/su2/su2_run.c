@@ -37,13 +37,13 @@ int main(int argc, char **argv) {
     int burn_in = atoi(argv[5]);
     int n_meas = atoi(argv[6]);
     int stride = atoi(argv[7]);
-    int smear_steps[3] = {atoi(argv[8]), atoi(argv[9]), atoi(argv[10])};
+    int smear_steps[SU2_MAX_SMEAR_LEVELS] = {atoi(argv[8]), atoi(argv[9]), atoi(argv[10]), 0};
     double alpha_ape = atof(argv[11]);
     uint64_t seed = strtoull(argv[12], NULL, 0);
     const char *out_path = (argc >= 14) ? argv[13] : "su2_meas.bin";
 
     if (smear_steps[0] < 1 || smear_steps[1] <= smear_steps[0] || smear_steps[2] <= smear_steps[1]) {
-        fprintf(stderr, "smear_steps must satisfy 1 <= s0 < s1 < s2\n");
+        fprintf(stderr, "smear_steps must satisfy 1 <= s0 < s1 < s2 (4th level step is derived internally)\n");
         return 1;
     }
 
@@ -77,11 +77,17 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    const char magic[8] = {'S', 'U', '2', 'M', 'V', '0', '0', '1'};
-    int32_t hdr_i[9] = {Lt, L, n_meas, stride, burn_in, n_or, smear_steps[0], smear_steps[1], smear_steps[2]};
+    const char magic[8] = {'S', 'U', '2', 'M', 'V', '0', '0', '2'};
+    int32_t hdr_i[14] = {
+        4, Lt, L, L, L,
+        n_meas, stride, burn_in, n_or,
+        smear_steps[0], smear_steps[1], smear_steps[2],
+        SU2_MAX_SMEAR_LEVELS * SU2_N_A1_SHAPES_PER_LEVEL,
+        SU2_MAX_SMEAR_LEVELS * SU2_N_E_SHAPES_PER_LEVEL
+    };
     double hdr_d[2] = {beta, alpha_ape};
     if (fwrite(magic, 1, 8, fp) != 8 ||
-        fwrite(hdr_i, sizeof(int32_t), 9, fp) != 9 ||
+        fwrite(hdr_i, sizeof(int32_t), 14, fp) != 14 ||
         fwrite(hdr_d, sizeof(double), 2, fp) != 2) {
         fprintf(stderr, "Failed writing header\n");
         fclose(fp);
@@ -117,11 +123,14 @@ int main(int argc, char **argv) {
             (ts2 - ts1) * 1000.0
         };
 
+        const int n_a1 = SU2_MAX_SMEAR_LEVELS * SU2_N_A1_SHAPES_PER_LEVEL;
+        const int n_e = SU2_MAX_SMEAR_LEVELS * SU2_N_E_SHAPES_PER_LEVEL;
+        const int n_podd = SU2_MAX_SMEAR_LEVELS * 3;
         if (fwrite(meta, sizeof(double), 4, fp) != 4 ||
-            fwrite(ops.a1_ops, sizeof(double), (size_t)(15 * Lt), fp) != (size_t)(15 * Lt) ||
-            fwrite(ops.e1_ops, sizeof(double), (size_t)(9 * Lt), fp) != (size_t)(9 * Lt) ||
-            fwrite(ops.e2_ops, sizeof(double), (size_t)(9 * Lt), fp) != (size_t)(9 * Lt) ||
-            fwrite(ops.poly_odd, sizeof(double), (size_t)(9 * Lt), fp) != (size_t)(9 * Lt)) {
+            fwrite(ops.a1_ops, sizeof(double), (size_t)(n_a1 * Lt), fp) != (size_t)(n_a1 * Lt) ||
+            fwrite(ops.e1_ops, sizeof(double), (size_t)(n_e * Lt), fp) != (size_t)(n_e * Lt) ||
+            fwrite(ops.e2_ops, sizeof(double), (size_t)(n_e * Lt), fp) != (size_t)(n_e * Lt) ||
+            fwrite(ops.poly_odd, sizeof(double), (size_t)(n_podd * Lt), fp) != (size_t)(n_podd * Lt)) {
             fprintf(stderr, "Failed writing record %d\n", m);
             fclose(fp);
             return 1;

@@ -215,9 +215,12 @@ def run_cell(args):
 
 
 def extract_cov(bin_glob: str, Lt_expected: int):
+    from bin_guard import check_bin_glob
+
     paths = sorted(Path(p) for p in glob.glob(bin_glob))
     if not paths:
         raise FileNotFoundError(f"No bins matching {bin_glob}")
+    check_bin_glob(paths)
     data = load_su2_meas_bins(paths)
     blocks = make_jackknife_blocks(data["n_meas"], n_blocks=40)
     C_full, C_jk = folded_correlator_jk(data["a1_ops"], blocks, subtract_vac=True)

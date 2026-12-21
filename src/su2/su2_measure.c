@@ -551,6 +551,12 @@ void su2_measure_smeared_ops(const SU2Field32 *f, SU2SmearWorkspace *ws,
           Quat32 *t = p4; p4 = s4; s4 = t;
       }
       measure_contractible_at_span(ws, p4, 4, 2, ops);
+      /* Level 3 contractible: 6 more APE steps at span 4 */
+      for (int i = 0; i < 6; ++i) {
+          ape_smear_at_span(ws, p4, s4, 4, alpha_ape);
+          Quat32 *t = p4; p4 = s4; s4 = t;
+      }
+      measure_contractible_at_span(ws, p4, 4, 3, ops);
 
       if (div4) {
           /* L in {36, 40, 48}: span 4 divides L! Measure Polyakov level 1 at span 4 (3 APE),
@@ -564,12 +570,22 @@ void su2_measure_smeared_ops(const SU2Field32 *f, SU2SmearWorkspace *ws,
                   Quat32 *t = p4; p4 = s4; s4 = t;
               }
               measure_polyakov_at_span(ws, p4, 8, 2, ops);
+              for (int i = 0; i < 6; ++i) {
+                  ape_smear_at_span(ws, p4, s4, 8, alpha_ape);
+                  Quat32 *t = p4; p4 = s4; s4 = t;
+              }
+              measure_polyakov_at_span(ws, p4, 8, 3, ops);
           } else {
               for (int i = 0; i < 6; ++i) {
                   ape_smear_at_span(ws, p4, s4, 4, alpha_ape);
                   Quat32 *t = p4; p4 = s4; s4 = t;
               }
               measure_polyakov_at_span(ws, p4, 4, 2, ops);
+              for (int i = 0; i < 6; ++i) {
+                  ape_smear_at_span(ws, p4, s4, 4, alpha_ape);
+                  Quat32 *t = p4; p4 = s4; s4 = t;
+              }
+              measure_polyakov_at_span(ws, p4, 4, 3, ops);
           }
       }
     }
@@ -590,5 +606,10 @@ void su2_measure_smeared_ops(const SU2Field32 *f, SU2SmearWorkspace *ws,
             Quat32 *t = p2; p2 = s2; s2 = t;
         }
         measure_polyakov_at_span(ws, p2, 2, 2, ops);
+        for (int i = 0; i < 8; ++i) {
+            ape_smear_at_span(ws, p2, s2, 2, alpha_ape);
+            Quat32 *t = p2; p2 = s2; s2 = t;
+        }
+        measure_polyakov_at_span(ws, p2, 2, 3, ops);
     }
 }

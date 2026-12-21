@@ -27,7 +27,7 @@
  *      P_x^{(l)}(t), P_y^{(l)}(t), P_z^{(l)}(t).
  */
 
-#define SU2_MAX_SMEAR_LEVELS      3
+#define SU2_MAX_SMEAR_LEVELS      4
 #define SU2_N_A1_SHAPES_PER_LEVEL 5
 #define SU2_N_A1_CONT_PER_LEVEL   4
 #define SU2_N_E_SHAPES_PER_LEVEL  3

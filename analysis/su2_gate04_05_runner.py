@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from su2_spectroscopy import (
     extract_plateau,
     folded_correlator_jk,
+    save_per_config_sidecar,
+    sidecar_path,
     jk_se,
     load_su2_meas_bin,
     load_su2_meas_bins,
@@ -145,7 +147,7 @@ def format_meff_table(meff_cosh: np.ndarray, meff_cosh_se: np.ndarray, meff_log:
     return rows
 
 
-def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None) -> dict:
+def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None, dump_sidecar: bool = True, sidecar_dir=None) -> dict:
     """
     Analyze full 15-operator A1++ variational basis (12 contractible + 3 Z2-neutral winding pairs):
     - Indices 0..3, 5..8, 10..13 are contractible Wilson loops across the 3 APE smearing levels.
@@ -158,9 +160,24 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
     a1 = data["a1_ops"]  # (N, 15, Lt)
     blocks = make_jackknife_blocks(data["n_meas"], n_blocks=n_blocks)
 
-    cont_idxs = [lv * 5 + sh for lv in range(3) for sh in range(4)]
-    pair_idxs = [lv * 5 + 4 for lv in range(3)]
+    n_levels = int(data.get("n_smear_levels", a1.shape[1] // 5))
+    cont_idxs = [lv * 5 + sh for lv in range(n_levels) for sh in range(4)]
+    pair_idxs = [lv * 5 + 4 for lv in range(n_levels)]
     submasks = {"contractible": cont_idxs, "winding_pair": pair_idxs}
+
+    a1_channel = f"a1pp_{int(a1.shape[1])}op"
+    sidecar = save_per_config_sidecar(
+        sidecar_path(a1_channel, data, sidecar_dir),
+        channel=a1_channel,
+        data=data,
+        arrays={"a1_ops": a1},
+        extra_meta={
+            "basis": "12 contractible Wilson loops + 3 Z2-neutral winding pairs (indices 4, 9, 14)",
+            "subtract_vac": True,
+            "gevp_t0": 0,
+            "gevp_t_ref": 1,
+        },
+    ) if dump_sidecar else None
 
     C_full, C_jk = folded_correlator_jk(a1, blocks, subtract_vac=True)
     gevp = solve_gevp_channel(
@@ -298,6 +315,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
         "a_m0_jk": plat_glue["jk"],
         "a_E_pair": {k: v for k, v in plat_pair.items() if k != "jk"},
         "a_E_pair_jk": plat_pair["jk"],
+        "per_config_sidecar": sidecar,
         "interacting_pair_clearance": {
             "diff_aEpair_minus_am0": diff_val,
             "se_diff_jk": diff_se,
@@ -306,7 +324,7 @@ def analyze_a1_and_pair(data: dict, n_blocks: int = 40, min_slices: int = 3, max
     }
 
 
-def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None) -> dict:
+def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None, dump_sidecar: bool = True, sidecar_dir=None) -> dict:
     """
     Extract Z2-odd single-winding spatial Polyakov-loop torelon mass a*E_w(L):
     data['poly_odd'] has shape (N, 9, Lt) = 3 smearing levels x 3 spatial axes (x, y, z).
@@ -321,14 +339,26 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
     max_dt = Lt // 2
 
     # Average 3x3 smearing correlator across directions d in {0, 1, 2}
-    C_dir_full = np.zeros((max_dt + 1, 3, 3), dtype=np.float64)
-    C_dir_jk = np.zeros((B, max_dt + 1, 3, 3), dtype=np.float64)
+    n_levels = int(data.get("n_smear_levels", podd.shape[1] // 3))
+    C_dir_full = np.zeros((max_dt + 1, n_levels, n_levels), dtype=np.float64)
+    C_dir_jk = np.zeros((B, max_dt + 1, n_levels, n_levels), dtype=np.float64)
     for d in range(3):
-        idxs = [lv * 3 + d for lv in range(3)]
+        idxs = [lv * 3 + d for lv in range(n_levels)]
         ops_d = podd[:, idxs, :]  # (N, 3, Lt)
         cf, cjk = folded_correlator_jk(ops_d, blocks, subtract_vac=False)
         C_dir_full += cf / 3.0
         C_dir_jk += cjk / 3.0
+
+    sidecar = save_per_config_sidecar(
+        sidecar_path("torelon", data, sidecar_dir),
+        channel="torelon",
+        data=data,
+        arrays={"poly_odd": podd},
+        extra_meta={
+            "basis": "3 smearing levels x 3 spatial axes, Z2-odd single winding (level*3 + dir)",
+            "subtract_vac": False,
+        },
+    ) if dump_sidecar else None
 
     gevp_w = solve_gevp_channel(C_dir_full, C_dir_jk, Lt=Lt, t0=0, t_ref=1, svd_rcond=0.01)
     plat_w = extract_plateau(
@@ -381,14 +411,15 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
         "a_sqrt_sigma_nambu_goto": {
             "value": ng_val,
             "se": ng_se,
-            "rel_se": ng_se / ng_val,
+            "rel_se": ng_se / ng_val if ng_val > 0 else float("inf"),
         },
         "a_sqrt_sigma_nambu_goto_jk": ng_jk,
         "a_sqrt_sigma_luscher": {
             "value": lu_val,
             "se": lu_se,
-            "rel_se": lu_se / lu_val,
+            "rel_se": lu_se / lu_val if lu_val > 0 else float("inf"),
         },
+        "per_config_sidecar": sidecar,
         "ng_vs_luscher_systematic": {
             "abs_diff": abs(ng_val - lu_val),
             "rel_diff": rel_diff_ng_lu,
@@ -396,7 +427,7 @@ def analyze_torelon_scale(data: dict, n_blocks: int = 40, min_slices: int = 3, m
     }
 
 
-def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0) -> dict:
+def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_sigma: float = 1.0, t_min_start: int = 1, t_max_end: int | None = None, dump_sidecar: bool = True, sidecar_dir=None) -> dict:
     """Average E++ (2++) correlator matrix across the two orthogonal E doublets (e1, e2) for 2x variance reduction."""
     Lt = data["Lt"]
     blocks = make_jackknife_blocks(data["n_meas"], n_blocks=n_blocks)
@@ -404,6 +435,14 @@ def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_s
     cf2, cjk2 = folded_correlator_jk(data["e2_ops"], blocks, subtract_vac=False)
     cf = 0.5 * (cf1 + cf2)
     cjk = 0.5 * (cjk1 + cjk2)
+    sidecar = save_per_config_sidecar(
+        sidecar_path("e2pp", data, sidecar_dir),
+        channel="e2pp",
+        data=data,
+        arrays={"e1_ops": data["e1_ops"], "e2_ops": data["e2_ops"]},
+        extra_meta={"basis": "E++ doublets, averaged over e1 and e2 at analysis time", "subtract_vac": False},
+    ) if dump_sidecar else None
+
     gevp_e = solve_gevp_channel(cf, cjk, Lt=Lt, t0=0, t_ref=1, svd_rcond=0.02)
     plat_e = extract_plateau(
         gevp_e["meff_cosh"][0],
@@ -421,6 +460,7 @@ def analyze_e2pp(data: dict, n_blocks: int = 40, min_slices: int = 3, max_plat_s
         ),
         "a_m2_cosh": {k: v for k, v in plat_e.items() if k != "jk"},
         "a_m2_jk": plat_e["jk"],
+        "per_config_sidecar": sidecar,
     }
 
 

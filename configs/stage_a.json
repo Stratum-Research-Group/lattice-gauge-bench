@@ -1,0 +1,72 @@
+{
+  "spec_version": "2026-12-20-stage-a-v2",
+  "status": "preregistered_go_no_go_gate_for_stage_b",
+  "protocol_source": "lattice-programme-v2.txt (20 December 2026)",
+  "stage_b_gate_note": "Stage A is a hard go/no-go gate, not a warm-up. Stage B must not start until Stage A passes A1-A9 and clears the falsifier at N_cfg <= 24000.",
+  "uniform_sigma_multiplier": 3.0,
+  "ci_provenance_rules": {
+    "config_path": "configs/stage_a.json",
+    "require_config_sha256_match": true,
+    "require_explicit_sigma_margins": true,
+    "require_literal_thresholds_copied": true,
+    "forbid_waivers_or_skips": true
+  },
+  "anchors": [
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "a_m0": 0.6563,
+      "a_m0_err": 0.0056,
+      "source": "gate06 (20x22^3, 20x26^3)"
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 26,
+      "a_m0": 0.6563,
+      "a_m0_err": 0.0056,
+      "source": "chi-4 methods file (26x20^3, 16000 configs, stride 2)"
+    },
+    {
+      "beta": 2.600,
+      "N_tau": 30,
+      "a_m0": 0.5001,
+      "a_m0_err": 0.0041,
+      "source": "gate06 (30^4, 30x36^3)"
+    }
+  ],
+  "grid": {
+    "N_cfg": [100, 300, 1000, 3000, 6000, 12000, 30000],
+    "stage_b_max_tier_N_cfg": 24000,
+    "smearing": ["raw_1a", "span_2a", "span_4a", "span_8a"],
+    "basis": [1, 5, 15],
+    "prior_width": [0.1, 0.3, 1.0],
+    "method": ["tikhonov", "backus_gilbert", "mem"],
+    "n_noise_realisations": 200
+  },
+  "injected_spectra": {
+    "S1": {"type": "single_pole", "omega": "m0", "weight": 1.0},
+    "S2": {"type": "two_pole", "omega": ["m0", "m0*(1+Delta)"], "weights": [1.0, 0.5], "Delta": [0.3, 0.6, 1.0, 1.5]},
+    "S3": {"type": "pole_plus_threshold", "omega_pole": "m0", "omega_thresh": "2*m0", "thresh_frac": 0.3},
+    "S4": {"type": "breit_wigner", "omega": "m0", "gamma_over_m0": [0.1, 0.3, 0.5]},
+    "S5": {"type": "dissolving", "omega_pole": "m0", "omega_hump": "2*m0", "width_hump": "m0", "f": [1.0, 0.7, 0.4, 0.0]},
+    "S6": {"type": "weak_state", "omega": ["m0", "1.7*m0"], "weights": [1.0, 0.05]},
+    "S7": {"type": "null_prior_only"}
+  },
+  "gates": {
+    "A1": {"name": "kernel_and_harness_correctness", "pole_pos_tol": 0.005, "pole_weight_tol": 0.02, "analytic_two_delta_tol": 1e-6},
+    "A2": {"name": "noise_calibration", "jackknife_se_rel_tol": 0.10},
+    "A3": {"name": "null_false_positive", "max_sig_sigma": 2.0, "min_pass_frac": 0.95},
+    "A4": {"name": "resolution", "min_recovery_frac": 0.80, "max_fp_frac": 0.05},
+    "A5": {"name": "bias", "max_bias_sigma": 0.5, "exclude_above_sigma": 1.0},
+    "A6": {"name": "prior_sensitivity", "max_shift_sigma": 1.0, "min_pass_frac": 0.90},
+    "A7": {"name": "monotonicity", "require_non_increasing_R_in_N_cfg": true},
+    "A8": {"name": "determinism", "require_bit_identical_same_seed": true, "max_diff_independent_seeds_sigma": 1.0},
+    "A9": {"name": "finite_T_bridge", "N_tau": 8, "max_R_ratio_vs_T0": 1.5, "max_R_over_m0_at_24000": 1.5}
+  },
+  "falsifier": {
+    "eval_N_cfg": 24000,
+    "basis": 15,
+    "max_R_over_m0": 1.5,
+    "consequence": "Stage B does not run"
+  }
+}
