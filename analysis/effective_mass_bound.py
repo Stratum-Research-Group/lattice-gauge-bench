@@ -331,6 +331,12 @@ def main():
     print(f"channel: {label}, beta = {data['beta']:.3f}, Lt = {Lt}, n_meas = {data['n_meas']}, "
           f"blocks = {len(blocks)}, operators = {ops.shape[1]}")
     print_table(rows, "effective mass from the trace of the folded correlator")
+    n_bad = sum(1 for r in rows if not math.isfinite(r["m_eff"]))
+    if n_bad:
+        print(f"warning: {n_bad} of {len(rows)} slices have a non-positive or non-finite C(t), so no "
+              "m_eff is defined there. A trace correlator that goes non-positive does not have a "
+              "positive spectral representation and the bound does not apply to it; check the "
+              "channel, the vacuum subtraction and the block count before quoting any bound.")
     for b in bounds:
         print(f"bound: min m_eff over t in [{b['t_min']}, {b['t_max']}] = {b['bound']:.6f} "
               f"+- {b['error']:.6f} at t = {b['t_at_min']}  ({b['n_slices']} slices)")
