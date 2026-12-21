@@ -1,6 +1,15 @@
 /-
-STATUS, 21 December 2026: verified. Built cleanly against leanprover/lean4:v4.37.0 and
-Mathlib 625bded993825da3300647b38d2643b2f72462cd via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
+STATUS, 21 December 2026.
+
+The three theorems of the finite-spectral-representation result (`mmin_le_mEff`, `mEff_antitone`,
+`tendsto_mEff`) are verified: built cleanly against leanprover/lean4:v4.37.0 and Mathlib
+625bded993825da3300647b38d2643b2f72462cd via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
+
+The Monte Carlo layers added below them (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`,
+`hoeffding_two_exp`, `hoeffding_certificate`, `mixFactor_le_of_decorrelation`,
+`chebyshev_ratio_le`, `mixing_certificate`) are NOT yet built: they were written without a Lean
+toolchain in reach and need `cd lean && lake build LatticeGauge.EffectiveMassBound` before any of
+them is quoted. Do not report the module as verified until that build is clean.
 -/
 
 /-
@@ -311,5 +320,233 @@ theorem tendsto_mEff {s : Finset ι} {w m : ι → ℝ} {mmin : ℝ}
   rw [hrw, Real.log_mul (Real.exp_pos mmin).ne' (div_pos hSpos hSpos1).ne', Real.log_exp,
     Real.log_div hSpos.ne' hSpos1.ne']
   ring
+
+/-! ## Layer 1: a bound on the correlator error gives a bound on the gap
+
+Everything above is about the exact correlator. A Monte Carlo estimate `meas` differs from it by at
+most `eps` on every slice of the window, and what survives that replacement is
+
+`mmin ≤ log ((meas t + eps) / (meas (t + 1) - eps))`,
+
+which is `mmin` at most the effective mass of the measured correlator plus an explicit correction.
+Nothing in this section is probabilistic and no sampling assumption enters.
+-/
+
+/-- Effective mass of an arbitrary function of `t`: `log (C t / C (t + 1))`.
+`mEffOf (corr s w m)` is `mEff s w m`. -/
+noncomputable def mEffOf (C : ℕ → ℝ) (t : ℕ) : ℝ :=
+  Real.log (C t / C (t + 1))
+
+/-- `mEff` is the effective mass of the correlator. -/
+theorem mEff_eq_mEffOf (s : Finset ι) (w m : ι → ℝ) (t : ℕ) :
+    mEff s w m t = mEffOf (corr s w m) t := rfl
+
+/-- **Layer 1, exact form.** If the measured correlator `meas` is within `eps` of the true one on the
+two slices `t` and `t+1`, and the measured value at `t+1` clears `eps`, then
+
+`m_min ≤ log ((meas t + eps) / (meas (t+1) - eps))`.
+
+This is the deterministic propagation of a correlator-error bound to a gap bound: no probability,
+no independence, no sampling assumption. -/
+theorem mmin_le_log_corrected {s : Finset ι} {w m : ι → ℝ} {mmin eps : ℝ}
+    (hw : ∀ i ∈ s, 0 ≤ w i) (hm : ∀ i ∈ s, 0 < w i → mmin ≤ m i)
+    (hpos : ∃ i ∈ s, 0 < w i)
+    (meas : ℕ → ℝ) (hε : ∀ t, |meas t - corr s w m t| ≤ eps) (t : ℕ)
+    (hden : 0 < meas (t + 1) - eps) :
+    mmin ≤ Real.log ((meas t + eps) / (meas (t + 1) - eps)) := by
+  have hCt : 0 < corr s w m t := corr_pos hw hpos t
+  have hCt1 : 0 < corr s w m (t + 1) := corr_pos hw hpos (t + 1)
+  -- the measured value at `t` does not undershoot the true one by more than `eps`
+  have hup : corr s w m t ≤ meas t + eps := by
+    have h := (abs_le.mp (hε t)).2
+    linarith
+  -- the measured value at `t + 1` does not overshoot the true one by more than `eps`
+  have hlo : meas (t + 1) - eps ≤ corr s w m (t + 1) := by
+    have h := (abs_le.mp (hε (t + 1))).1
+    linarith
+  have hstep : corr s w m (t + 1) ≤ Real.exp (-mmin) * corr s w m t := corr_succ_le hw hm t
+  have hbase : 0 < meas t + eps := by linarith
+  have hratio : (meas (t + 1) - eps) / (meas t + eps) ≤ Real.exp (-mmin) := by
+    rw [div_le_iff₀ hbase]
+    have hmul : Real.exp (-mmin) * corr s w m t ≤ Real.exp (-mmin) * (meas t + eps) :=
+      mul_le_mul_of_nonneg_left hup (Real.exp_pos _).le
+    linarith
+  have hposr : 0 < (meas (t + 1) - eps) / (meas t + eps) := div_pos hden hbase
+  have hlog := Real.log_le_log hposr hratio
+  rw [Real.log_exp] at hlog
+  have hA : meas t + eps ≠ 0 := hbase.ne'
+  have hB : meas (t + 1) - eps ≠ 0 := hden.ne'
+  have hneg : Real.log ((meas (t + 1) - eps) / (meas t + eps))
+      = -Real.log ((meas t + eps) / (meas (t + 1) - eps)) := by
+    rw [Real.log_div hB hA, Real.log_div hA hB]
+    ring
+  rw [hneg] at hlog
+  linarith
+
+/-- **Layer 1, correction form.** Under the same hypothesis,
+
+`m_min ≤ m_eff (meas) t + (eps / meas t + eps / (meas (t+1) - eps))`,
+
+so the measured effective mass plus an explicit function of `eps` bounds the gap. Each correction
+term is one application of `log (1 + x) ≤ x`. -/
+theorem mmin_le_mEffOf_add {s : Finset ι} {w m : ι → ℝ} {mmin eps : ℝ}
+    (hw : ∀ i ∈ s, 0 ≤ w i) (hm : ∀ i ∈ s, 0 < w i → mmin ≤ m i)
+    (hpos : ∃ i ∈ s, 0 < w i)
+    (meas : ℕ → ℝ) (hε : ∀ t, |meas t - corr s w m t| ≤ eps) (t : ℕ)
+    (hCt : 0 < meas t) (hCt1 : eps < meas (t + 1)) :
+    mmin ≤ mEffOf meas t + (eps / meas t + eps / (meas (t + 1) - eps)) := by
+  have hden : 0 < meas (t + 1) - eps := by linarith
+  have hbase : 0 < meas t + eps := by linarith
+  have hmain := mmin_le_log_corrected hw hm hpos meas hε t hden
+  have hA : meas t + eps ≠ 0 := hbase.ne'
+  have hB : meas (t + 1) - eps ≠ 0 := hden.ne'
+  have hAt : meas t ≠ 0 := hCt.ne'
+  have hBt : meas (t + 1) ≠ 0 := by linarith
+  -- split the corrected logarithm into the measured effective mass plus two correction terms
+  have hsplit : Real.log ((meas t + eps) / (meas (t + 1) - eps))
+      = Real.log (meas t / meas (t + 1))
+        + (Real.log ((meas t + eps) / meas t) + Real.log (meas (t + 1) / (meas (t + 1) - eps))) := by
+    rw [Real.log_div hA hB, Real.log_div hAt hBt, Real.log_div hA hAt, Real.log_div hBt hB]
+    ring
+  have hi : Real.log ((meas t + eps) / meas t) ≤ eps / meas t := by
+    have hp : 0 < (meas t + eps) / meas t := div_pos hbase hCt
+    have h := Real.log_le_sub_one_of_pos hp
+    have he : (meas t + eps) / meas t - 1 = eps / meas t := by
+      field_simp
+      ring
+    linarith
+  have hii : Real.log (meas (t + 1) / (meas (t + 1) - eps)) ≤ eps / (meas (t + 1) - eps) := by
+    have hp : 0 < meas (t + 1) / (meas (t + 1) - eps) := div_pos (by linarith) hden
+    have h := Real.log_le_sub_one_of_pos hp
+    have he : meas (t + 1) / (meas (t + 1) - eps) - 1 = eps / (meas (t + 1) - eps) := by
+      field_simp
+      ring
+    linarith
+  rw [hsplit] at hmain
+  unfold mEffOf
+  linarith
+
+/-! ## Layer 2: the Hoeffding certificate, conditional on independent sampling
+
+The per-configuration correlator is a bounded number: on a normalized lattice measurement each
+configuration contributes a value in `[0, B]`. Hoeffding's inequality then says the sample mean of
+`N` independent such values deviates from the true correlator by more than `eps` with probability at
+most `2 exp (-2 N eps^2 / B^2)`, and choosing `eps = B sqrt (log (2/delta) / (2N))` makes that
+probability `delta`.
+
+That inequality is the statistical input, and it is the only place independence is used, so it is a
+named hypothesis here (`HoeffdingTail`) rather than a proof step. No rigorous spectral-gap or mixing
+bound exists for 4D SU(2) Wilson theory at these couplings, so the input cannot be discharged from
+the theory; layer 3 below replaces it with a hypothesis on the mixing rate instead.
+-/
+
+/-- The statistical input of layer 2: the deviation probability `p` of the sample mean of `N`
+bounded per-configuration values is at most `2 exp (-2 N eps^2 / B^2)`. Hoeffding's inequality gives
+this **under i.i.d. sampling**, which is the named hypothesis; it is not a consequence of anything
+proved in this module. -/
+def HoeffdingTail (N : ℕ) (B eps p : ℝ) : Prop :=
+  p ≤ 2 * Real.exp (-(2 * (N : ℝ) * eps ^ 2 / B ^ 2))
+
+/-- **The calibration.** With `eps = B sqrt (log (2/delta) / (2N))` and `0 < delta ≤ 2`, the
+Hoeffding right-hand side `2 exp (-2 N eps^2 / B^2)` is exactly `delta`. -/
+theorem hoeffding_two_exp {N : ℕ} {B δ : ℝ} (hN : 0 < N) (hB : 0 < B)
+    (hδ : 0 < δ) (hδ2 : δ ≤ 2) :
+    2 * Real.exp (-(2 * (N : ℝ) *
+      (B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ)))) ^ 2 / B ^ 2)) = δ := by
+  have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hlog : 0 ≤ Real.log (2 / δ) := by
+    apply Real.log_nonneg
+    rw [le_div_iff₀ hδ]
+    linarith
+  have hsq : (B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ)))) ^ 2
+      = B ^ 2 * (Real.log (2 / δ) / (2 * (N : ℝ))) := by
+    rw [mul_pow, Real.sq_sqrt (div_nonneg hlog (by positivity))]
+  have hexp : 2 * (N : ℝ) * (B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ)))) ^ 2 / B ^ 2
+      = Real.log (2 / δ) := by
+    rw [hsq]
+    field_simp
+  rw [hexp, Real.exp_neg, Real.exp_log (by positivity : (0 : ℝ) < 2 / δ)]
+  field_simp
+
+/-- **Layer 2.** The certificate: if the deviation probability is at most the Hoeffding bound — the
+i.i.d. input, carried as `HoeffdingTail` — then at `eps = B sqrt (log (2/delta) / (2N))` the
+deviation probability is at most `delta`. -/
+theorem hoeffding_certificate {N : ℕ} {B δ p eps : ℝ} (hN : 0 < N) (hB : 0 < B)
+    (hδ : 0 < δ) (hδ2 : δ ≤ 2)
+    (heps : eps = B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ))))
+    (hTail : HoeffdingTail N B eps p) :
+    p ≤ δ := by
+  unfold HoeffdingTail at hTail
+  rw [heps] at hTail
+  rw [hoeffding_two_exp hN hB hδ hδ2] at hTail
+  exact hTail
+
+/-! ## Layer 3: the same certificate parameterised by the mixing rate
+
+HMC configurations are correlated, so layer 2's independence hypothesis is false as stated for a
+raw chain. What a spectral gap of `gamma` gives instead is exponential decay of autocorrelations at
+rate `gamma`, and the variance of the sample mean of `N` configurations then carries the geometric
+inflation `mixFactor gamma t0 = (1 + exp (-gamma t0)) / (1 - exp (-gamma t0))`, where `t0` is the
+separation between retained configurations. Chebyshev turns that variance into a deviation bound at
+level `delta`, with `eps = B sqrt (mixFactor gamma t0 / (N delta))`.
+
+The gap `gamma` is a parameter here, not a proved quantity: putting it in the statement is the point.
+-/
+
+/-- Variance inflation from a spectral gap `gamma` and separation `t0`: the geometric sum
+`sum over k in Z of exp (-gamma |k| t0) = (1 + exp (-gamma t0)) / (1 - exp (-gamma t0))`. -/
+noncomputable def mixFactor (γ t₀ : ℝ) : ℝ :=
+  (1 + Real.exp (-(γ * t₀))) / (1 - Real.exp (-(γ * t₀)))
+
+/-- The inflation factor is positive when `gamma * t0 > 0`. -/
+theorem mixFactor_pos {γ t₀ : ℝ} (h : 0 < γ * t₀) : 0 < mixFactor γ t₀ := by
+  have he : Real.exp (-(γ * t₀)) < 1 := by
+    rw [Real.exp_lt_one_iff]
+    linarith
+  have hpos := Real.exp_pos (-(γ * t₀))
+  unfold mixFactor
+  exact div_pos (by linarith) (by linarith)
+
+/-- **Layer 3, step 1.** If configurations `t0` apart are decorrelated to within `delta'`, that is
+`exp (-gamma t0) ≤ delta'`, the variance inflation is at most `(1 + delta') / (1 - delta')`. -/
+theorem mixFactor_le_of_decorrelation {γ t₀ δ' : ℝ}
+    (hdec : Real.exp (-(γ * t₀)) ≤ δ') (hδ' : δ' < 1) :
+    mixFactor γ t₀ ≤ (1 + δ') / (1 - δ') := by
+  have he := Real.exp_pos (-(γ * t₀))
+  have hxn : 0 < 1 - Real.exp (-(γ * t₀)) := by linarith
+  have hdn : 0 < 1 - δ' := by linarith
+  unfold mixFactor
+  rw [div_le_div_iff₀ hxn hdn]
+  nlinarith [hdec, he]
+
+/-- **Layer 3, step 2 (Chebyshev).** If the variance of the sample mean of `N` configurations is at
+most `B^2 / N * c`, then at level `delta` the deviation `eps = B sqrt (c / (N delta))` satisfies
+`variance / eps^2 ≤ delta`, which is the Chebyshev bound with the inflation `c` folded in. -/
+theorem chebyshev_ratio_le {N : ℕ} {B c δ varMean : ℝ} (hN : 0 < N) (hB : 0 < B)
+    (hc : 0 < c) (hδ : 0 < δ)
+    (hVar : varMean ≤ B ^ 2 / (N : ℝ) * c) :
+    varMean / (B * Real.sqrt (c / ((N : ℝ) * δ))) ^ 2 ≤ δ := by
+  have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hcd : 0 ≤ c / ((N : ℝ) * δ) := by positivity
+  have hsq : (B * Real.sqrt (c / ((N : ℝ) * δ))) ^ 2 = B ^ 2 * (c / ((N : ℝ) * δ)) := by
+    rw [mul_pow, Real.sq_sqrt hcd]
+  have hpos : 0 < B ^ 2 * (c / ((N : ℝ) * δ)) := by positivity
+  rw [hsq, div_le_iff₀ hpos]
+  have heq : δ * (B ^ 2 * (c / ((N : ℝ) * δ))) = B ^ 2 / (N : ℝ) * c := by
+    field_simp
+  rw [heq]
+  exact hVar
+
+/-- **Layer 3: the certificate with the mixing hypothesis in place of independence.** For a chain
+with spectral gap `gamma` sampled at separation `t0 > 0`, with `exp (-gamma t0) ≤ delta'` and
+`delta' < 1`, and a sample mean whose variance is at most the inflated `B^2 / N * mixFactor gamma t0`,
+the deviation `eps = B sqrt (mixFactor gamma t0 / (N delta))` is exceeded with probability at most
+`delta` (Chebyshev). This is the statement a proved mixing bound would discharge; nothing here
+supplies `gamma`. -/
+theorem mixing_certificate {N : ℕ} {B γ t₀ δ δ' varMean : ℝ} (hN : 0 < N) (hB : 0 < B)
+    (hδ : 0 < δ) (hγt : 0 < γ * t₀) (hdec : Real.exp (-(γ * t₀)) ≤ δ') (hδ' : δ' < 1)
+    (hVar : varMean ≤ B ^ 2 / (N : ℝ) * mixFactor γ t₀) :
+    varMean / (B * Real.sqrt (mixFactor γ t₀ / ((N : ℝ) * δ))) ^ 2 ≤ δ :=
+  chebyshev_ratio_le hN hB (mixFactor_pos hγt) hδ hVar
 
 end LatticeGauge.EffectiveMassBound

@@ -5,9 +5,14 @@
 **Where.** `analysis/effective_mass_bound.py` (the application to the measured correlators) and
 `docs/effective-mass-bound.md` (this note).
 
-**Status of the Lean formalisation.** `lean/LatticeGauge/EffectiveMassBound.lean` is verified and
-imported in `lean/LatticeGauge.lean`; it builds cleanly against `leanprover/lean4:v4.37.0` and
-Mathlib `625bded` via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
+**Status of the Lean formalisation.** The finite-spectral-representation result in
+`lean/LatticeGauge/EffectiveMassBound.lean` (`mmin_le_mEff`, `mEff_antitone`, `tendsto_mEff`) is
+verified and imported in `lean/LatticeGauge.lean`; it builds cleanly against `leanprover/lean4:v4.37.0`
+and Mathlib `625bded` via `cd lean && lake build LatticeGauge.EffectiveMassBound`. The Monte Carlo
+layers added on 21 December (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`, `hoeffding_two_exp`,
+`hoeffding_certificate`, `mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`,
+`mixing_certificate`) are written but **not yet built**; the module's status header says so and the
+build is the outstanding step.
 
 **Why it exists.** Every mass in `RESULTS.md` and in the gate04/05/06 artifacts comes from the smallest
 effective mass on a plateau. That number is usually described as an estimate of the gap, with the
@@ -39,15 +44,65 @@ unit of Euclidean time, so `C (t+1) ≤ exp (-m_min) * C t`, and taking logarith
 does not increase. (3): peel off `exp (-(m_min t))`; the remaining sum tends to the total weight at
 `m_min`, which is positive by hypothesis, so the ratio `C t / C (t+1)` tends to `exp m_min`.
 
+## The Monte Carlo layers
+
+Three layers connect the exact statement to a measured number. The first is unconditional; the other
+two carry the sampling assumption as a named hypothesis, because at these couplings it cannot be
+discharged.
+
+**Layer 1, deterministic (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`).** If the measured correlator
+`meas` is within `eps` of the true one on the slices `t` and `t+1`, then
+
+    m_min ≤ log ((meas t + eps) / (meas (t+1) - eps)) ≤ m_eff(meas) t + eps/meas t + eps/(meas (t+1) - eps).
+
+No probability, no independence, no sampling assumption. This is the part that is true today and it
+composes with whatever error you trust, jackknife or otherwise.
+
+**Layer 2, Hoeffding (`hoeffding_certificate`).** For `N` independent configurations whose
+per-configuration value lies in `[0, B]`, Hoeffding gives a deviation `eps` with probability at most
+`2 exp (-2 N eps^2 / B^2)`, and `hoeffding_two_exp` proves the calibration: at
+`eps = B sqrt (log (2/δ) / (2N))` that probability is exactly `δ`. The independence hypothesis is
+carried in the statement as `HoeffdingTail`; it is the only place independence is used.
+
+**Layer 3, mixing (`mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`).**
+Replace independence by a spectral gap `γ` at separation `t₀`: if `exp (-γ t₀) ≤ δ'` the variance of
+the sample mean carries the geometric inflation `mixFactor γ t₀ = (1 + exp (-γ t₀))/(1 - exp (-γ t₀))`,
+and Chebyshev at level `δ` then gives `eps = B sqrt (mixFactor γ t₀ / (N δ))`. The gap is a parameter
+in the theorem, not a proved quantity: that is the point of the layer, and it is the shape a real
+mixing bound would plug into.
+
+**What the certificate costs.** The correction is dominated by `eps / C t`, so it grows as the
+correlator decays and the bound is only informative where `C t ≫ eps`. Arithmetic from the layer 1
+formula with `B = 1.5` and `δ = 0.05` on the synthetic correlator below (`C t = exp (-0.5 t) +
+0.4 exp (-1.5 t)`):
+
+| N | eps | correction at t=2 | t=3 | t=4 | t=5 |
+| --- | --- | --- | --- | --- | --- |
+| 400 | 0.1019 | 1.07 | 3.40 | vacuous | vacuous |
+| 16 000 | 0.0161 | 0.118 | 0.205 | 0.361 | 0.673 |
+| 110 000 | 0.0061 | 0.044 | 0.074 | 0.126 | 0.215 |
+
+"Vacuous" means `eps ≥ C (t+1)`, so the hypothesis `eps < meas (t+1)` of layer 1 fails and no bound is
+quoted. At the 400 configurations of the synthetic validation the certificate says nothing beyond
+`t = 3`; at 110 000 it gives `m_min ≤ 0.534 + 0.044 ≈ 0.58` from `t = 2`, against a jackknife figure of
+`0.4998 ± 0.0015`. The certified width is nearly thirty times the jackknife error at `t = 2` and a hundredfold by
+`t = 5`, and it is the honest one: the jackknife is an estimate of variance, not a bound.
+
 ## What is not proved
 
-* **The Monte Carlo estimate is not certified.** The theorem is about the exact correlator. The number
-  the script prints carries a statistical error from the ensemble, estimated with a delete-one-block
-  jackknife. That error is a statistical error, not a bound: no interval arithmetic is involved
-  anywhere, and a 1σ fluctuation can put the measured minimum slightly below the true `m_min`. In the
-  synthetic validation below the minimum over `t ∈ [1, 6]` is `0.4998 ± 0.0015` against a true
-  `m_1 = 0.5`, i.e. `0.12σ` below. The theorem says the exact quantity is above `m_min`; it says
-  nothing about where a noisy estimate of it lands.
+* **The Monte Carlo error is not certified, and at these couplings it is not ours to certify.** The
+theorem is about the exact correlator, and layer 1 above propagates any correlator-error bound to a
+gap bound. What is missing is an `eps` with a probability attached, and every route to one needs a
+sampling assumption. Hoeffding needs independence, which a raw HMC chain does not have, and no
+rigorous spectral-gap or mixing bound exists for 4D SU(2) Wilson theory at `β ≈ 2.5` with `Lt` 20 to
+30: the strong-coupling results stop near `β_W ≈ 0.083`, the 2D results do not apply, and the `Z_2`
+slow-mixing results need an ordered phase SU(2) does not have there. So the certificate is conditional
+on i.i.d. sampling (`hoeffding_certificate`) or on a gap `γ` that nobody has proved
+(`mixing_certificate`), and the jackknife figure in the table below estimates the variance under an
+assumed weak dependence rather than certifying anything. In the synthetic validation the minimum over
+`t ∈ [1, 6]` is `0.4998 ± 0.0015` against a true `m_1 = 0.5`, i.e. `0.12σ` below: a 1σ fluctuation can
+put a measured minimum below the true `m_min`, and the exact statement says nothing about where a
+noisy estimate lands.
 * **Periodic time.** The measured correlator is not `∑ w exp (-m t)` but
   `∑ w [exp (-m t) + exp (-m (Lt - t))]`, and the mirror term is not covered by the theorem. It grows
   with `t` and pushes the naive log ratio below `m_min` near `Lt/2`. In the synthetic two-state case
