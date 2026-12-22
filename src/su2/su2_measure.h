@@ -62,4 +62,8 @@ void su2_measure_smeared_ops(const SU2Field32 *f, SU2SmearWorkspace *ws,
                              const int smear_steps[SU2_MAX_SMEAR_LEVELS],
                              double alpha_ape, SU2SliceOps *ops);
 
+/* Spatial screening-mass measurement along z in [0, Lz-1] in the (t, x, y) hyperplane.
+ * `ops` must be initialized with `Lz` as its slice dimension. */
+void su2_measure_spatial_screening_ops(const SU2Field32 *f, double alpha_ape, SU2SliceOps *ops);
+
 #endif /* SU2_MEASURE_H */

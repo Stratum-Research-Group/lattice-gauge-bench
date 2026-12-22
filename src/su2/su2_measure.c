@@ -613,3 +613,149 @@ void su2_measure_smeared_ops(const SU2Field32 *f, SU2SmearWorkspace *ws,
         measure_polyakov_at_span(ws, p2, 2, 3, ops);
     }
 }
+
+static inline Quat32 scr_load_link(const SU2Field32 *f, int tt, int xx, int yy, int zz, int mu) {
+    const int Lx = f->lat.L[1], Ly = f->lat.L[2], Lz = f->lat.L[3];
+    size_t site = ((size_t)tt * Lx * Ly * Lz) + ((size_t)xx * Ly * Lz) + ((size_t)yy * Lz) + (size_t)zz;
+    size_t par = (size_t)(site & 1);
+    size_t cb = site >> 1;
+    size_t lidx = (par * (size_t)f->lat.D + (size_t)mu) * f->lat.half_vol + cb;
+    Quat32 q = {{f->q0[lidx], f->q1[lidx], f->q2[lidx], f->q3[lidx]}};
+    return q;
+}
+
+static inline Quat32 scr_qmul(Quat32 a, Quat32 b) {
+    Quat32 r = {{
+        a.c[0]*b.c[0] - a.c[1]*b.c[1] - a.c[2]*b.c[2] - a.c[3]*b.c[3],
+        a.c[0]*b.c[1] + a.c[1]*b.c[0] + a.c[2]*b.c[3] - a.c[3]*b.c[2],
+        a.c[0]*b.c[2] - a.c[1]*b.c[3] + a.c[2]*b.c[0] + a.c[3]*b.c[1],
+        a.c[0]*b.c[3] + a.c[1]*b.c[2] - a.c[2]*b.c[1] + a.c[3]*b.c[0]
+    }};
+    return r;
+}
+
+static inline Quat32 scr_qconj(Quat32 a) {
+    Quat32 r = {{a.c[0], -a.c[1], -a.c[2], -a.c[3]}};
+    return r;
+}
+
+void su2_measure_spatial_screening_ops(const SU2Field32 *f, double alpha_ape, SU2SliceOps *ops) {
+    /* Measure spatial screening operators along z in [0, Lz-1] in the (t, x, y) hyperplane.
+     * Applies 2+1D APE smearing in (t, x, y) only (keeping z untouched) at 3 levels (4, 8, 12 steps). */
+    const int Lt = f->lat.L[0], Lx = f->lat.L[1], Ly = f->lat.L[2], Lz = f->lat.L[3];
+    const size_t n_slice = (size_t)Lt * (size_t)Lx * (size_t)Ly;
+    memset(ops->a1_ops, 0, (size_t)(3 * SU2_N_A1_SHAPES_PER_LEVEL * Lz) * sizeof(double));
+    memset(ops->e1_ops, 0, (size_t)(3 * SU2_N_E_SHAPES_PER_LEVEL * Lz) * sizeof(double));
+    memset(ops->e2_ops, 0, (size_t)(3 * SU2_N_E_SHAPES_PER_LEVEL * Lz) * sizeof(double));
+
+    /* Allocate two (t, x, y) buffers for 3 link directions (0:t, 1:x, 2:y) per z-slice */
+    Quat32 *cur = (Quat32 *)malloc(n_slice * 3 * sizeof(Quat32));
+    Quat32 *nxt = (Quat32 *)malloc(n_slice * 3 * sizeof(Quat32));
+    if (!cur || !nxt) { free(cur); free(nxt); return; }
+
+    const double a_use = (alpha_ape > 0.0) ? alpha_ape : 0.5;
+    const int n_steps_lvl[3] = {4, 4, 4}; /* cumulative: 4, 8, 12 APE steps */
+
+    for (int z = 0; z < Lz; ++z) {
+        for (int t = 0; t < Lt; ++t) {
+            for (int x = 0; x < Lx; ++x) {
+                for (int y = 0; y < Ly; ++y) {
+                    size_t s = ((size_t)t * Lx + x) * Ly + y;
+                    cur[s * 3 + 0] = scr_load_link(f, t, x, y, z, 0);
+                    cur[s * 3 + 1] = scr_load_link(f, t, x, y, z, 1);
+                    cur[s * 3 + 2] = scr_load_link(f, t, x, y, z, 2);
+                }
+            }
+        }
+
+        for (int lvl = 0; lvl < 3; ++lvl) {
+            for (int step = 0; step < n_steps_lvl[lvl]; ++step) {
+                for (int t = 0; t < Lt; ++t) {
+                    int tp = (t + 1) % Lt, tm = (t - 1 + Lt) % Lt;
+                    for (int x = 0; x < Lx; ++x) {
+                        int xp = (x + 1) % Lx, xm = (x - 1 + Lx) % Lx;
+                        for (int y = 0; y < Ly; ++y) {
+                            int yp = (y + 1) % Ly, ym = (y - 1 + Ly) % Ly;
+                            size_t s0 = ((size_t)t * Lx + x) * Ly + y;
+                            int fwd[3] = {
+                                (int)(((size_t)tp * Lx + x) * Ly + y),
+                                (int)(((size_t)t * Lx + xp) * Ly + y),
+                                (int)(((size_t)t * Lx + x) * Ly + yp)
+                            };
+                            int bwd[3] = {
+                                (int)(((size_t)tm * Lx + x) * Ly + y),
+                                (int)(((size_t)t * Lx + xm) * Ly + y),
+                                (int)(((size_t)t * Lx + x) * Ly + ym)
+                            };
+                            for (int mu = 0; mu < 3; ++mu) {
+                                Quat32 u = cur[s0 * 3 + mu];
+                                double sum_c[4] = {u.c[0], u.c[1], u.c[2], u.c[3]};
+                                for (int nu = 0; nu < 3; ++nu) {
+                                    if (nu == mu) continue;
+                                    /* forward staple in (mu, nu) */
+                                    Quat32 f1 = cur[s0 * 3 + nu];
+                                    Quat32 f2 = cur[(size_t)fwd[nu] * 3 + mu];
+                                    Quat32 f3 = scr_qconj(cur[(size_t)fwd[mu] * 3 + nu]);
+                                    Quat32 sf = scr_qmul(f1, scr_qmul(f2, f3));
+                                    /* backward staple in (mu, nu) */
+                                    size_t sb = (size_t)bwd[nu];
+                                    int sb_mu = (nu == 0) ? (int)(((size_t)tm * Lx + ((mu == 1) ? xp : x)) * Ly + ((mu == 2) ? yp : y))
+                                              : (nu == 1) ? (int)(((size_t)((mu == 0) ? tp : t) * Lx + xm) * Ly + ((mu == 2) ? yp : y))
+                                                          : (int)(((size_t)((mu == 0) ? tp : t) * Lx + ((mu == 1) ? xp : x)) * Ly + ym);
+                                    Quat32 b1 = scr_qconj(cur[sb * 3 + nu]);
+                                    Quat32 b2 = cur[sb * 3 + mu];
+                                    Quat32 b3 = cur[(size_t)sb_mu * 3 + nu];
+                                    Quat32 s_bwd = scr_qmul(b1, scr_qmul(b2, b3));
+                                    for (int k = 0; k < 4; ++k) {
+                                        sum_c[k] += a_use * ((double)sf.c[k] + (double)s_bwd.c[k]);
+                                    }
+                                }
+                                double norm = sqrt(sum_c[0]*sum_c[0] + sum_c[1]*sum_c[1] + sum_c[2]*sum_c[2] + sum_c[3]*sum_c[3]);
+                                if (norm > 1e-12) {
+                                    nxt[s0 * 3 + mu] = (Quat32){{(float)(sum_c[0]/norm), (float)(sum_c[1]/norm), (float)(sum_c[2]/norm), (float)(sum_c[3]/norm)}};
+                                } else {
+                                    nxt[s0 * 3 + mu] = u;
+                                }
+                            }
+                        }
+                    }
+                }
+                Quat32 *tmp = cur; cur = nxt; nxt = tmp;
+            }
+
+            double w11_xy = 0.0, w11_tx = 0.0, w11_ty = 0.0;
+            for (int t = 0; t < Lt; ++t) {
+                int tp = (t + 1) % Lt;
+                for (int x = 0; x < Lx; ++x) {
+                    int xp = (x + 1) % Lx;
+                    for (int y = 0; y < Ly; ++y) {
+                        int yp = (y + 1) % Ly;
+                        size_t s0 = ((size_t)t * Lx + x) * Ly + y;
+                        size_t sx = ((size_t)t * Lx + xp) * Ly + y;
+                        size_t sy = ((size_t)t * Lx + x) * Ly + yp;
+                        size_t st = ((size_t)tp * Lx + x) * Ly + y;
+
+                        Quat32 u_x = cur[s0 * 3 + 1], u_y = cur[s0 * 3 + 2], u_t = cur[s0 * 3 + 0];
+                        Quat32 p_xy = scr_qmul(scr_qmul(u_x, cur[sx * 3 + 2]), scr_qmul(scr_qconj(cur[sy * 3 + 1]), scr_qconj(u_y)));
+                        Quat32 p_tx = scr_qmul(scr_qmul(u_t, cur[st * 3 + 1]), scr_qmul(scr_qconj(cur[sx * 3 + 0]), scr_qconj(u_x)));
+                        Quat32 p_ty = scr_qmul(scr_qmul(u_t, cur[st * 3 + 2]), scr_qmul(scr_qconj(cur[sy * 3 + 0]), scr_qconj(u_y)));
+
+                        w11_xy += (double)p_xy.c[0];
+                        w11_tx += (double)p_tx.c[0];
+                        w11_ty += (double)p_ty.c[0];
+                    }
+                }
+            }
+            w11_xy /= (double)n_slice;
+            w11_tx /= (double)n_slice;
+            w11_ty /= (double)n_slice;
+            int b_a1 = lvl * SU2_N_A1_SHAPES_PER_LEVEL;
+            int b_e  = lvl * SU2_N_E_SHAPES_PER_LEVEL;
+            ops->a1_ops[(b_a1 + 0) * Lz + z] = w11_xy;
+            ops->a1_ops[(b_a1 + 1) * Lz + z] = 0.5 * (w11_tx + w11_ty);
+            ops->e1_ops[(b_e + 0) * Lz + z]  = w11_tx - w11_ty;
+        }
+    }
+    free(cur);
+    free(nxt);
+}

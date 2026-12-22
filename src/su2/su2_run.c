@@ -41,6 +41,8 @@ int main(int argc, char **argv) {
     double alpha_ape = atof(argv[11]);
     uint64_t seed = strtoull(argv[12], NULL, 0);
     const char *out_path = (argc >= 14) ? argv[13] : "su2_meas.bin";
+    bool spatial_screening = (argc >= 15 && strcmp(argv[14], "--spatial-screening") == 0);
+    int slice_dim = spatial_screening ? L : Lt;
 
     if (smear_steps[0] < 1 || smear_steps[1] <= smear_steps[0] || smear_steps[2] <= smear_steps[1]) {
         fprintf(stderr, "smear_steps must satisfy 1 <= s0 < s1 < s2 (4th level step is derived internally)\n");
@@ -61,7 +63,7 @@ int main(int argc, char **argv) {
     }
 
     SU2SliceOps ops;
-    if (!su2_slice_ops_init(&ops, Lt)) {
+    if (!su2_slice_ops_init(&ops, slice_dim)) {
         fprintf(stderr, "Failed to init SU2SliceOps\n");
         su2_smear_workspace_free(&ws);
         su2_field32_free(&f);
@@ -113,7 +115,11 @@ int main(int argc, char **argv) {
 
         double plaq = su2_field32_mean_plaquette(&f);
         double poly_mean = su2_field32_spatial_polyakov_mean(&f, NULL);
-        su2_measure_smeared_ops(&f, &ws, smear_steps, alpha_ape, &ops);
+        if (spatial_screening) {
+            su2_measure_spatial_screening_ops(&f, alpha_ape, &ops);
+        } else {
+            su2_measure_smeared_ops(&f, &ws, smear_steps, alpha_ape, &ops);
+        }
         double ts2 = omp_get_wtime();
 
         double meta[4] = {
@@ -127,10 +133,10 @@ int main(int argc, char **argv) {
         const int n_e = SU2_MAX_SMEAR_LEVELS * SU2_N_E_SHAPES_PER_LEVEL;
         const int n_podd = SU2_MAX_SMEAR_LEVELS * 3;
         if (fwrite(meta, sizeof(double), 4, fp) != 4 ||
-            fwrite(ops.a1_ops, sizeof(double), (size_t)(n_a1 * Lt), fp) != (size_t)(n_a1 * Lt) ||
-            fwrite(ops.e1_ops, sizeof(double), (size_t)(n_e * Lt), fp) != (size_t)(n_e * Lt) ||
-            fwrite(ops.e2_ops, sizeof(double), (size_t)(n_e * Lt), fp) != (size_t)(n_e * Lt) ||
-            fwrite(ops.poly_odd, sizeof(double), (size_t)(n_podd * Lt), fp) != (size_t)(n_podd * Lt)) {
+            fwrite(ops.a1_ops, sizeof(double), (size_t)(n_a1 * slice_dim), fp) != (size_t)(n_a1 * slice_dim) ||
+            fwrite(ops.e1_ops, sizeof(double), (size_t)(n_e * slice_dim), fp) != (size_t)(n_e * slice_dim) ||
+            fwrite(ops.e2_ops, sizeof(double), (size_t)(n_e * slice_dim), fp) != (size_t)(n_e * slice_dim) ||
+            fwrite(ops.poly_odd, sizeof(double), (size_t)(n_podd * slice_dim), fp) != (size_t)(n_podd * slice_dim)) {
             fprintf(stderr, "Failed writing record %d\n", m);
             fclose(fp);
             return 1;
