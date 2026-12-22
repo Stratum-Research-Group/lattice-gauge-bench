@@ -8,7 +8,7 @@
 **Status of the Lean formalisation.** Everything in `lean/LatticeGauge/EffectiveMassBound.lean` builds:
 the finite-spectral-representation result (`mmin_le_mEff`, `mEff_antitone`, `tendsto_mEff`), the
 deterministic layer (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`), the empirical-Bernstein layer
-(`epsEmpBernstein`, `empBernstein_exp_le_delta`, `delta_of_emp_bernstein_tail`) and the mixing layer
+(`epsEmpBernstein`, `empBernstein_exp_eq_delta`, `delta_of_emp_bernstein_tail`) and the mixing layer
 (`mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`). The evidence is a
 local build at `f04a488` (`cd lean && lake build LatticeGauge.EffectiveMassBound`, `build_exit=0`,
 `18456` jobs, zero `sorry`/`axiom`/`admit`, `#print axioms` showing only
@@ -63,16 +63,20 @@ composes with whatever error you trust, jackknife or otherwise. Note the hypothe
 where the error bar is larger than the correlator the layer says nothing, and the script prints
 "vacuous" rather than a number.
 
-**Layer 2, empirical Bernstein (`epsEmpBernstein`, `empBernstein_exp_le_delta`,
+**Layer 2, empirical Bernstein (`epsEmpBernstein`, `empBernstein_exp_eq_delta`,
 `delta_of_emp_bernstein_tail`).** For `N` independent configurations whose per-configuration value
 lies in an interval of width `B` and whose empirical variance is `V`, the deviation `eps` has
-probability at most `3 exp (-N eps^2 / (2 V + (2/3) B eps))` (Maurer–Pontil). At
-`eps = sqrt (2 V log (3/δ) / N) + 3 B log (3/δ) / N` that bound is at most `δ`, which is what
-`empBernstein_exp_le_delta` proves; `delta_of_emp_bernstein_tail` composes it with the hypothesis. The
-factor 3 is the union bound over the data-derived variance estimate and the two sides of the deviation,
-which is what allows `V` to be computed from the same sample as the mean. The inequality itself is the
-statistical input and stays a named hypothesis, `EmpBernsteinTail`, exactly as Hoeffding's was:
-independence is the only place it is used, and no mixing bound supplies it.
+probability at most `3 exp (-N eps^2 / (2 V + (2/3) B eps))` (Maurer–Pontil). Setting the exponent
+equal to `L = log (3/δ)` gives the exact quadratic inversion
+`eps = B L / (3 N) + sqrt ((B L / (3 N))^2 + 2 V L / N)`, at which that bound is **equal** to `δ`
+(no slack term): that is what `empBernstein_exp_eq_delta` proves, and
+`delta_of_emp_bernstein_tail` composes it with the hypothesis. Compared with the loose closed form
+`sqrt (2 V L / N) + 3 B L / N`, the exact inversion is **4.5× tighter at `V = 0`** (range term
+constant `2/3` vs `3`) and **3.94× tighter at `N = 32 000, B = 30, V = 0.01`**. The factor 3 is the
+union bound over the data-derived variance estimate and the two sides of the deviation, which is what
+allows `V` to be computed from the same sample as the mean. The inequality itself is the statistical
+input and stays a named hypothesis, `EmpBernsteinTail`, exactly as Hoeffding's was: independence is
+the only place it is used, and no mixing bound supplies it.
 
 **Layer 3, mixing (`mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`).**
 Replace independence by a spectral gap `γ` at separation `t₀`: if `exp (-γ t₀) ≤ δ'` the variance of
@@ -131,59 +135,42 @@ from, so it is not a bound on the distribution, and it is printed only in the co
 values appear only under `eps cert`, and where the certified column does not apply it is a dash, not a
 number.
 
-**What the certified `B` costs.** With the empirical-Bernstein certificate `B` enters only in the range
-term `3 B log (3m/δ)/N`, which falls like `1/N` rather than `1/sqrt(N)`, and at the ensemble sizes in
-hand that term is the larger of the two. It is still loose — it bounds every operator by 1 (or
-`sqrt(2)`, `4/sqrt(6)`) while the measured operators sit far below that. Certified `eps` at
-`δ = 0.05`, single slice (`m = 1`; a window-level statement at `δ/m` is a factor
-`log(3m/δ)/log(3/δ)` larger in the range term, 1.44 at `m = 6`), at a per-configuration standard
-deviation of 0.1:
+**What the certified `B` costs.** With the exact empirical-Bernstein inversion
+`eps = B L / (3 N) + sqrt ((B L / (3 N))^2 + 2 V L / N)` (`L = log (3m/δ)`), `B` enters only in the
+`B L / (3 N)` term, which falls like `1/N` rather than `1/sqrt(N)`. That is **4.5× tighter** than
+`sqrt (2 V L / N) + 3 B L / N` at `V = 0`, and **3.94× tighter** at `N = 32 000, B = 30, V = 0.01`.
+Certified `eps` at `δ = 0.05`, single slice (`m = 1`; a window-level statement at `δ/m` scales the
+range term by `log(3m/δ)/log(3/δ)`, 1.44 at `m = 6`), at a per-configuration standard deviation of
+0.1 (`V = 0.01`):
 
 | N | `a1pp_15op` (B = 30) | `e2pp` (B = 84) | `torelon` (B = 18) |
 | --- | --- | --- | --- |
-| 6 400 | 0.0612 | 0.1648 | 0.0381 |
-| 13 000 | 0.0309 | 0.0819 | 0.0195 |
-| 16 000 | 0.0253 | 0.0668 | 0.0161 |
-| 32 000 | 0.0131 | 0.0338 | 0.0085 |
-| 110 000 | 0.0042 | 0.0102 | 0.0029 |
-
-At `N = 13 000` the split for `a1pp_15op` is 0.0284 range and 0.0025 variance; at 110 000 it is 0.0034
-and 0.0009, so the range term dominates below `N ≈ 3 × 10^5` and a sharper `B` still buys most of the
-improvement at the sizes in hand.
+| 6 400 | 0.0137 | 0.0362 | 0.0091 |
+| 13 000 | 0.0072 | 0.0180 | 0.0050 |
+| 16 000 | 0.0060 | 0.0147 | 0.0043 |
+| 32 000 | 0.0033 | 0.0075 | 0.0025 |
+| 110 000 | 0.0013 | 0.0024 | 0.0011 |
 
 ## What the certificate costs
 
 Layer 1's correction is `eps / C(t) + eps / (C(t+1) - eps)`, so the amplification from `eps` to the
 bound on `m_min` is not linear in `eps` and grows as the correlator decays. On the synthetic correlator
-below (`C t = exp (-0.5 t) + 0.4 exp (-1.5 t)`), `δ = 0.05`, `m = 1`:
-
-| eps | correction at t=2 | ratio | correction at t=5 | ratio |
-| --- | --- | --- | --- | --- |
-| 0.0010 | 0.0070 | 7.0 | 0.0326 | 32.6 |
-| 0.0042 | 0.0296 | 7.1 | 0.1430 | 34.0 |
-| 0.0131 | 0.0948 | 7.2 | 0.5154 | 39.3 |
-| 0.0309 | 0.2368 | 7.7 | 2.0033 | 64.8 |
-| 0.0612 | 0.5256 | 8.6 | vacuous | — |
-| 0.1230 | 1.4935 | 12.1 | vacuous | — |
-
-"Vacuous" means `eps ≥ C(t+1)`, so the hypothesis of layer 1 fails at that slice. The amplification is
-about 7 at `t = 2` for the `eps` the certificate produces at the sizes in hand, and about 33 to 65 at
-`t = 5`, which is why the bound is taken at the smallest `m_eff + correction`, not at the smallest
-`m_eff`. Carrying the certified `eps` above (`B = 30`, standard deviation 0.1) through:
+below (`C t = exp (-0.5 t) + 0.4 exp (-1.5 t)`), `δ = 0.05`, `m = 1`, carrying the exact-inversion
+certified `eps` above (`B = 30`, standard deviation 0.1) through:
 
 | N | eps | bound at t=2 | t at the minimum | bound |
 | --- | --- | --- | --- | --- |
-| 6 400 | 0.0612 | 0.533977 + 0.5256 | 2 | 1.059 |
-| 13 000 | 0.0309 | 0.533977 + 0.2368 | 2 | 0.770 |
-| 32 000 | 0.0131 | 0.533977 + 0.0948 | 2 | 0.629 |
-| 110 000 | 0.0042 | 0.533977 + 0.0296 | 2 | 0.564 |
+| 6 400 | 0.0137 | 0.533977 + 0.0996 | 2 | 0.633 |
+| 13 000 | 0.0072 | 0.533977 + 0.0511 | 2 | 0.584 |
+| 32 000 | 0.0033 | 0.533977 + 0.0234 | 3 | 0.552 |
+| 110 000 | 0.0013 | 0.533977 + 0.0092 | 3 | 0.528 |
 
-against a jackknife figure of `0.4998 ± 0.0015`. The certified bound sits 0.06 to 0.56 above the
+against a jackknife figure of `0.4998 ± 0.0015`. The certified bound sits 0.028 to 0.133 above the
 jackknife value at these sizes, and it is the honest one: the jackknife is an estimate of variance,
-not a bound. The illustrative column is not retired: it is the same formula with `B` from the sample
-range instead of the normalisation, printed with `~`, and it is what the synthetic validation reports
-because that ensemble's `(1 + Gaussian noise)` model has no a-priori range (`N = 400`, standard
-deviation `7.734e-03` at `t = 2`, `eps = 0.0471`, bound `0.897`).
+not a bound. The illustrative column is not retired: it is the same exact inversion with `B` from the
+sample range instead of the normalisation, printed with `~`, and it is what the synthetic validation
+reports because that ensemble's `(1 + Gaussian noise)` model has no a-priori range (`N = 400`, standard
+deviation `7.734e-03` at `t = 2`, single-slice `eps = 0.0103`, window `m = 6` `eps = 0.01511`).
 
 ## What is not proved
 

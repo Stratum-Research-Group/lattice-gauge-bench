@@ -39,10 +39,11 @@ Two caveats, both of which the docs note repeats:
 The `eps` columns are the empirical-Bernstein error of the sample mean of `N` per-configuration values
 in an interval of width `B` with empirical variance `V`:
 
-    eps = sqrt(2 V log(3 m / delta) / N) + 3 B log(3 m / delta) / N,
+    eps = B L / (3 N) + sqrt((B L / (3 N))^2 + 2 V L / N),   L = log(3 m / delta),
 
-`m` being the number of slices the statement covers. The factor 3 is the union bound over the
-data-derived variance estimate and the two sides of the deviation, which is what makes `V` usable.
+the exact quadratic inversion of `3 exp(-N eps^2 / (2 V + (2/3) B eps)) = delta / m`, with `m`
+the number of slices the statement covers. The factor 3 is the union bound over the data-derived
+variance estimate and the two sides of the deviation, which is what makes `V` usable.
 
 `B` is the per-configuration bound on the trace of the blocked correlator, and the columns differ in
 where it comes from:
@@ -295,21 +296,24 @@ def trace_bounds(ops: np.ndarray, names: list[str], counts: list[int],
 
 def eps_empirical_bernstein(V: float, B: float, n_meas: int, delta: float,
                             n_slices: int = 1) -> float:
-    """Maurer-Pontil empirical-Bernstein deviation, with the union bound over the variance estimate.
+    """Exact quadratic inversion of the Maurer-Pontil empirical-Bernstein tail.
 
-        eps = sqrt(2 V log(3 m / delta) / N) + 3 B log(3 m / delta) / N
+        L = log(3 m / delta),   t = B L / (3 N)
+        eps = t + sqrt(t^2 + 2 V L / N)
 
-    `V` is the empirical variance of the per-configuration values at this slice, taken from the same
-    sample as the mean; the factor 3 is the union bound over that estimate and the two sides of the
-    deviation, which is what lets `V` be data-derived while the bound still holds at level `delta`.
-    `B` is the width of the per-configuration interval, used only in the range term.
+    Satisfies `3 exp(-N eps^2 / (2 V + (2/3) B eps)) = delta / m` exactly (no slack term;
+    4.5x tighter than `sqrt(2 V L / N) + 3 B L / N` at `V = 0`, 3.9x at `N = 32000, B = 30,
+    V = 0.01`). `V` is the empirical variance of the per-configuration values at this slice,
+    taken from the same sample as the mean; the factor 3 is the union bound over that estimate
+    and the two sides of the deviation.
     """
     if not (V >= 0.0 and B > 0.0 and n_meas > 1 and 0.0 < delta < 3.0 and n_slices >= 1):
         return float("nan")
     L = math.log(3.0 * float(n_slices) / delta)
     if not (L > 0.0):
         return float("nan")
-    return math.sqrt(2.0 * V * L / n_meas) + 3.0 * B * L / n_meas
+    t = B * L / (3.0 * n_meas)
+    return t + math.sqrt(t * t + 2.0 * V * L / n_meas)
 
 
 def correction(eps: float, C: np.ndarray, t: int) -> float:
@@ -485,7 +489,7 @@ def print_table(rows, title, C, has_cert: bool):
 
 
 def print_eps_legend(C, has_cert: bool, delta: float, n_meas: int, tb: dict | None):
-    print(f"\neps = sqrt(2 V log(3m/delta)/N) + 3 B log(3m/delta)/N at delta = {delta:g}, "
+    print(f"\neps = B L / (3 N) + sqrt((B L / (3 N))^2 + 2 V L / N), L = log(3m/delta) at delta = {delta:g}, "
           f"N = {n_meas}, m = the number of "
           "slices the statement covers (m = 1 for the table column, m = the window's slice count for "
           "the bound lines).")

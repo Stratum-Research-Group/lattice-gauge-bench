@@ -26,6 +26,7 @@ SCRIPT = ROOT / "analysis" / "effective_mass_bound.py"
 sys.path.insert(0, str(ROOT / "analysis"))
 
 from effective_mass_bound import (  # noqa: E402
+    eps_empirical_bernstein,
     per_configuration_trace,
     trace_correlator,
 )
@@ -111,12 +112,36 @@ def test_per_configuration_trace_averages_to_the_trace_correlator():
             dt, float(np.mean(x)), float(C_full[dt]))
 
 
+def test_exact_inversion_identity():
+    """eps_empirical_bernstein must invert 3 exp(-N eps^2 / (2 V + (2/3) B eps)) = delta / m exactly."""
+    import math
+    for V, B, N, delta, m in (
+        (0.0, 30.0, 32000, 0.05, 1),
+        (0.01, 30.0, 32000, 0.05, 1),
+        (0.01, 84.0, 13000, 0.05, 6),
+        (0.0002, 1.5, 400, 0.01, 4),
+    ):
+        eps = eps_empirical_bernstein(V, B, N, delta, n_slices=m)
+        L = math.log(3.0 * m / delta)
+        lhs = N * eps * eps / (2.0 * V + (2.0 / 3.0) * B * eps)
+        assert abs(lhs - L) <= 1e-11 * max(1.0, L), (V, B, N, delta, m, lhs, L)
+    # Tightness vs loose closed form: 4.5x at V=0, ~3.94x at N=32000, B=30, V=0.01.
+    def loose(V, B, N, delta=0.05, m=1):
+        L = math.log(3.0 * m / delta)
+        return math.sqrt(2.0 * V * L / N) + 3.0 * B * L / N
+    r0 = loose(0.0, 30.0, 32000) / eps_empirical_bernstein(0.0, 30.0, 32000, 0.05, 1)
+    r32 = loose(0.01, 30.0, 32000) / eps_empirical_bernstein(0.01, 30.0, 32000, 0.05, 1)
+    assert abs(r0 - 4.5) < 1e-12, r0
+    assert 3.9 < r32 < 4.0, r32
+
+
 def main() -> int:
     test_columns_are_distinct()
     test_no_certified_column_without_a_bound()
     test_per_configuration_trace_averages_to_the_trace_correlator()
+    test_exact_inversion_identity()
     print("effective_mass_bound columns: PASS (cert and illus separated, per-config trace averages to "
-          "the trace correlator)")
+          "the trace correlator, exact inversion identity holds)")
     return 0
 
 

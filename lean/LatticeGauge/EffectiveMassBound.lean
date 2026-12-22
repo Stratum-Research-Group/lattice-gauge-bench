@@ -6,7 +6,7 @@ The three theorems of the finite-spectral-representation result (`mmin_le_mEff`,
 625bded993825da3300647b38d2643b2f72462cd via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
 
 The Monte Carlo layers added below them (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`,
-`epsEmpBernstein`, `empBernstein_exp_le_delta`, `delta_of_emp_bernstein_tail`,
+`epsEmpBernstein`, `empBernstein_exp_eq_delta`, `delta_of_emp_bernstein_tail`,
 `mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`) are NOT yet built: they were written without a Lean
 toolchain in reach and need `cd lean && lake build LatticeGauge.EffectiveMassBound` before any of
 them is quoted. Do not report the module as verified until that build is clean.
@@ -435,8 +435,11 @@ variance `V`. The empirical Bernstein inequality (Maurer-Pontil) then says the s
 independent such values deviates from the true correlator by more than `eps` with probability at most
 `3 exp (-(N eps^2 / (2 V + (2/3) B eps)))`. The factor `3` is the union bound: one part for the
 data-derived variance estimate and two for the two sides of the deviation, which is what lets `V` be
-computed from the same sample as the mean. Choosing `eps = sqrt (2 V L / N) + 3 B L / N` with
-`L = log (3 / delta)` makes that probability at most `delta`.
+computed from the same sample as the mean. Setting the exponent equal to `L = log (3 / delta)` gives
+the exact quadratic inversion
+`eps = B L / (3 N) + sqrt ((B L / (3 N))^2 + 2 V L / N)`,
+which makes that probability bound equal to `delta` (4.5x tighter than the loose closed form
+`sqrt (2 V L / N) + 3 B L / N` at `V = 0`, and 3.9x tighter at `N = 32000, B = 30, V = 0.01`).
 
 That inequality is the statistical input, and it is the only place independence is used, so it is a
 named hypothesis here (`EmpBernsteinTail`) rather than a proof step. No rigorous spectral-gap or mixing
@@ -456,17 +459,20 @@ assumption no rigorous mixing bound supplies at these couplings. -/
 def EmpBernsteinTail (N : ℕ) (B V eps p : ℝ) : Prop :=
   p ≤ 3 * Real.exp (-((N : ℝ) * eps ^ 2 / (2 * V + (2 / 3) * B * eps)))
 
-/-- The empirical-Bernstein deviation at level `delta`: `sqrt (2 V L / N) + 3 B L / N` with
-`L = log (3 / delta)`. -/
+/-- The exact quadratic inversion of the empirical-Bernstein tail at level `delta`:
+`eps = B L / (3 N) + sqrt ((B L / (3 N))^2 + 2 V L / N)` with `L = log (3 / delta)`. -/
 noncomputable def epsEmpBernstein (N : ℕ) (B V δ : ℝ) : ℝ :=
-  Real.sqrt (2 * V * Real.log (3 / δ) / (N : ℝ)) + 3 * B * Real.log (3 / δ) / (N : ℝ)
+  let L := Real.log (3 / δ)
+  let t := B * L / (3 * (N : ℝ))
+  t + Real.sqrt (t ^ 2 + 2 * V * L / (N : ℝ))
 
-/-- **The calibration.** With `L = log (3 / delta)`, `0 < B`, `0 ≤ V`, `0 < delta < 3` and
-`eps = sqrt (2 V L / N) + 3 B L / N`, the right-hand side of `EmpBernsteinTail` is at most `delta`. -/
-theorem empBernstein_exp_le_delta {N : ℕ} {B V δ : ℝ} (hN : 0 < N) (hB : 0 < B) (hV : 0 ≤ V)
+/-- **The exact calibration.** With `L = log (3 / delta)`, `0 < B`, `0 ≤ V`, `0 < delta < 3` and
+`eps = B L / (3 N) + sqrt ((B L / (3 N))^2 + 2 V L / N)`, the right-hand side of
+`EmpBernsteinTail` is exactly `delta`. -/
+theorem empBernstein_exp_eq_delta {N : ℕ} {B V δ : ℝ} (hN : 0 < N) (hB : 0 < B) (hV : 0 ≤ V)
     (hδ : 0 < δ) (hδ3 : δ < 3) :
     3 * Real.exp (-((N : ℝ) * (epsEmpBernstein N B V δ) ^ 2 /
-      (2 * V + (2 / 3) * B * epsEmpBernstein N B V δ))) ≤ δ := by
+      (2 * V + (2 / 3) * B * epsEmpBernstein N B V δ))) = δ := by
   have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
   set L := Real.log (3 / δ) with hL
   have hLpos : 0 < L := by
@@ -474,64 +480,43 @@ theorem empBernstein_exp_le_delta {N : ℕ} {B V δ : ℝ} (hN : 0 < N) (hB : 0 
     apply Real.log_pos
     rw [one_lt_div hδ]
     linarith
-  set s := Real.sqrt (2 * V * L / (N : ℝ)) with hs
-  have hsnn : 0 ≤ s := Real.sqrt_nonneg _
-  have hs2 : s ^ 2 = 2 * V * L / (N : ℝ) := by
-    rw [hs, Real.sq_sqrt]
+  set t := B * L / (3 * (N : ℝ)) with ht
+  have htpos : 0 < t := by rw [ht]; positivity
+  set r := Real.sqrt (t ^ 2 + 2 * V * L / (N : ℝ)) with hr
+  have hrnn : 0 ≤ r := Real.sqrt_nonneg _
+  have hr2 : r ^ 2 = t ^ 2 + 2 * V * L / (N : ℝ) := by
+    rw [hr, Real.sq_sqrt]
     positivity
-  set c := 3 * B * L / (N : ℝ) with hc
-  have hcpos : 0 < c := by
-    rw [hc]
-    positivity
-  have heps : epsEmpBernstein N B V δ = s + c := by
-    rw [epsEmpBernstein, ← hL, ← hs, ← hc]
-  have hden : 0 < 2 * V + (2 / 3) * B * (s + c) := by
-    have h : 0 < (2 / 3) * B * (s + c) := by positivity
+  have heps : epsEmpBernstein N B V δ = t + r := by
+    simp only [epsEmpBernstein, ← hL, ← ht, ← hr]
+  have hden : 0 < 2 * V + (2 / 3) * B * (t + r) := by
+    have h : 0 < (2 / 3) * B * (t + r) := by positivity
     nlinarith
-  have hNs : (N : ℝ) * s ^ 2 = 2 * V * L := by
-    rw [hs2]
-    field_simp
-  have hNsc : (N : ℝ) * s * c = 3 * B * L * s := by
-    rw [hc]
-    field_simp
-  have hNc : (N : ℝ) * c ^ 2 = 9 * B ^ 2 * L ^ 2 / (N : ℝ) := by
-    rw [hc]
+  have hquad : (N : ℝ) * (t + r) ^ 2 = L * (2 * V + (2 / 3) * B * (t + r)) := by
+    have h2 : (N : ℝ) * (t + r) ^ 2 = (N : ℝ) * (2 * t ^ 2 + 2 * t * r + 2 * V * L / (N : ℝ)) := by
+      have : (t + r) ^ 2 = 2 * t ^ 2 + 2 * t * r + 2 * V * L / (N : ℝ) := by
+        linarith [hr2]
+      rw [this]
+    rw [h2, ht]
     field_simp
     ring
-  have hkey : L ≤ (N : ℝ) * (s + c) ^ 2 / (2 * V + (2 / 3) * B * (s + c)) := by
-    rw [le_div_iff₀ hden]
-    have h1 : (2 / 3) * B * L * s ≤ 6 * B * L * s := by
-      have : 0 ≤ B * L * s := by positivity
-      linarith
-    have h2 : (2 / 3) * B * L * c ≤ 9 * B ^ 2 * L ^ 2 / (N : ℝ) := by
-      have heq : (2 / 3) * B * L * c = 2 * B ^ 2 * L ^ 2 / (N : ℝ) := by
-        rw [hc]; field_simp
-      rw [heq]
-      apply div_le_div_of_nonneg_right _ hN'.le
-      have : 0 ≤ B ^ 2 * L ^ 2 := by positivity
-      linarith
-    have hden_exp : L * (2 * V + (2 / 3) * B * (s + c)) =
-        2 * V * L + (2 / 3) * B * L * s + (2 / 3) * B * L * c := by ring
-    have hexpand : (N : ℝ) * (s + c) ^ 2 = (N : ℝ) * s ^ 2 + 2 * ((N : ℝ) * s * c) + (N : ℝ) * c ^ 2 := by
-      ring
-    linarith [hden_exp, hexpand, hNs, hNsc, hNc, h1, h2]
   rw [heps]
-  have hmono : Real.exp (-((N : ℝ) * (s + c) ^ 2 / (2 * V + (2 / 3) * B * (s + c))))
-      ≤ Real.exp (-L) := Real.exp_le_exp.mpr (by linarith)
-  have h3 : 3 * Real.exp (-L) = δ := by
-    rw [hL, Real.exp_neg, Real.exp_log (by positivity : (0 : ℝ) < 3 / δ)]
-    field_simp
-  calc 3 * Real.exp (-((N : ℝ) * (s + c) ^ 2 / (2 * V + (2 / 3) * B * (s + c))))
-      ≤ 3 * Real.exp (-L) := by linarith
-    _ = δ := h3
+  have hexp : (N : ℝ) * (t + r) ^ 2 / (2 * V + (2 / 3) * B * (t + r)) = L := by
+    rw [div_eq_iff hden.ne']
+    exact hquad
+  rw [hexp, hL, Real.exp_neg, Real.exp_log (by positivity : (0 : ℝ) < 3 / δ)]
+  field_simp
 
 /-- **Layer 2.** The certificate: if the deviation probability is at most the empirical-Bernstein
-bound — the i.i.d. input, carried as `EmpBernsteinTail` — then at
-`eps = sqrt (2 V L / N) + 3 B L / N` the deviation probability is at most `delta`. -/
+bound — the i.i.d. input, carried as `EmpBernsteinTail` — then at the exact inversion
+`eps = B L / (3 N) + sqrt ((B L / (3 N))^2 + 2 V L / N)` the deviation probability is at most
+`delta`. -/
 theorem delta_of_emp_bernstein_tail {N : ℕ} {B V δ p : ℝ} (hN : 0 < N) (hB : 0 < B) (hV : 0 ≤ V)
     (hδ : 0 < δ) (hδ3 : δ < 3) (hTail : EmpBernsteinTail N B V (epsEmpBernstein N B V δ) p) :
-    p ≤ δ :=
-  le_trans hTail (empBernstein_exp_le_delta hN hB hV hδ hδ3)
+    p ≤ δ := by
+  unfold EmpBernsteinTail at hTail
+  rw [empBernstein_exp_eq_delta hN hB hV hδ hδ3] at hTail
+  exact hTail
 
 /-! ## Layer 3: the same certificate parameterised by the mixing rate
 
