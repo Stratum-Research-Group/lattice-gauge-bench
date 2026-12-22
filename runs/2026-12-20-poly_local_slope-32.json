@@ -1,0 +1,32 @@
+{
+  "run_id": "01MAFB4PPSY9FZYCX5VGCT6EHC",
+  "started_at": null,
+  "finished_at": null,
+  "kind": "analysis",
+  "name": "poly_local_slope_reconstructed.py",
+  "argv": [
+    "python3",
+    "-c",
+    "<inline>"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894e",
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "binary_path": "analysis/poly_local_slope_reconstructed.py",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": [],
+  "numbers": {
+    "nu_eff_250_240": 0.211,
+    "nu_eff_240_235": 0.427,
+    "nu_eff_235_232": 0.425,
+    "nu_eff_232_230": 0.711
+  },
+  "status": "ok",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Original inline script not saved (reconstructed); timestamps not recorded."
+  }
+}

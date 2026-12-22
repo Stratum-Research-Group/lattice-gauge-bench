@@ -1,0 +1,50 @@
+{
+  "run_id": "01MAFB4PPSDDY7S97MFJ7T816B",
+  "started_at": null,
+  "finished_at": "2026-12-20T09:35:33Z",
+  "kind": "measurement",
+  "name": "su2_poly_chi4_run",
+  "argv": [
+    "./build/su2_poly_chi4_run",
+    "4",
+    "48",
+    "2.30",
+    "4",
+    "400",
+    "4000",
+    "2",
+    "4",
+    "2300484",
+    "build/poly_2.30_48_4.bin"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": {
+    "OMP_NUM_THREADS": "2"
+  },
+  "git_commit": "48b894e",
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "binary_path": "./build/su2_poly_chi4_run",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "build/poly_2.30_48_4.bin",
+      "sha256": null,
+      "bytes": null
+    }
+  ],
+  "numbers": {
+    "chi_sub": 574.7343,
+    "Sk1": 21.0831,
+    "xi_2nd": 39.176,
+    "xi_2nd_over_L": 0.816,
+    "tau_int": 325.58,
+    "N_indep": 6.1
+  },
+  "status": "ok",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Binary SHA-256, config_chain, and output .bin SHA-256 not recorded; N_indep=6.1 (box-limited)."
+  }
+}

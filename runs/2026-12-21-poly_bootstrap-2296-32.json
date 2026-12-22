@@ -1,0 +1,36 @@
+{
+  "run_id": "01MAFB4PPTJT1127PPDBSFF08M",
+  "started_at": null,
+  "finished_at": "2026-12-21T06:12:50Z",
+  "kind": "analysis",
+  "name": "poly_bootstrap_reconstructed.py",
+  "argv": [
+    "python3",
+    "-c",
+    "<inline>"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894e",
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "binary_path": "analysis/poly_bootstrap_reconstructed.py",
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/poly_2.296_32_4_24k.bin",
+      "sha256": null,
+      "bytes": null
+    }
+  ],
+  "outputs": [],
+  "numbers": {
+    "xi_2nd_over_L_boot": 0.46,
+    "xi_2nd_over_L_boot_err": 0.011
+  },
+  "status": "ok",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Original inline script not saved (reconstructed); input .bin SHA-256 not recorded."
+  }
+}

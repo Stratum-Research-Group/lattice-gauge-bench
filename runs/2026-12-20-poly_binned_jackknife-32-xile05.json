@@ -1,0 +1,37 @@
+{
+  "run_id": "01MAFB4PPS6H4GNCQ8EEC7NFE1",
+  "started_at": null,
+  "finished_at": "2026-12-20T09:52:34Z",
+  "kind": "analysis",
+  "name": "poly_binned_jackknife_reconstructed.py",
+  "argv": [
+    "python3",
+    "-c",
+    "<inline>"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894e",
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "binary_path": "analysis/poly_binned_jackknife_reconstructed.py",
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/night_32_xi_le_05.csv",
+      "sha256": null,
+      "bytes": null
+    }
+  ],
+  "outputs": [],
+  "numbers": {
+    "nu_4pt": 0.395,
+    "nu_4pt_err": 0.076,
+    "chi2_per_dof": 0.14
+  },
+  "status": "ok",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Original inline script not saved (reconstructed); input .bin SHAs not recorded."
+  }
+}
