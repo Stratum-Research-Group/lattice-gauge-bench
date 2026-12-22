@@ -70,6 +70,8 @@ The $\nu$-free quadratic FSS fit on $L \in \{24, 32\}$ alone (`10` points, `5` p
 
 ---
 
-## 6. Reproducibility
+## 6. Reproducibility and Provenance
 
 Run `python3 analysis/poly_fss_analysis.py` from the repository root to reproduce the $\nu$-free and $\nu$-fixed FSS fits reported above.
+
+**Provenance.** The fits in `analysis/poly_fss_analysis.py` are reproducible from the `GRID_15` table hardcoded at line 19. The table itself is not reproducible from this repository: it was computed from `build/poly_*.bin` measurements made by `./build/su2_poly_chi4_run` at `48b894e`, whose binary SHA was never recorded, and the `.bin` files are untracked and not present here. Several intermediate steps — the `2.296, L=32` block bootstrap, the `4,400`-config rebinning, and the $L \in \{24, 32\}$ refit — were run inline or through an external script and were never committed. So $\nu$ and $\beta_c$ are reproducible from a recorded table of measurements whose own provenance stops at a commit and a command.
