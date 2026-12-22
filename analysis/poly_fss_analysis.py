@@ -3,36 +3,26 @@
 Reproducible finite-size scaling (FSS) analysis for the Nt=4 SU(2)
 Polyakov-loop study (docs/nt4-polyakov-fss.md).
 
-Reads the 15-point (beta, L, xi_2nd/L, err) grid from the CH41 binned
-jackknife measurements and runs:
-  1. nu-free quadratic and linear FSS fits (15 points)
+Reads the (beta, L, xi_2nd_over_L, err) table from --input CSV, runs:
+  1. nu-free quadratic and linear FSS fits
   2. nu-fixed (3D Ising nu = 0.629971) linear, quadratic, and L^-omega fits
+and writes results + a run manifest JSON next to --out.
 """
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import curve_fit
 
+import provenance
+
 NU_ISING = 0.629971
 OMEGA_ISING = 0.830
-
-# 15-point grid: (beta, L, xi_2nd/L, binned_jackknife_err)
-GRID_15 = [
-    (2.290, 16, 0.485, 0.019),
-    (2.290, 24, 0.388, 0.017),
-    (2.290, 32, 0.331, 0.030),
-    (2.293, 16, 0.559, 0.010),
-    (2.293, 24, 0.465, 0.017),
-    (2.293, 32, 0.351, 0.009),
-    (2.296, 16, 0.605, 0.011),
-    (2.296, 24, 0.514, 0.016),
-    (2.296, 32, 0.484, 0.011),
-    (2.298, 16, 0.657, 0.012),
-    (2.298, 24, 0.589, 0.017),
-    (2.298, 32, 0.585, 0.012),
-    (2.300, 16, 0.699, 0.021),
-    (2.300, 24, 0.716, 0.013),
-    (2.300, 32, 0.739, 0.037),
-]
 
 
 def f_lin(X, bc, nu, c0, c1):
@@ -63,46 +53,103 @@ def f_corr_fixed(X, bc, c0, c1, d):
     return c0 + c1 * x + d * (L ** (-OMEGA_ISING))
 
 
-def main():
-    b_arr = np.array([p[0] for p in GRID_15])
-    L_arr = np.array([p[1] for p in GRID_15], dtype=float)
-    y_arr = np.array([p[2] for p in GRID_15])
-    e_arr = np.array([p[3] for p in GRID_15])
+def load_grid(csv_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    bs, Ls, ys, es = [], [], [], []
+    with csv_path.open(newline="") as f:
+        for row in csv.DictReader(f):
+            bs.append(float(row["beta"]))
+            Ls.append(float(row["L"]))
+            ys.append(float(row["xi_2nd_over_L"]))
+            es.append(float(row["err"]))
+    return np.array(bs), np.array(Ls), np.array(ys), np.array(es)
 
-    print("=== 1. nu-free FSS fits (15 points) ===")
-    for name, fn, p0 in [
-        ("Linear FSS (4 params, 11 dof)", f_lin, [2.298, 0.63, 0.60, 1.0]),
-        ("Quadratic FSS (5 params, 10 dof)", f_quad, [2.298, 0.63, 0.60, 1.0, 0.0]),
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Nt=4 Polyakov-loop FSS analysis")
+    parser.add_argument("--input", type=Path, default=Path("runs/nt4_poly_grid15.csv"))
+    parser.add_argument("--out", type=Path, default=Path("runs/nt4_poly_fss_results.json"))
+    args = parser.parse_args()
+
+    run_id = provenance.generate_ulid()
+    started_at = provenance.iso_now()
+    b_arr, L_arr, y_arr, e_arr = load_grid(args.input)
+
+    numbers: dict[str, object] = {}
+    results: dict[str, object] = {"nu_free": {}, "nu_fixed": {}}
+
+    print("=== 1. nu-free FSS fits ===")
+    for key, name, fn, p0 in [
+        ("linear", "Linear FSS (4 params, 11 dof)", f_lin, [2.298, 0.63, 0.60, 1.0]),
+        ("quadratic", "Quadratic FSS (5 params, 10 dof)", f_quad, [2.298, 0.63, 0.60, 1.0, 0.0]),
     ]:
         popt, pcov = curve_fit(
             fn, (b_arr, L_arr), y_arr, sigma=e_arr, absolute_sigma=True, p0=p0, maxfev=20000
         )
         perr = np.sqrt(np.diag(pcov))
-        corr = pcov[0, 1] / (perr[0] * perr[1])
-        chi2 = np.sum(((y_arr - fn((b_arr, L_arr), *popt)) / e_arr) ** 2)
-        dof = len(y_arr) - len(popt)
+        corr = float(pcov[0, 1] / (perr[0] * perr[1]))
+        chi2 = float(np.sum(((y_arr - fn((b_arr, L_arr), *popt)) / e_arr) ** 2))
+        dof = int(len(y_arr) - len(popt))
+        results["nu_free"][key] = {
+            "beta_c": float(popt[0]),
+            "beta_c_err": float(perr[0]),
+            "nu": float(popt[1]),
+            "nu_err": float(perr[1]),
+            "corr_beta_c_nu": corr,
+            "chi2": chi2,
+            "dof": dof,
+            "chi2_per_dof": chi2 / dof,
+        }
+        numbers[f"nu_free_{key}_nu"] = {"value": round(float(popt[1]), 4), "err": round(float(perr[1]), 4), "units": "dimensionless"}
+        numbers[f"nu_free_{key}_beta_c"] = {"value": round(float(popt[0]), 5), "err": round(float(perr[0]), 5), "units": "dimensionless"}
         print(
             f"  {name}: beta_c={popt[0]:.4f}+-{perr[0]:.4f}, "
             f"nu={popt[1]:.3f}+-{perr[1]:.3f}, corr={corr:.3f}, "
             f"chi2/dof={chi2/dof:.2f} (chi2={chi2:.2f}, dof={dof})"
         )
 
-    print("\n=== 2. nu-fixed (3D Ising nu=0.629971) FSS fits (15 points) ===")
-    for name, fn, p0 in [
-        ("Linear, fixed nu", f_lin_fixed, [2.2986, 0.60, 1.0]),
-        ("Quadratic, fixed nu", f_quad_fixed, [2.2986, 0.60, 1.0, 0.0]),
-        ("Linear + L^-omega (omega=0.830), fixed nu", f_corr_fixed, [2.2986, 0.60, 1.0, 0.0]),
+    print("\n=== 2. nu-fixed (3D Ising nu=0.629971) FSS fits ===")
+    for key, name, fn, p0 in [
+        ("linear", "Linear, fixed nu", f_lin_fixed, [2.2986, 0.60, 1.0]),
+        ("quadratic", "Quadratic, fixed nu", f_quad_fixed, [2.2986, 0.60, 1.0, 0.0]),
+        ("linear_omega", "Linear + L^-omega (omega=0.830), fixed nu", f_corr_fixed, [2.2986, 0.60, 1.0, 0.0]),
     ]:
         popt, pcov = curve_fit(
             fn, (b_arr, L_arr), y_arr, sigma=e_arr, absolute_sigma=True, p0=p0, maxfev=20000
         )
         perr = np.sqrt(np.diag(pcov))
-        chi2 = np.sum(((y_arr - fn((b_arr, L_arr), *popt)) / e_arr) ** 2)
-        dof = len(y_arr) - len(popt)
+        chi2 = float(np.sum(((y_arr - fn((b_arr, L_arr), *popt)) / e_arr) ** 2))
+        dof = int(len(y_arr) - len(popt))
+        results["nu_fixed"][key] = {
+            "beta_c": float(popt[0]),
+            "beta_c_err": float(perr[0]),
+            "chi2": chi2,
+            "dof": dof,
+            "chi2_per_dof": chi2 / dof,
+        }
+        numbers[f"nu_fixed_{key}_beta_c"] = {"value": round(float(popt[0]), 5), "err": round(float(perr[0]), 5), "units": "dimensionless"}
         print(
             f"  {name}: beta_c={popt[0]:.4f}+-{perr[0]:.4f}, "
             f"chi2/dof={chi2/dof:.2f} (chi2={chi2:.2f}, dof={dof})"
         )
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(results, indent=2) + "\n")
+
+    manifest_path = args.out.with_suffix(".manifest.json")
+    provenance.write_manifest(
+        manifest_path,
+        run_id=run_id,
+        started_at=started_at,
+        finished_at=provenance.iso_now(),
+        kind="analysis",
+        name="poly_fss_analysis.py",
+        binary_path=Path(__file__).resolve(),
+        inputs=[args.input],
+        outputs=[args.out],
+        numbers=numbers,
+        status="ok",
+    )
+    print(f"\nmanifest: {manifest_path}")
 
 
 if __name__ == "__main__":

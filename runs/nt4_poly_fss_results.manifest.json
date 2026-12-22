@@ -1,0 +1,78 @@
+{
+  "run_id": "01MAFAZKBP0MHSH27C9JAP076Y",
+  "started_at": "2026-12-22T18:57:31+02:00",
+  "finished_at": "2026-12-22T18:57:31+02:00",
+  "kind": "analysis",
+  "name": "poly_fss_analysis.py",
+  "argv": [
+    "analysis/poly_fss_analysis.py",
+    "--input",
+    "runs/nt4_poly_grid15.csv",
+    "--out",
+    "runs/nt4_poly_fss_results.json"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": {
+    "OMP_NUM_THREADS": ""
+  },
+  "git_commit": "7d037ad0b3068ce800084f8477eb250c4da319bc",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/poly_fss_analysis.py",
+    "analysis/provenance.py"
+  ],
+  "binary_path": "/home/akarta/Projects/0.WiP/lattice-gauge-bench/analysis/poly_fss_analysis.py",
+  "binary_sha256": "5268e7f4c2e28acabc0da021b4386a84863c0232180619dbce762bc3c169ea13",
+  "inputs": [
+    {
+      "path": "runs/nt4_poly_grid15.csv",
+      "sha256": "79bd011cc10cc60e67f9ca7d1b60123a977339096b4e0c54b688dad1a25bb12e",
+      "bytes": 340
+    }
+  ],
+  "outputs": [
+    {
+      "path": "runs/nt4_poly_fss_results.json",
+      "sha256": "47e73dca20edcd7ad2466b03167b4c17d79af1ad416f135d95e430247b78ccfb",
+      "bytes": 1243
+    }
+  ],
+  "numbers": {
+    "nu_free_linear_nu": {
+      "value": 0.8994,
+      "err": 0.1278,
+      "units": "dimensionless"
+    },
+    "nu_free_linear_beta_c": {
+      "value": 2.30113,
+      "err": 0.00086,
+      "units": "dimensionless"
+    },
+    "nu_free_quadratic_nu": {
+      "value": 0.5716,
+      "err": 0.0648,
+      "units": "dimensionless"
+    },
+    "nu_free_quadratic_beta_c": {
+      "value": 2.29935,
+      "err": 0.00037,
+      "units": "dimensionless"
+    },
+    "nu_fixed_linear_beta_c": {
+      "value": 2.29959,
+      "err": 0.00031,
+      "units": "dimensionless"
+    },
+    "nu_fixed_quadratic_beta_c": {
+      "value": 2.29963,
+      "err": 0.00026,
+      "units": "dimensionless"
+    },
+    "nu_fixed_linear_omega_beta_c": {
+      "value": 2.29929,
+      "err": 0.00132,
+      "units": "dimensionless"
+    }
+  },
+  "status": "ok"
+}
