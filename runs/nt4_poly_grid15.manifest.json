@@ -1,0 +1,34 @@
+{
+  "kind": "transcription",
+  "status": "recorded",
+  "name": "nt4_poly_grid15.csv",
+  "recorded_at": "2026-12-22T18:58:56+02:00",
+  "source_commit": "48b894e",
+  "source_binary": "./build/su2_poly_chi4_run",
+  "binary_sha256": null,
+  "note": "Binary SHA-256 was never recorded and build/poly_*.bin files are untracked; values transcribed from binned jackknife (>=10*tau_int) outputs.",
+  "outputs": [
+    {
+      "path": "runs/nt4_poly_grid15.csv",
+      "sha256": "79bd011cc10cc60e67f9ca7d1b60123a977339096b4e0c54b688dad1a25bb12e",
+      "bytes": 340
+    }
+  ],
+  "row_sources": {
+    "2.290_16": "build/poly_2.29_16_4.bin",
+    "2.290_24": "build/poly_2.29_24_4.bin",
+    "2.290_32": "build/poly_2.29_32_4.bin",
+    "2.293_16": "build/poly_2.293_16_4.bin",
+    "2.293_24": "build/poly_2.293_24_4.bin",
+    "2.293_32": "build/poly_2.293_32_4_24k.bin",
+    "2.296_16": "build/poly_2.296_16_4.bin",
+    "2.296_24": "build/poly_2.296_24_4.bin",
+    "2.296_32": "build/poly_2.296_32_4_24k.bin + build/poly_2.296_32_4_24k_b.bin (4400-config bins, no straddle)",
+    "2.298_16": "build/poly_2.298_16_4.bin",
+    "2.298_24": "build/poly_2.298_24_4.bin",
+    "2.298_32": "build/poly_2.298_32_4_24k.bin + build/poly_2.298_32_4_24k_b.bin (inverse-variance weighted mean)",
+    "2.300_16": "build/poly_2.30_16_4.bin",
+    "2.300_24": "build/poly_2.30_24_4_40k.bin",
+    "2.300_32": "build/poly_2.30_32_4_6k.bin"
+  }
+}
