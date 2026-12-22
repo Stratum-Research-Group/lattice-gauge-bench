@@ -752,7 +752,7 @@ void su2_measure_spatial_screening_ops(const SU2Field32 *f, double alpha_ape, SU
             int b_a1 = lvl * SU2_N_A1_SHAPES_PER_LEVEL;
             int b_e  = lvl * SU2_N_E_SHAPES_PER_LEVEL;
             ops->a1_ops[(b_a1 + 0) * Lz + z] = w11_xy;
-            ops->a1_ops[(b_a1 + 1) * Lz + z] = 0.5 * (w11_tx + w11_ty);
+            ops->a1_ops[(b_a1 + 1) * Lz + z] = 0.0; /* slot 1 reserved for 1x2 spatial rectangle */
             ops->e1_ops[(b_e + 0) * Lz + z]  = w11_tx - w11_ty;
         }
     }
