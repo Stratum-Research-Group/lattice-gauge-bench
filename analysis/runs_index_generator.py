@@ -5,9 +5,9 @@ Why: a hand-maintained index drifts from the files it describes. The records are
 the source of truth; the table is a view of them.
 
 Usage:
-    python3 analysis/generate_runs_index.py                # writes runs/INDEX.md
-    python3 analysis/generate_runs_index.py --stdout       # print, do not write
-    python3 analysis/generate_runs_index.py --runs-dir runs --out runs/INDEX.md
+    python3 analysis/runs_index_generator.py                # writes runs/INDEX.md
+    python3 analysis/runs_index_generator.py --stdout       # print, do not write
+    python3 analysis/runs_index_generator.py --runs-dir runs --out runs/INDEX.md
 
 Reproducible column
 -------------------
@@ -146,9 +146,9 @@ def main(argv=None):
     rows.sort(key=lambda r: (r["date"], r["name"]))
 
     out = ["# Run Records Index", "",
-           "Generated from the JSON records in `runs/` by "
-           "`analysis/generate_runs_index.py`. Do not edit by hand; rerun the "
-           "generator after adding a record.", "",
+           f"Generated from the JSON records in `runs/` by "
+           f"`analysis/{os.path.basename(__file__)}`. Do not edit by hand; rerun "
+           f"the generator after adding a record.", "",
            f"{len(rows)} records. `Reproducible` is `true` only where the run has "
            "been re-executed from a clean checkout and matched; the reasons a "
            "record cannot be rerun are in Notes.", "",
