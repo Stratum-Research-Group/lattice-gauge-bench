@@ -31,7 +31,7 @@ Difference: `-0.093 ± 0.168`. Both are consistent with each other and with Mich
 
 ### Reproducing the four fits
 
-The four `meas_v2` numbers above were originally produced by an inline 2-state GLS script on the folded trace correlator (not `blocked_covariance_fit.py`, which fits the GEVP-projected correlator starting at `t_min >= 1`). They are reproduced by the reconstructed script `analysis/trace_2state_gls.py`:
+The four `meas_v2` numbers above were originally produced by an inline 2-state GLS script on the folded trace correlator (not `blocked_covariance_fit.py`, which fits the GEVP-projected correlator starting at `t_min >= 1`). They have been verified to four decimal places by the reconstructed script `analysis/trace_2state_gls.py`:
 
 ```bash
 python3 analysis/trace_2state_gls.py --bin-glob 'build/su2_gate06_runs/meas_v2_2509_20x22_c*_n500_s2.bin' --channel a1pp --n-blocks 40 --t-max 6

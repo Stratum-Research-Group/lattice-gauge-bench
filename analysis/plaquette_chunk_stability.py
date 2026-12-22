@@ -3,7 +3,9 @@
 
 import argparse
 import glob
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 from analysis.su2_spectroscopy import load_su2_meas_bin
 
