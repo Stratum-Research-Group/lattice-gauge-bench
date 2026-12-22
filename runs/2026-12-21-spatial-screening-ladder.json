@@ -1,0 +1,23 @@
+{
+  "run_id": "2026-12-21-spatial-screening-ladder",
+  "started_at": "2026-12-21T17:51:52+02:00",
+  "finished_at": "2026-12-21T23:37:02+02:00",
+  "kind": "simulation+analysis",
+  "name": "spatial-screening-ladder",
+  "argv": ["OMP_NUM_THREADS=4", "./build/su2_run", "8", "26", "<beta>", "4", "500", "2000", "3", "3", "8", "15", "0.5", "<seed>", "build/su2_screening_<beta>_8x26.bin", "--spatial-screening"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": {"OMP_NUM_THREADS": "4"},
+  "git_commit": "4ae9779",
+  "git_dirty": true,
+  "git_dirty_paths": ["src/su2/su2_measure.c", "src/su2/su2_run.c"],
+  "binary_path": "build/su2_run",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": ["build/su2_screening_2538_8x26.bin", "build/su2_screening_2575_8x26.bin", "build/su2_screening_2630_8x26.bin", "build/su2_screening_2725_8x26.bin", "build/su2_screening_2860_8x26.bin"],
+  "numbers": {},
+  "status": "INVALIDATED",
+  "record": {
+    "source": "chat transcript",
+    "missing": "binary_sha256 not recorded; intermediate dirty builds; fits were pinned at x0=0.40 before UNCONSTRAINED guard"
+  }
+}

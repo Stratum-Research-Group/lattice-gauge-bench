@@ -1,0 +1,32 @@
+{
+  "run_id": "2026-12-20-spectral-blind-map",
+  "started_at": "2026-12-20T21:40:00+02:00",
+  "finished_at": "2026-12-20T21:40:30+02:00",
+  "kind": "analysis",
+  "name": "spectral-blind-map",
+  "argv": ["python3", "analysis/spectral_blind_inject.py", "&&", "python3", "analysis/spectral_invert.py", "&&", "python3", "analysis/spectral_score.py"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894e",
+  "git_dirty": true,
+  "git_dirty_paths": ["analysis/spectral_blind_inject.py", "analysis/spectral_invert.py", "analysis/spectral_score.py", "configs/SPECTRAL_RESOLUTION_PROTOCOL.md"],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {"path": "build/su2_diag_2509_20x26_extra.bin", "sha256": "12f2ee480be33ac0f5e5e9c0225d4b98cf4be53dcb404b5433a21145308563a3"}
+  ],
+  "outputs": ["out/spectral_blind/correlators.json", "out/spectral_blind/truth.json", "out/spectral_blind/reconstructions.json", "out/spectral_blind/scorecard.json"],
+  "numbers": {
+    "ctrl_1state_Lt20_16k_tikhonov_fp": 0.28,
+    "ctrl_1state_Lt20_16k_bg_fp": 0.04,
+    "2state_gap2.0_eq_Lt20_30k_tikhonov_bimodal": 0.76,
+    "2state_gap2.0_eq_Lt20_30k_tikhonov_acc": 0.20,
+    "2state_gap1.5_Nt8_30k_tikhonov_bimodal": 0.04,
+    "2state_gap2.0_eq_Nt8_30k_tikhonov_bimodal": 0.00
+  },
+  "status": "PASS",
+  "record": {
+    "source": "chat transcript + out/spectral_blind/scorecard.json",
+    "missing": "exact wall-clock timestamps and env not recorded"
+  }
+}

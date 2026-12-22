@@ -1,0 +1,38 @@
+{
+  "run_id": "2026-12-20-blocked-cov-2600",
+  "started_at": "2026-12-20T22:02:22+02:00",
+  "finished_at": "2026-12-20T22:08:00+02:00",
+  "kind": "analysis",
+  "name": "blocked-cov-2600",
+  "argv": ["python3", "analysis/blocked_covariance_fit.py", "--bin-glob", "build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin", "--channel", "torelon", "--states", "1", "--block-size", "20", "--t-min-scan", "4,5,6,7,8"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894e",
+  "git_dirty": true,
+  "git_dirty_paths": ["analysis/blocked_covariance_fit.py"],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {"path": "build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin", "sha256": null},
+    {"path": "build/su2_gate06_runs/meas_v2_2600_30x36_c*_n500_s3.bin", "sha256": null}
+  ],
+  "outputs": ["runs/blocked_covariance_2.600_Lt30_L30_torelon.json", "runs/blocked_covariance_2.600_Lt30_L36_torelon.json"],
+  "numbers": {
+    "30^4_tmin4_a_sqrt_sigma": 0.13454,
+    "30^4_tmin4_a_sqrt_sigma_se": 0.00138,
+    "30^4_tmin4_chi2_dof": 1.48,
+    "30x36^3_tmin4_a_sqrt_sigma": 0.13267,
+    "30x36^3_tmin4_a_sqrt_sigma_se": 0.00202,
+    "30x36^3_tmin4_chi2_dof": 0.60,
+    "combined_a_sqrt_sigma": 0.13394,
+    "combined_a_sqrt_sigma_se": 0.00114,
+    "2state_tmin3_am1": 14.50,
+    "2state_tmin3_am1_se": 1.66,
+    "2state_tmin3_ground_state_share": 0.9960
+  },
+  "status": "PASS",
+  "record": {
+    "source": "chat transcript + RESULTS.md",
+    "missing": "per-chunk sha256s of the 52 .bin files not recorded in this manifest"
+  }
+}

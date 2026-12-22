@@ -1,0 +1,36 @@
+{
+  "run_id": "2026-12-20-diag-drainage-2600",
+  "started_at": "2026-12-20T21:42:00+02:00",
+  "finished_at": "2026-12-20T21:43:30+02:00",
+  "kind": "analysis",
+  "name": "diag-drainage-2600",
+  "argv": ["python3", "analysis/reconstructed_diag_drainage_2600.py"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894e",
+  "git_dirty": true,
+  "git_dirty_paths": null,
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {"path": "runs/su2_gate06.json", "sha256": "ec6e92d5616a5329e9c399bc55ab7143a814ee348122dc7f0c1fc415098cb913"}
+  ],
+  "outputs": [],
+  "numbers": {
+    "30^4_E0": 0.51003,
+    "30^4_E0_se": 0.00768,
+    "30^4_a_sqrt_sigma_ng": 0.13264,
+    "30^4_a_sqrt_sigma_ng_se": 0.00096,
+    "30x36^3_E0": 0.60822,
+    "30x36^3_E0_se": 0.01108,
+    "30x36^3_a_sqrt_sigma_ng": 0.13154,
+    "30x36^3_a_sqrt_sigma_ng_se": 0.00117,
+    "vol_diff": 0.00110,
+    "vol_diff_se": 0.00151
+  },
+  "status": "SUPERSEDED",
+  "record": {
+    "source": "chat transcript (reconstructed script in analysis/reconstructed_diag_drainage_2600.py)",
+    "missing": "original inline python3 -c command not saved; superseded by blocked-cov fit"
+  }
+}

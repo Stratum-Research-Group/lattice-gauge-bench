@@ -1,0 +1,31 @@
+{
+  "run_id": "2026-12-22-autocorrelation-tau-int",
+  "started_at": "2026-12-22T18:31:40+02:00",
+  "finished_at": "2026-12-22T18:31:45+02:00",
+  "kind": "analysis",
+  "name": "autocorrelation-tau-int",
+  "argv": ["python3", "analysis/autocorrelation_tau_int.py", "--bin-glob", "build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin", "--channel", "a1pp"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "eb9c605",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {"path": "build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin", "sha256": null}
+  ],
+  "outputs": [],
+  "numbers": {
+    "median_tau_int": 2.068,
+    "max_tau_int": 2.069,
+    "N_eff_min": 3141,
+    "N_eff_max": 3147,
+    "N_total": 13000
+  },
+  "status": "PASS",
+  "record": {
+    "source": "chat transcript",
+    "missing": "per-chunk sha256s not recorded in this manifest"
+  }
+}

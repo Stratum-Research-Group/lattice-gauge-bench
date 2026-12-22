@@ -1,0 +1,30 @@
+{
+  "run_id": "2026-12-22-spatial-screening-2ab80b4",
+  "started_at": "2026-12-22T08:20:00+02:00",
+  "finished_at": "2026-12-22T08:51:06+02:00",
+  "kind": "simulation+analysis",
+  "name": "spatial-screening-2ab80b4",
+  "argv": ["OMP_NUM_THREADS=4", "./build/su2_run", "8", "26", "2.538", "4", "500", "2000", "3", "3", "8", "15", "0.5", "25380826", "build/su2_screening_2538_8x26_2ab80b4.bin", "--spatial-screening"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": {"OMP_NUM_THREADS": "4"},
+  "git_commit": "2ab80b4",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "binary_path": "build/su2_run",
+  "binary_sha256": null,
+  "inputs": [
+    {"path": "build/su2_screening_2538_8x26_2ab80b4.bin", "sha256": "d0693511e85d3e8c4de8f1c806f1e54ac2a4d0a4aa6d25a2cec102a23fdddb09"}
+  ],
+  "outputs": ["build/su2_screening_2538_8x26_2ab80b4.bin"],
+  "numbers": {
+    "gevp_3x3_P0": 1.0,
+    "gevp_3x3_P0_se": 0.6931,
+    "gevp_3x3_P1": 0.0302,
+    "gevp_3x3_P1_se": 0.6921
+  },
+  "status": "UNCONSTRAINED",
+  "record": {
+    "source": "chat transcript + analysis/spatial_screening_fit.py + analysis/reconstructed_gevp_screening.py",
+    "missing": "binary_sha256 not recorded; all 12 fit rows UNCONSTRAINED"
+  }
+}

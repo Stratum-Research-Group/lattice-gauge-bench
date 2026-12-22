@@ -1,0 +1,34 @@
+{
+  "run_id": "2026-12-21-stage-a-map",
+  "started_at": "2026-12-21T08:20:00+02:00",
+  "finished_at": "2026-12-21T15:00:48+02:00",
+  "kind": "analysis",
+  "name": "stage-a-map",
+  "argv": ["python3", "analysis/stage_a_map.py"],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "649adda",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {"path": "configs/stage_a.json", "sha256": "4ca0902f8af4674a0e0ccebbeca897913bd2b4e381ff6d0d45e16323d592057c"},
+    {"path": "build/su2_diag_2509_20x26_extra.bin", "sha256": "12f2ee480be33ac0f5e5e9c0225d4b98cf4be53dcb404b5433a21145308563a3"}
+  ],
+  "outputs": ["runs/stage_a_map.json"],
+  "numbers": {
+    "gate_A1_noiseless_pos_rel_err": 0.000432,
+    "mem_pw0.3_fp_rate": 0.000,
+    "mem_pw0.3_2509_R0.30_rec": 0.605,
+    "mem_pw0.3_2509_R0.45_rec": 0.045,
+    "mem_pw0.3_2509_R0.60_rec": 0.295,
+    "mem_pw0.1_2509_R0.60_rec": 1.000,
+    "mem_pw1.0_2509_R0.60_rec": 0.000
+  },
+  "status": "NEGATIVE_RESULT",
+  "record": {
+    "source": "chat transcript + RESULTS.md Section 5 + runs/stage_a_map.json",
+    "missing": "inline MEM S2 recovery script was not saved to a file"
+  }
+}
