@@ -318,7 +318,7 @@ def analyse(P_full: np.ndarray, P_jk: np.ndarray, Lt: int, L: int, t_min_scan, t
             "fit_at_parameter_bound": bool(m0 >= 2.0e4 or m1 >= 2.0e4 or A0 >= 1e20 or A1 >= 1e20),
             # a mass that has collapsed toward zero is a failed fit, not a light state
             "ground_state_share": share0,
-            "fit_collapsed": bool(m0 <= 1e-3 or share0 < 0.05 or (states == 2 and m1 <= m0 + 1e-3)),
+            "fit_collapsed": bool(m0 <= 1e-3 or share0 < 0.05 or (states == 2 and m1 <= m0 + 1e-3) or not math.isfinite(m0_se)),
             "states": int(states),
             "sqrt_chi2_per_dof": float(math.sqrt(max(chi2 / dof, 0.0))) if dof > 0 else None,
             "a_Ew": float(m0),
