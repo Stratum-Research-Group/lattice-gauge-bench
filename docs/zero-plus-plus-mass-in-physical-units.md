@@ -71,3 +71,7 @@ The two $\beta = 2.600$ volumes agree to `0.37σ`, and the torelon step from `L 
 - **`3.71 ± 0.12`** ($m/\sqrt{\sigma}$ at `2.509`): Built on the superseded `0.6617`.
 - **`σ = 0.02365`** (two-volume fit at `2.509`): Predicts $E_{\text{tor}}(22) = 0.4727$ against `0.6600` measured (`11σ` failure of its own anchor).
 - **`3.78 ± 0.06`** ($m/\sqrt{\sigma}$ at `2.600`): Unscaled weighted mean over two values differing by `2.17σ` ($\chi^2/\text{dof} = 4.72$).
+
+## Provenance
+
+The gate06 record these numbers come from was written from a tree that was dirty at `6de58c8`. `src/su2/su2_measure.c` differs from that commit by 338 insertions and 52 deletions, `src/su2/su2_measure.h` by 11 lines, and `src/su2/su2_quat.c` by 111 lines, including the Teper blocking and APE smearing schedule for `a1pp` and `torelon` and the D-generalisation of the heat-bath update. The gauge configurations were not persisted, only the measurement output. These numbers are therefore recorded measurements, not results reproducible from this repository at any commit; reproducing them requires a fresh run at `HEAD`.

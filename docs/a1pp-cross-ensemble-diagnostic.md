@@ -45,3 +45,9 @@ Running `analysis/autocorrelation_tau_int.py` on the `30^4` bin glob gives `26` 
 `gate06` still flags `2.600_30^4` on both channels—the $a\sqrt{\sigma}$ match at `3.51σ` (and in `failed_criteria`) and the $a m_0$ match at `1.96σ`—while `30x36^3` passes both at `2.06` and `0.33`.
 
 The plaquette and $\tau_{\text{int}}$ checks rule out a thermal or chunk-level cause, not an analysis-level one. This remains the one recorded discrepancy sitting under the quoted numbers.
+
+## Provenance
+
+The gate06 record these numbers come from was written from a tree that was dirty at `6de58c8`. `src/su2/su2_measure.c` differs from that commit by 338 insertions and 52 deletions, `src/su2/su2_measure.h` by 11 lines, and `src/su2/su2_quat.c` by 111 lines, including the Teper blocking and APE smearing schedule for `a1pp` and `torelon` and the D-generalisation of the heat-bath update. The gauge configurations were not persisted, only the measurement output. These numbers are therefore recorded measurements, not results reproducible from this repository at any commit; reproducing them requires a fresh run at `HEAD`.
+
+The `30^4` flag cannot be resolved by re-measurement for the same reason. It may be a blocking artefact rather than a property of the ensemble, because the only box that passes both match criteria, `30x36^3`, is the only one whose `L` is divisible by 4 and therefore the only one that avoids the span fallback that changed. That is a hypothesis and not a finding, and superseding it needs a fresh run at `HEAD`.
