@@ -1,0 +1,100 @@
+{
+  "run_id": "2026-12-21-blocked-cov-2509-20x26-a1pp-1s",
+  "started_at": "2026-12-21T09:08:30+02:00",
+  "finished_at": null,
+  "kind": "analysis",
+  "name": "blocked-cov-2509-20x26-a1pp-1s",
+  "argv": [
+    "python3",
+    "analysis/blocked_covariance_fit.py",
+    "--bin-glob",
+    "build/su2_gate06_runs/meas_2509_20x26_c*_n500_s2.bin",
+    "--channel",
+    "a1pp",
+    "--states",
+    "1",
+    "--block-size",
+    "20",
+    "--t-min-scan",
+    "1,2,3,4,5,6",
+    "--out",
+    "/tmp/review_2509_20x26_a1pp_1s.json"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "RESULTS.md",
+    "analysis/su2_gate04_05_runner.py",
+    "analysis/su2_spectroscopy.py",
+    "analysis/blocked_covariance_fit.py"
+  ],
+  "binary_path": "analysis/blocked_covariance_fit.py",
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c0_n500_s2.bin",
+      "sha256": "ed55dc7e9e0ceba93995cb9252547494f2f53415701c70a625554fa31e51964d"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c10_n500_s2.bin",
+      "sha256": "6a1176950d24b1a5c8ecc9cf4acbce1287b237104f02c49ab60881b9b32497a0"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c11_n500_s2.bin",
+      "sha256": "d5d8ca003816408fa9dbbc35b38b8bf15d95b83ecfa1a80f6f4a9cdd3a767329"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c1_n500_s2.bin",
+      "sha256": "bfa7295fb4ed8f2c786b358cb0b05f937df08f2e5eb263727927b6f78ead1fbe"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c2_n500_s2.bin",
+      "sha256": "8929e59570a728212a9d41a94ac79fdbaf5f3e4d65721a9a5909bcbf8ac8c1e5"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c3_n500_s2.bin",
+      "sha256": "43f9fec7e2b2f1e254071d53b18d81994a681cb5bfb74ef3d48e3e287f491812"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c4_n500_s2.bin",
+      "sha256": "075f667203afafdb7a67b76dcb4e81a5adee441e10d3b5235eb4967d03264266"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c5_n500_s2.bin",
+      "sha256": "f40e424bd938fe19e0fbf90b112f3f54a874ea7f4fa9adfa33c5eb78b26779ec"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c6_n500_s2.bin",
+      "sha256": "2b9aefce653f0173b296eec99389e0d3428c909bf385a5e45e059a8345e6b776"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c7_n500_s2.bin",
+      "sha256": "6771ff311150407a57df7987d679b657e2531b7b9daf4b1e9084478b492f56fe"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c8_n500_s2.bin",
+      "sha256": "c402397acc94efbaf146fae40e052ce530c7e0aed6df682881309e7daa7e46c4"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c9_n500_s2.bin",
+      "sha256": "58bb2881f6947716be60c1a4fc5037b44d1284dd8e1c96c0e5b092c7adf19cf4"
+    }
+  ],
+  "outputs": [
+    "/tmp/review_2509_20x26_a1pp_1s.json"
+  ],
+  "numbers": {
+    "t_min_2_a_Ew": 0.6912,
+    "t_min_2_a_Ew_se": 0.0197,
+    "t_min_3_a_Ew": 0.81,
+    "t_min_3_a_Ew_se": 0.0526
+  },
+  "status": "completed",
+  "reproducible": false,
+  "record": {
+    "source": "chat transcript",
+    "missing": "finished_at, env, script sha256; output in /tmp"
+  }
+}

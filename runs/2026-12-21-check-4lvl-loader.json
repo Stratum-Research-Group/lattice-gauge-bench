@@ -1,0 +1,36 @@
+{
+  "run_id": "2026-12-21-check-4lvl-loader",
+  "started_at": "2026-12-21T09:19:10+02:00",
+  "finished_at": null,
+  "kind": "smoke-test",
+  "name": "check-4lvl-loader",
+  "argv": [
+    "python3",
+    "analysis/check_4lvl_loader.py"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/su2_gate06_runner.py"
+  ],
+  "binary_path": "analysis/check_4lvl_loader.py",
+  "binary_sha256": "c036bab2c13ecb7d27a831d8b191339ba236ed7b8c3fb1f8749406ae4758c779",
+  "inputs": [
+    {
+      "path": "/tmp/test_4lvl.bin",
+      "sha256": "fc2b81b4c6dc20e86282ddb524547c3b2bdea138925d5838ff385663d82f1e90"
+    }
+  ],
+  "outputs": [],
+  "numbers": {
+    "n_smear_levels": 4
+  },
+  "status": "completed",
+  "reproducible": false,
+  "record": {
+    "source": "chat transcript (originally inline; saved as analysis/check_4lvl_loader.py)",
+    "missing": "finished_at, env"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "run_id": "2026-12-21-blocked-cov-2600-30x36-torelon-1s",
+  "started_at": "2026-12-21T08:48:38+02:00",
+  "finished_at": null,
+  "kind": "analysis",
+  "name": "blocked-cov-2600-30x36-torelon-1s",
+  "argv": [
+    "python3",
+    "analysis/blocked_covariance_fit.py",
+    "--bin-glob",
+    "build/su2_gate06_runs/meas_v2_2600_30x36_c*_n500_s3.bin",
+    "--channel",
+    "torelon",
+    "--states",
+    "1",
+    "--block-size",
+    "20",
+    "--t-min-scan",
+    "1,2,3,4,5,6",
+    "--out",
+    "/tmp/review_30x36_torelon.json"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "RESULTS.md",
+    "analysis/su2_gate04_05_runner.py",
+    "analysis/su2_spectroscopy.py",
+    "analysis/blocked_covariance_fit.py"
+  ],
+  "binary_path": "analysis/blocked_covariance_fit.py",
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c0_n500_s3.bin",
+      "sha256": "591eeb2cfa6eabca4e8ced4ea0a409e7a368634f5b0f6f2554fb7eed49ac7748"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c10_n500_s3.bin",
+      "sha256": "72dfa9abb8fa729e322131e3399a75ca31e78ae59bc926186e424172bfafc90d"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c11_n500_s3.bin",
+      "sha256": "3840148209e76683fbba287cd9ea11be3dd7293b63692891c11aaeb387a4720d"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c12_n500_s3.bin",
+      "sha256": "64aa40cf63d0c7124ae909a86e22972909b62a5d33043c91893ea0002479134f"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c13_n500_s3.bin",
+      "sha256": "77ffc0cdfc80952bf2046ab9db46fb228c382f3902b7281ccce184a33c96b36c"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c14_n500_s3.bin",
+      "sha256": "8ff2a6950e26b404890e3a759a9d0be3546db1d01c4d1808ccd5bf302e09cd91"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c15_n500_s3.bin",
+      "sha256": "b0d1110c24793d8f434eacd5708edc0516503a3c09e3df4ae09cf479b289e1ee"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c16_n500_s3.bin",
+      "sha256": "1e35e1d93be59f8ae040efff4c083f08ff7851e9150760362603686510becf4e"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c17_n500_s3.bin",
+      "sha256": "00161d905953ec4af3759ddd500f3d063c1a75cfb058bf4f6b79a2d9e484e1aa"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c18_n500_s3.bin",
+      "sha256": "52e4dfd66f1c1fa22fd010bacbb70dda438de81bd7a85560c54b710c9e02520b"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c19_n500_s3.bin",
+      "sha256": "6fa743c8bb3f8806138f87b59ae567409b445703bba33123971eb09a751f56a8"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c1_n500_s3.bin",
+      "sha256": "d23a440e7dde48e82abc5134c80bd9d55145643b4f82e895b774d9c15fb5bf8e"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c20_n500_s3.bin",
+      "sha256": "0fd67d28561c5c7386b53ad024a73e94e933f93f8074038be411a019ea7c0f84"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c21_n500_s3.bin",
+      "sha256": "e6f4e3080d5d352e667f54d3c6afbe9e778bffe4cbaf17582e15c864560bdba1"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c22_n500_s3.bin",
+      "sha256": "df12ed4d324db9d063b80fdddc85ed5d677d4b3d026d0df058296d5add5ab37a"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c23_n500_s3.bin",
+      "sha256": "db90a92604ca9478e34036c15a06230414b13771d501f49521c0066dac2f8195"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c24_n500_s3.bin",
+      "sha256": "a909b5d37f082ecd047c67ec718b923df8e5c07fcf6ab6f209645872eaa07224"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c25_n500_s3.bin",
+      "sha256": "d8055bf1accfd71f2212d9fc075169a9f6305fbb7010704c579e2f9da6c5094d"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c2_n500_s3.bin",
+      "sha256": "ab24101fc3c31cc8c8771ddb8ca859148be2d717f711710310b6a6fdbb0937cf"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c3_n500_s3.bin",
+      "sha256": "fbf186a000024af47eebf6911dfca5a7a691d4f96dd41ee2d378664d80ce4af1"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c4_n500_s3.bin",
+      "sha256": "b4df5fe5d2beb25be9b82d8ee0f304be384a5582c7d99065a165f4836ccb4c3d"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c5_n500_s3.bin",
+      "sha256": "3b2e101703449cd6d0deb0f53d03e97e9bf5b55e57c7bfe0ab18098b76985306"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c6_n500_s3.bin",
+      "sha256": "21e8018475e6a310e12c754580487071d9b8ff032637a88b356cd7271d4007e6"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c7_n500_s3.bin",
+      "sha256": "ddb0ea2078df32741345cd2b5f04b51924e698fda67ae17bc4cbfa69c80ccad1"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c8_n500_s3.bin",
+      "sha256": "75abebaf0927417cf6d92be4e692ec02c39424b7fea54ba27330653f26122b96"
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c9_n500_s3.bin",
+      "sha256": "8f9ce2408b6460159c39f60a85419169812aaa675fc866853675cc60d4421d31"
+    }
+  ],
+  "outputs": [
+    "/tmp/review_30x36_torelon.json"
+  ],
+  "numbers": {
+    "t_min_4_a_Ew": 0.6039,
+    "t_min_4_a_Ew_se": 0.0193,
+    "t_min_4_a_sqrt_sigma_ng": 0.13267,
+    "t_min_4_a_sqrt_sigma_ng_se": 0.00202,
+    "t_min_5_a_Ew": 0.5877,
+    "t_min_5_a_Ew_se": 0.0307
+  },
+  "status": "completed",
+  "reproducible": false,
+  "record": {
+    "source": "chat transcript",
+    "missing": "exact finished_at, env, and script sha256 at run time; output in /tmp"
+  }
+}

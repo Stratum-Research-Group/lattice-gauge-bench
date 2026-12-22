@@ -6,7 +6,7 @@
 
 /* Binary measurement format (SU2M v1):
  * Header:
- *   char magic[8] = "SU2MV001";
+ *   char magic[8] = "SU2MV002";
  *   int32_t Lt, L, n_meas, meas_stride, burn_in, n_or;
  *   int32_t smear_steps[3];
  *   double beta, alpha_ape;

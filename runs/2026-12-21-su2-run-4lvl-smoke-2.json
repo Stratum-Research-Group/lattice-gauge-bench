@@ -1,0 +1,54 @@
+{
+  "run_id": "2026-12-21-su2-run-4lvl-smoke-2",
+  "started_at": "2026-12-21T09:17:20+02:00",
+  "finished_at": "2026-12-21T07:17:36Z",
+  "kind": "smoke-test",
+  "name": "su2-run-4lvl-smoke-2",
+  "argv": [
+    "./build/su2_run",
+    "12",
+    "22",
+    "2.509",
+    "1",
+    "1",
+    "1",
+    "2",
+    "4",
+    "10",
+    "20",
+    "0.5",
+    "12345",
+    "/tmp/test_4lvl.bin"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "src/su2/su2_measure.h",
+    "src/su2/su2_measure.c",
+    "src/su2/su2_run.c"
+  ],
+  "binary_path": "build/su2_run",
+  "binary_sha256": "271095477fc1f298bafe4273966c0146051d41d195728584459637b4fbcca6e5",
+  "inputs": [
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x22_c0_n500_s2.bin",
+      "sha256": "b2623bb64a69120e26e57a270313fa07e6cc435c5d36373a5bb8e12d7b2c560c"
+    }
+  ],
+  "outputs": [
+    "/tmp/test_4lvl.bin"
+  ],
+  "numbers": {
+    "plaq": 0.662673,
+    "n_smear_levels_4lvl": 4,
+    "n_smear_levels_3lvl": 3
+  },
+  "status": "completed",
+  "reproducible": false,
+  "record": {
+    "source": "chat transcript (task-157)",
+    "missing": "env; output in /tmp"
+  }
+}

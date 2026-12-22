@@ -1,0 +1,37 @@
+{
+  "run_id": "2026-12-21-su2-2600-30x30-l4-110k-c500",
+  "started_at": "2026-12-21T09:20:30+02:00",
+  "finished_at": "2026-12-21T14:20:23Z",
+  "kind": "generation",
+  "name": "su2-2600-30x30-l4-110k-c500",
+  "argv": [
+    "python3",
+    "-c",
+    "ensure_run_chunked('2600_30x30', 30, 30, 2.600, 4, 2000, 110000, 3, 0x2600303000, chunk_meas=500, min_avail_gib=6.0, reuse=True, n_smear_levels=4)"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/su2_gate06_runner.py",
+    "src/su2/su2_measure.h",
+    "src/su2/su2_measure.c",
+    "src/su2/su2_run.c"
+  ],
+  "binary_path": "build/su2_run",
+  "binary_sha256": "271095477fc1f298bafe4273966c0146051d41d195728584459637b4fbcca6e5",
+  "inputs": [],
+  "outputs": [
+    "build/su2_gate06_runs/meas_v2_2600_30x30_l4_c1_n500_s3.bin (deleted)"
+  ],
+  "numbers": {
+    "chunk1_plaq": 0.6699886
+  },
+  "status": "cancelled",
+  "reproducible": false,
+  "record": {
+    "source": "chat transcript (task-187)",
+    "missing": "env; cancelled after chunk 1 and stale file deleted"
+  }
+}
