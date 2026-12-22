@@ -29,6 +29,15 @@ Difference: `-0.093 ± 0.168`. Both are consistent with each other and with Mich
 | `2.600` `L=30` | `13000` | `0.5272 ± 0.0118` |
 | `2.600` `L=36` | `13000` | `0.4920 ± 0.0111` |
 
+### Reproducing the four fits
+
+```bash
+python3 analysis/blocked_covariance_fit.py --bin-glob 'build/su2_gate06_runs/meas_v2_2509_20x22_c*_n500_s2.bin' --channel a1pp --states 2 --n-blocks 40 --t0 0 --t-max 6
+python3 analysis/blocked_covariance_fit.py --bin-glob 'build/su2_gate06_runs/meas_v2_2509_20x26_c*_n500_s2.bin' --channel a1pp --states 2 --n-blocks 40 --t0 0 --t-max 6
+python3 analysis/blocked_covariance_fit.py --bin-glob 'build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin' --channel a1pp --states 2 --n-blocks 40 --t0 0 --t-max 6
+python3 analysis/blocked_covariance_fit.py --bin-glob 'build/su2_gate06_runs/meas_v2_2600_30x36_c*_n500_s3.bin' --channel a1pp --states 2 --n-blocks 40 --t0 0 --t-max 6
+```
+
 ---
 
 ## String Tension (Lüscher Coefficient Fixed at $c = 1$)
