@@ -1,0 +1,41 @@
+{
+  "run_id": "2026-12-21-gate-a9-diag",
+  "started_at": "2026-12-21T19:41:45+02:00",
+  "finished_at": null,
+  "kind": "analysis",
+  "name": "gate_a9_diag",
+  "argv": [
+    "python3",
+    "analysis/gate_a9_diag.py"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/stage_a_map.py"
+  ],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/su2_stage_a_ii_pilot_2538_8x26.bin",
+      "sha256": "4178c606f8a0724481737f2443aa4dc787f88f212997396bd033068356789292"
+    }
+  ],
+  "outputs": [
+    "runs/stage_a_ii_pilot.json"
+  ],
+  "numbers": {
+    "rec_all_delta": 0.0,
+    "mean_peaks": 1.0,
+    "mean_chi2": 0.0,
+    "mean_w0_min": 0.595,
+    "mean_w0_max": 0.633
+  },
+  "status": "STOP",
+  "record": {
+    "source": "build artefact + chat transcript",
+    "missing": "Originally inline python3 -c (saved as analysis/gate_a9_diag.py); ran on dirty tree 48b894e; env not recorded."
+  }
+}

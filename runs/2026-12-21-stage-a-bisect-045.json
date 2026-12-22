@@ -1,0 +1,40 @@
+{
+  "run_id": "2026-12-21-stage-a-bisect-045",
+  "started_at": "2026-12-21T16:16:48+02:00",
+  "finished_at": null,
+  "kind": "analysis",
+  "name": "stage_a_bisect_045",
+  "argv": [
+    "python3",
+    "analysis/stage_a_bisect_045.py"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/stage_a_map.py"
+  ],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/su2_gate06_runs/meas_2509_20x26_c*_n500_s2.bin",
+      "sha256": null
+    },
+    {
+      "path": "build/su2_gate06_runs/meas_2600_30x36_c*_n500_s3.bin",
+      "sha256": null
+    }
+  ],
+  "outputs": [],
+  "numbers": {
+    "recovery_2509_delta_045": 1.0,
+    "recovery_2600_delta_045": 1.0
+  },
+  "status": "PASS",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Originally inline python3 -c (saved as analysis/stage_a_bisect_045.py); ran on dirty tree 48b894e; env not recorded."
+  }
+}

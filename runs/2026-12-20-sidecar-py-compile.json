@@ -1,0 +1,43 @@
+{
+  "run_id": "2026-12-20-sidecar-py-compile",
+  "started_at": "2026-12-20T21:50:34+02:00",
+  "finished_at": null,
+  "kind": "check",
+  "name": "sidecar_py_compile",
+  "argv": [
+    "python3",
+    "-m",
+    "py_compile",
+    "analysis/su2_spectroscopy.py",
+    "analysis/su2_gate04_05_runner.py"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/su2_spectroscopy.py",
+    "analysis/su2_gate04_05_runner.py"
+  ],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "analysis/su2_spectroscopy.py",
+      "sha256": "7a9ebbaeb171d9bf91462badcdbd788089dd382e17e670e6866a1190ba540504"
+    },
+    {
+      "path": "analysis/su2_gate04_05_runner.py",
+      "sha256": "d694a0cbc86cf185ec39af2c28d4f6a5a8947c62154edf821d7b8496290d7dd5"
+    }
+  ],
+  "outputs": [],
+  "numbers": {
+    "exit_code": 0
+  },
+  "status": "PASS",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Ran on dirty tree 48b894e before 5337bcf; env not recorded."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "2026-12-20-blocked-cov-2600-30x36-torelon",
+  "started_at": "2026-12-20T21:52:58+02:00",
+  "finished_at": "2026-12-20T21:54:00+02:00",
+  "kind": "analysis",
+  "name": "blocked_cov_2600_30x36_torelon",
+  "argv": [
+    "python3",
+    "analysis/blocked_covariance_fit.py",
+    "--bin-glob",
+    "build/su2_gate06_runs/meas_v2_2600_30x36_c*_n500_s3.bin",
+    "--channel",
+    "torelon",
+    "--block-size",
+    "20",
+    "--t-min-scan",
+    "1,2,3,4,5,6"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/blocked_covariance_fit.py"
+  ],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/su2_gate06_runs/meas_v2_2600_30x36_c*_n500_s3.bin",
+      "sha256": null
+    }
+  ],
+  "outputs": [
+    "runs/blocked_covariance_2.600_Lt30_L36_torelon.json"
+  ],
+  "numbers": {
+    "chi2_dof_tmin1": 0.48,
+    "a_Ew_tmin1": 0.6206,
+    "a_Ew_se_tmin1": 0.3617,
+    "a_Ew_tmin3": 0.8022,
+    "a_Ew_se_tmin3": 0.3478
+  },
+  "status": "PASS",
+  "record": {
+    "source": "build artefact + chat transcript",
+    "missing": "Ran on dirty tree 48b894e before 649adda; glob input SHAs not enumerated; env not recorded."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "run_id": "2026-12-21-stage-a-ii-eval",
+  "started_at": "2026-12-21T19:33:00+02:00",
+  "finished_at": null,
+  "kind": "analysis",
+  "name": "stage_a_ii_eval",
+  "argv": [
+    "python3",
+    "analysis/stage_a_ii_eval.py"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/stage_a_map.py"
+  ],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "build/su2_stage_a_ii_pilot_2538_8x26.bin",
+      "sha256": "4178c606f8a0724481737f2443aa4dc787f88f212997396bd033068356789292"
+    }
+  ],
+  "outputs": [
+    "runs/stage_a_ii_pilot.json"
+  ],
+  "numbers": {
+    "tau_int_meas": 0.7168743580636099,
+    "tau_int_sweeps": 4.30124614838166
+  },
+  "status": "STOP",
+  "record": {
+    "source": "build artefact + chat transcript",
+    "missing": "Originally inline python3 -c (saved as analysis/stage_a_ii_eval.py); ran on dirty tree 48b894e; env not recorded."
+  }
+}

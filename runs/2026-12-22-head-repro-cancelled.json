@@ -1,0 +1,40 @@
+{
+  "run_id": "2026-12-22-head-repro-cancelled",
+  "started_at": "2026-12-22T18:48:16+02:00",
+  "finished_at": "2026-12-22T18:51:08+02:00",
+  "kind": "simulation",
+  "name": "head_repro_cancelled",
+  "argv": [
+    "./build/su2_run",
+    "20",
+    "26",
+    "2.509",
+    "4",
+    "400",
+    "6000",
+    "2",
+    "4",
+    "10",
+    "20",
+    "0.5000",
+    "0x2509202600",
+    "build/su2_2509_20x26_head_repro.bin"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "4ee9d8f",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "binary_path": "./build/su2_run",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": [
+    "build/su2_2509_20x26_head_repro.bin"
+  ],
+  "numbers": {},
+  "status": "CANCELLED",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Cancelled because su2_quat.c changed since 6de58c8 and gauge links were not kept; partial output deleted."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "run_id": "2026-12-21-stage-a-ii-pilot-sim",
+  "started_at": "2026-12-21T08:24:09+02:00",
+  "finished_at": "2026-12-21T19:32:20+02:00",
+  "kind": "simulation",
+  "name": "stage_a_ii_pilot_sim",
+  "argv": [
+    "./build/su2_run",
+    "8",
+    "26",
+    "2.538",
+    "4",
+    "1500",
+    "12000",
+    "6",
+    "2",
+    "4",
+    "8",
+    "0.5",
+    "20261221",
+    "build/su2_stage_a_ii_pilot_2538_8x26.bin"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [],
+  "binary_path": "./build/su2_run",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": [
+    "build/su2_stage_a_ii_pilot_2538_8x26.bin"
+  ],
+  "numbers": {
+    "n_meas": 12000,
+    "stride": 6,
+    "burn_in": 1500
+  },
+  "status": "PASS",
+  "record": {
+    "source": "build artefact + chat transcript",
+    "missing": "binary_sha256 never recorded at run time; ran on dirty tree 48b894e; env not recorded."
+  }
+}

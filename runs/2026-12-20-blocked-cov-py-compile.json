@@ -1,0 +1,37 @@
+{
+  "run_id": "2026-12-20-blocked-cov-py-compile",
+  "started_at": "2026-12-20T21:52:30+02:00",
+  "finished_at": null,
+  "kind": "check",
+  "name": "blocked_cov_py_compile",
+  "argv": [
+    "python3",
+    "-m",
+    "py_compile",
+    "analysis/blocked_covariance_fit.py"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": null,
+  "git_commit": "48b894ea6dd583bad3704d243c1d7b9f283b20e3",
+  "git_dirty": true,
+  "git_dirty_paths": [
+    "analysis/blocked_covariance_fit.py"
+  ],
+  "binary_path": null,
+  "binary_sha256": null,
+  "inputs": [
+    {
+      "path": "analysis/blocked_covariance_fit.py",
+      "sha256": "799ccf1d29f8d8e23b92e3471a77d5e9794442caf6f7b5df1ae70451689eb5fc"
+    }
+  ],
+  "outputs": [],
+  "numbers": {
+    "exit_code": 0
+  },
+  "status": "PASS",
+  "record": {
+    "source": "chat transcript",
+    "missing": "Ran on dirty tree 48b894e before 649adda; env not recorded."
+  }
+}

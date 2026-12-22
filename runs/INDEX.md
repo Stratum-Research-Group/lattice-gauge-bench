@@ -1,13 +1,19 @@
-# Run & Analysis Index
+# Run Records Index
 
-| Date | Name | What it produced | Reproducible from repo? |
-| --- | --- | --- | --- |
-| 2026-12-21 | `EffectiveMassBound.lean` (`8d75252`, `090ca96`) | Verified Lean 4 proof (`Build completed successfully`, 0 `sorry`s) | Yes (`cd lean && lake build LatticeGauge.EffectiveMassBound`) |
-| 2026-12-21 | `blocked_covariance_fit.py` (`2.509 L=22`, 16k) | `runs/blocked_covariance_2.509_Lt20_L22_a1pp.json` | No (`.bin` chunks in gitignored `build/`) |
-| 2026-12-21 | `autocorrelation_tau_int.py` (`2.509 L=22`, 16k) | `runs/tau_int_2509_20x22.json` (`tau_int` `2.150..2.156`, `N_eff/N ~ 0.232`) | No (`.bin` chunks in gitignored `build/`) |
-| 2026-12-21 | `single_state_test.py` (`2.509 L=22`, 16k) | `runs/single_state_2509.json` | No (`.bin` chunks in gitignored `build/`) |
-| 2026-12-21..22 | `meas_v4_2509_20x22` (30 chunks, 15k) | `build/su2_gate06_runs/meas_v4_2509_20x22_c{0..29}_n500_s2.bin` | No (`.bin` files in gitignored `build/`; seed recorded) |
-| 2026-12-21 | `single_state_test.py` (`meas_v4` partial, 2.5k) | `runs/single_state_v4_2509_partial.json` | No (`.bin` chunks in gitignored `build/`) |
-| 2026-12-22 | Amdahl `30^4` benchmark (`OMP=1` vs `6`) | `build/amdahl_30x30_bench.log` (`3766.00s` vs `1459.84s`) | No (hardware/load-dependent, gitignored `build/`) |
-| 2026-12-22 | `trace_2state_gls.py` (reconstructed from inline) | `meas_v2` 4-box `a1pp` & `torelon` 2-state GLS masses | No (`.bin` chunks in gitignored `build/`; script committed) |
-| 2026-12-22 | `plaquette_chunk_stability.py` (reconstructed from inline) | `2.600` 26-chunk plaquette medians `0.717171` and `0.717182` | No (`.bin` chunks in gitignored `build/`; script committed) |
+| Date | Name | What it produced | Reproducible |
+| :--- | :--- | :--- | :--- |
+| 2026-12-20 | [sidecar_py_compile](2026-12-20-sidecar-py-compile.json) | PASS | false |
+| 2026-12-20 | [blocked_cov_py_compile](2026-12-20-blocked-cov-py-compile.json) | PASS | false |
+| 2026-12-20 | [blocked_cov_2600_30x30_torelon](2026-12-20-blocked-cov-2600-30x30-torelon.json) | runs/blocked_covariance_2.600_Lt30_L30_torelon.json | false |
+| 2026-12-20 | [blocked_cov_2600_30x36_torelon](2026-12-20-blocked-cov-2600-30x36-torelon.json) | runs/blocked_covariance_2.600_Lt30_L36_torelon.json | false |
+| 2026-12-20 | [blocked_cov_2600_30x30_a1pp](2026-12-20-blocked-cov-2600-30x30-a1pp.json) | runs/blocked_covariance_2.600_Lt30_L30_a1pp.json | false |
+| 2026-12-20 | [blocked_cov_2600_30x36_a1pp](2026-12-20-blocked-cov-2600-30x36-a1pp.json) | runs/blocked_covariance_2.600_Lt30_L36_a1pp.json | false |
+| 2026-12-20 | [stage_a_i_map_initial](2026-12-20-stage-a-i-map-initial.json) | runs/stage_a_map.json | false |
+| 2026-12-21 | [gate_a1_centroid_check](2026-12-21-gate-a1-centroid-check.json) | PASS | false |
+| 2026-12-21 | [stage_a_i_map_refreshed](2026-12-21-stage-a-i-map-refreshed.json) | runs/stage_a_map.json | false |
+| 2026-12-21 | [stage_a_ii_pilot_sim](2026-12-21-stage-a-ii-pilot-sim.json) | build/su2_stage_a_ii_pilot_2538_8x26.bin | false |
+| 2026-12-21 | [stage_a_bisect_045](2026-12-21-stage-a-bisect-045.json) | PASS | false |
+| 2026-12-21 | [stage_a_ii_eval](2026-12-21-stage-a-ii-eval.json) | runs/stage_a_ii_pilot.json | false |
+| 2026-12-21 | [gate_a9_diag](2026-12-21-gate-a9-diag.json) | runs/stage_a_ii_pilot.json | false |
+| 2026-12-21 | [spatial_screening_prefixed_superseded](2026-12-21-spatial-screening-prefixed-superseded.json) | build/su2_spatial_screening_2538_8x26_s9.bin | false |
+| 2026-12-22 | [head_repro_cancelled](2026-12-22-head-repro-cancelled.json) | build/su2_2509_20x26_head_repro.bin | false |
