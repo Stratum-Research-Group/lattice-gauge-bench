@@ -3,7 +3,7 @@
   "started_at": null,
   "finished_at": "2026-12-21T18:21:19Z",
   "kind": "analysis",
-  "name": "poly_binned_jackknife_reconstructed.py",
+  "name": "poly_rebin_4400_reconstructed",
   "argv": [
     "python3",
     "-c",
