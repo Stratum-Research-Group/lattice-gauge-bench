@@ -176,7 +176,7 @@ def per_config_trace_correlator(ops: np.ndarray) -> np.ndarray:
 
 def observable_series(data: dict, channel: str, which: str) -> list[tuple[str, np.ndarray]]:
     """(label, series over configurations) pairs to measure."""
-    ops, label = channel_ops(data, channel)
+    ops, label, _ = channel_ops(data, channel)
     n, k, lt = ops.shape
     out: list[tuple[str, np.ndarray]] = []
     if which in ("trace", "both"):

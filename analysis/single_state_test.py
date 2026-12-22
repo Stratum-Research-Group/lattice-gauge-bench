@@ -291,7 +291,7 @@ def measure(args, which: str) -> dict | None:
         return None
     ns = argparse.Namespace(npz=npz, bin_glob=bg)
     data = load_input(ns)
-    ops, label = channel_ops(data, args.channel)
+    ops, label, _ = channel_ops(data, args.channel)
     s = per_config_trace_correlator(ops)
     n = s.shape[0]
     edges = block_edges(n, args.n_blocks)
