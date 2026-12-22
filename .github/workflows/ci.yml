@@ -31,6 +31,8 @@ jobs:
         run: python3 tests/test_gate02_controls.py
       - name: Run SU(2) pre-registration lock
         run: python3 tests/test_su2_prereg_lock.py
+      - name: Run effective-mass bound column check
+        run: python3 tests/test_effective_mass_bound_columns.py
 
   lean-build:
     runs-on: ubuntu-latest

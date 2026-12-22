@@ -36,6 +36,30 @@ Two caveats, both of which the docs note repeats:
     prints an estimate of the mirror contamination, exp(-2 m_eff (Lt/2 - t)), next to every slice, and
     also the cosh-corrected mass, which removes the mirror term exactly for a single state.
 
+The `eps` columns are the empirical-Bernstein error of the sample mean of `N` per-configuration values
+in an interval of width `B` with empirical variance `V`:
+
+    eps = sqrt(2 V log(3 m / delta) / N) + 3 B log(3 m / delta) / N,
+
+`m` being the number of slices the statement covers. The factor 3 is the union bound over the
+data-derived variance estimate and the two sides of the deviation, which is what makes `V` usable.
+
+`B` is the per-configuration bound on the trace of the blocked correlator, and the columns differ in
+where it comes from:
+
+  * `eps cert` uses B derived from the operator normalisation in `src/su2/su2_measure.c` (see
+    `OPERATOR_ABS_BOUND`): every operator is a combination of Wilson loops whose value is
+    (1/2) Re Tr of a unitary product, so its magnitude is bounded before any data is looked at. This
+    B holds for every gauge configuration, so the range term is fixed by B, N and delta and not chosen;
+    the *sampling* assumption (independent configurations) is still the named hypothesis
+    `EmpBernsteinTail` of the Lean module, and it is not discharged here.
+  * `eps illus` uses the range actually seen in the sample, max over t and configurations minus min.
+    That is a statistic of the same data the mean comes from, so it is not a bound on the distribution
+    and the number is illustrative, not certified.
+
+The two columns are never mixed: a certified number appears only under `eps cert`, an illustrative one
+only under `eps illus`, and a dash means the column does not apply.
+
 Run:
   python3 analysis/effective_mass_bound.py --npz runs/correlators/2.600_30x30x30x30__a1pp_15op_per_config.npz
   python3 analysis/effective_mass_bound.py --bin-glob 'build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin' --channel torelon
@@ -69,6 +93,30 @@ CHANNEL_ARRAYS = {
     "torelon": ["poly_odd"],
 }
 
+# A-priori bound on |O_i| for each operator array, read off `src/su2/su2_measure.c`.
+#
+# Every planar and hexagonal loop in that file is `q32_dot(p_top, p_bot)`, the four-dimensional
+# quaternion dot product, which for unit quaternions is (1/2) Re Tr of the loop product: it lies in
+# [-1, 1].  The arrays combine those loops as follows.
+#
+#   a1_ops[level*5 + 0..2]  average over the three planes of one planar shape        -> |.| <= 1
+#   a1_ops[level*5 + 3]     average over the three orientations of the hex loop      -> |.| <= 1
+#   a1_ops[level*5 + 4]     (P_x^2 + P_y^2 + P_z^2)/3 with each P in [-1, 1]        -> |.| <= 1
+#   e1_ops[level*3 + k]     (w_xy - w_xz)/sqrt(2)                                    -> |.| <= sqrt(2)
+#   e2_ops[level*3 + k]     (2 w_yz - w_xy - w_xz)/sqrt(6)                           -> |.| <= 4/sqrt(6)
+#   poly_odd[level*3 + d]   P_d, the single-winding spatial Polyakov loop            -> |.| <= 1
+#
+# These hold configuration by configuration, before any ensemble average, which is what makes them a
+# bound on the distribution rather than a summary of the sample.
+OPERATOR_ABS_BOUND = {
+    "a1_ops": 1.0,
+    "e1_ops": math.sqrt(2.0),
+    "e2_ops": 4.0 / math.sqrt(6.0),
+    "poly_odd": 1.0,
+}
+
+DEFAULT_DELTA = 0.05
+
 
 # ----------------------------------------------------------------------------- input
 
@@ -101,8 +149,8 @@ def load_input(args) -> dict:
     return data
 
 
-def channel_ops(data: dict, channel: str) -> tuple[np.ndarray, str]:
-    """Operator time series (N, K, Lt) for one channel, and a label for the report."""
+def channel_ops(data: dict, channel: str) -> tuple[np.ndarray, str, list[str]]:
+    """Operator time series (N, K, Lt) for one channel, a report label, and the arrays it used."""
     if channel == "auto":
         channel = data.get("channel") or "a1pp"
     if channel not in CHANNEL_ARRAYS:
@@ -113,7 +161,7 @@ def channel_ops(data: dict, channel: str) -> tuple[np.ndarray, str]:
         raise SystemExit(f"channel {channel!r} needs {CHANNEL_ARRAYS[channel]}; the input has {have}")
     ops = np.concatenate([np.asarray(data[n], dtype=np.float64) for n in names], axis=1)
     label = channel if len(names) == 1 else "+".join(names)
-    return ops, label
+    return ops, label, names
 
 
 # ----------------------------------------------------------------------------- correlator and m_eff
@@ -167,6 +215,113 @@ def jackknife_mean_curve(sample: np.ndarray, blocks: list[tuple[int, int]]):
     return C_full, C_jk
 
 
+# ----------------------------------------------------------------------------- the per-configuration bound B
+
+def per_configuration_trace(ops: np.ndarray, dt: int, subtract_vac: bool = True) -> np.ndarray:
+    """Per-configuration value of the trace of the folded correlator at `dt`.
+
+        X_c(dt) = sum_i (1/Lt) sum_t O_i(t) * 0.5 (O_i(t + dt) + O_i(t - dt))  -  sum_i <O_i>^2
+
+    whose mean over configurations is exactly the trace of `folded_correlator_jk`'s C_full(dt): the
+    same product, the same time average, the same constant vacuum subtraction when `subtract_vac`.
+    The subtraction is one number shared by every configuration, so it shifts the range without
+    widening it. The loop over time keeps the working set at (N, K) instead of (N, K, Lt).
+    """
+    N, K, Lt = ops.shape
+    raw = np.zeros(N, dtype=np.float64)
+    for s in range(Lt):
+        fwd = ops[:, :, (s + dt) % Lt]
+        bwd = ops[:, :, (s - dt) % Lt]
+        raw += np.einsum("nk,nk->n", ops[:, :, s], 0.5 * (fwd + bwd))
+    raw /= float(Lt)
+    if not subtract_vac:
+        return raw
+    mean_i = ops.mean(axis=(0, 2))
+    return raw - float(np.sum(mean_i ** 2))
+
+
+def operator_bounds_for(names: list[str], counts: list[int]) -> list[float]:
+    """Per-operator a-priori bound for the concatenated operator axis.
+
+    Each term of the trace is `O_i(t) * 0.5 (O_i(t+dt) + O_i(t-dt)) <= |O_i|^2 <= bound_i^2`, so the
+    per-configuration value lies in `[-M - V, M - V]` with `M = sum_i bound_i^2` and
+    `V = sum_i <O_i>^2` in `[0, M]`. Its width is therefore at most `2 M` for every gauge
+    configuration, whatever the data says.
+    """
+    out: list[float] = []
+    for name, k in zip(names, counts):
+        if name not in OPERATOR_ABS_BOUND:
+            raise KeyError(name)
+        out.extend([OPERATOR_ABS_BOUND[name]] * int(k))
+    return out
+
+
+def trace_bounds(ops: np.ndarray, names: list[str], counts: list[int],
+                 b_max_override: float | None, subtract_vac: bool = True) -> dict:
+    """Both versions of B, with where each comes from.
+
+    certified: from the operator normalisation, valid for every configuration.
+    empirical: the range seen in this sample, a statistic of the same data, so not a certificate.
+    """
+    out: dict = {"n_operators": int(ops.shape[1]), "n_configs": int(ops.shape[0])}
+
+    per_op = operator_bounds_for(names, counts)
+    M = float(np.sum(np.square(per_op)))
+    out["operator_bounds"] = per_op
+    out["M"] = M
+    out["b_certified"] = 2.0 * M
+    out["b_certified_source"] = (
+        "2 * sum_i |O_i|^2 from src/su2/su2_measure.c: each operator is a combination of Wilson "
+        "loops with |(1/2) Re Tr| <= 1")
+
+    if b_max_override is not None:
+        if not (b_max_override > 0.0):
+            raise SystemExit("--b-max must be positive")
+        out["b_certified"] = float(b_max_override)
+        out["b_certified_source"] = f"the value asserted by --b-max {b_max_override:g} (not derived here)"
+
+    per_config = [per_configuration_trace(ops, dt, subtract_vac=subtract_vac)
+                  for dt in range(ops.shape[2] // 2 + 1)]
+    lo = min(float(np.min(x)) for x in per_config)
+    hi = max(float(np.max(x)) for x in per_config)
+    out["b_empirical"] = hi - lo
+    out["empirical_lo"] = lo
+    out["empirical_hi"] = hi
+    out["per_config"] = per_config
+    out["V_n"] = [float(np.var(x, ddof=1)) for x in per_config]
+    out["sd_n"] = [float(np.std(x, ddof=1)) for x in per_config]
+    return out
+
+
+def eps_empirical_bernstein(V: float, B: float, n_meas: int, delta: float,
+                            n_slices: int = 1) -> float:
+    """Maurer-Pontil empirical-Bernstein deviation, with the union bound over the variance estimate.
+
+        eps = sqrt(2 V log(3 m / delta) / N) + 3 B log(3 m / delta) / N
+
+    `V` is the empirical variance of the per-configuration values at this slice, taken from the same
+    sample as the mean; the factor 3 is the union bound over that estimate and the two sides of the
+    deviation, which is what lets `V` be data-derived while the bound still holds at level `delta`.
+    `B` is the width of the per-configuration interval, used only in the range term.
+    """
+    if not (V >= 0.0 and B > 0.0 and n_meas > 1 and 0.0 < delta < 3.0 and n_slices >= 1):
+        return float("nan")
+    L = math.log(3.0 * float(n_slices) / delta)
+    if not (L > 0.0):
+        return float("nan")
+    return math.sqrt(2.0 * V * L / n_meas) + 3.0 * B * L / n_meas
+
+
+def correction(eps: float, C: np.ndarray, t: int) -> float:
+    """Layer 1's correction `eps/C(t) + eps/(C(t+1) - eps)`, or NaN where its hypothesis fails."""
+    if not (math.isfinite(eps) and eps > 0.0):
+        return float("nan")
+    c0, c1 = float(C[t]), float(C[t + 1])
+    if not (math.isfinite(c0) and math.isfinite(c1)) or c0 <= 0.0 or c1 <= eps:
+        return float("nan")
+    return eps / c0 + eps / (c1 - eps)
+
+
 def mirror_estimate(m_eff: float, t: int, Lt: int) -> float:
     """Estimated relative size of the periodic mirror term, exp(-2 m_eff (Lt/2 - t))."""
     d = 0.5 * Lt - float(t)
@@ -195,6 +350,49 @@ def window_bounds(m: np.ndarray, err: np.ndarray, windows: list[tuple[int, int]]
     return out
 
 
+def corrected_window_bounds(m: np.ndarray, C: np.ndarray, windows: list[tuple[int, int]],
+                            V: list[float], B: float, n_meas: int, delta: float) -> list[dict]:
+    """Layer 1 applied per window: `m_min <= m_eff(t) + eps/C(t) + eps/(C(t+1) - eps)`.
+
+    `eps` is computed at level `delta/m` with `m` the number of slices in the window, so the
+    statement covers every slice of the window at once. Slices where `eps >= C(t+1)` are dropped:
+    the hypothesis of layer 1 fails there and the bound from that slice is not available. A window
+    with no surviving slice is reported as vacuous rather than given a number.
+    """
+    out = []
+    for lo, hi in windows:
+        idx = [t for t in range(lo, min(hi, len(m) - 1) + 1) if math.isfinite(m[t])]
+        entry: dict = {"t_min": lo, "t_max": hi, "n_slices": len(idx), "B": float(B),
+                       "delta": float(delta), "eps": float("nan"), "bound": float("nan"),
+                       "correction": float("nan"), "t_at_min": None, "n_usable": 0,
+                       "vacuous_slices": []}
+        if not idx:
+            out.append(entry)
+            continue
+        usable = []
+        eps_at = {}
+        for t in idx:
+            eps = eps_empirical_bernstein(V[t], B, n_meas, delta, n_slices=len(idx))
+            eps_at[t] = eps
+            corr = correction(eps, C, t)
+            if math.isfinite(corr):
+                usable.append((m[t] + corr, corr, t))
+            else:
+                entry["vacuous_slices"].append(int(t))
+        entry["n_usable"] = len(usable)
+        entry["eps_min"] = min(eps_at.values())
+        entry["eps_max"] = max(eps_at.values())
+        if usable:
+            best = min(usable, key=lambda u: u[0])
+            entry.update({"bound": float(best[0]), "correction": float(best[1]),
+                          "t_at_min": int(best[2]), "eps": float(eps_at[best[2]]),
+                          "V_n": float(V[best[2]]),
+                          "amplification": float(best[1] / eps_at[best[2]])
+                          if eps_at[best[2]] > 0 else float("nan")})
+        out.append(entry)
+    return out
+
+
 # ----------------------------------------------------------------------------- synthetic validation
 
 def synthetic_ensemble(masses, weights, Lt: int, n_meas: int, noise_rel: float, seed: int,
@@ -216,7 +414,8 @@ def synthetic_ensemble(masses, weights, Lt: int, n_meas: int, noise_rel: float, 
     return sample
 
 
-def run_synthetic(noise_rel: float, n_meas: int, n_blocks: int, seed: int, windows, json_out=None):
+def run_synthetic(noise_rel: float, n_meas: int, n_blocks: int, seed: int, windows, json_out=None,
+                  delta: float = DEFAULT_DELTA):
     """Two-state validation: m1 = 0.5, m2 = 1.5, unequal weights w1 = 1.0, w2 = 0.4."""
     masses = (0.5, 1.5)
     weights = (1.0, 0.4)
@@ -229,6 +428,12 @@ def run_synthetic(noise_rel: float, n_meas: int, n_blocks: int, seed: int, windo
         C_full, C_jk = jackknife_mean_curve(sample, blocks)
         m, err = meff_curve(C_full, C_jk)
         bounds = window_bounds(m, err, windows, m_true=masses[0])
+        # the synthetic sample is the true correlator times (1 + Gaussian noise), which has no
+        # a-priori range, so only the empirical range exists here and eps is illustrative
+        b_emp = float(np.max(sample) - np.min(sample))
+        Vn = [float(np.var(sample[:, t], ddof=1)) for t in range(len(m))]
+        eps_illus = [eps_empirical_bernstein(Vn[t], b_emp, n_meas, delta) for t in range(len(m))]
+        bounds_illus = corrected_window_bounds(m, C_full, windows, Vn, b_emp, n_meas, delta)
         m_cosh = [solve_cosh_meff(float(C_full[t] / C_full[t + 1]), t, Lt) for t in range(len(m))]
         rows = []
         for t in range(len(m)):
@@ -236,11 +441,90 @@ def run_synthetic(noise_rel: float, n_meas: int, n_blocks: int, seed: int, windo
                 "t": t, "C": float(C_full[t]), "m_eff": float(m[t]), "err": float(err[t]),
                 "m_cosh": float(m_cosh[t]),
                 "mirror": mirror_estimate(m[t], t, Lt),
+                "sd": float(np.std(sample[:, t], ddof=1)),
+                "eps_certified": float("nan"), "eps_illustrative": float(eps_illus[t]),
             })
-        report["cases"].append({"case": case, "rows": rows, "bounds": bounds})
+        report["cases"].append({"case": case, "rows": rows, "bounds": bounds,
+                                "C": np.append(C_full, float("nan")),
+                                "b_certified": None, "b_empirical": b_emp,
+                                "bounds_certified": [], "bounds_illustrative": bounds_illus,
+                                "delta": delta})
     if json_out:
         Path(json_out).write_text(json.dumps(report, indent=2))
     return report
+
+
+# ----------------------------------------------------------------------------- output
+
+def fmt_eps(value: float, C: np.ndarray, t: int, certified: bool) -> str:
+    """One eps cell. Certified and illustrative never look alike."""
+    if not math.isfinite(value):
+        return "—"
+    text = f"{value:.4f}" if certified else f"~{value:.4f}"
+    c1 = float(C[t + 1]) if t + 1 < len(C) else float("nan")
+    if math.isfinite(c1) and value >= c1:
+        text += "*"
+    return text
+
+
+def print_table(rows, title, C, has_cert: bool):
+    print(f"\n{title}")
+    head = (f"{'t':>3} {'C(t)':>13} {'m_eff':>9} {'± jk err':>9} {'m_cosh':>9} {'mirror':>9} {'sd':>9}")
+    if has_cert:
+        head += f" {'eps cert':>10} {'eps illus':>11}"
+    else:
+        head += f" {'eps illus':>11}"
+    print(head)
+    for r in rows:
+        line = (f"{r['t']:>3} {r['C']:>13.5e} {r['m_eff']:>9.6f} {r['err']:>9.6f} "
+                f"{r['m_cosh']:>9.6f} {r['mirror']:>9.2e} {r.get('sd', float('nan')):>9.3e}")
+        if has_cert:
+            line += f" {fmt_eps(r['eps_certified'], C, r['t'], True):>10}"
+        line += f" {fmt_eps(r['eps_illustrative'], C, r['t'], False):>11}"
+        print(line)
+
+
+def print_eps_legend(C, has_cert: bool, delta: float, n_meas: int, tb: dict | None):
+    print(f"\neps = sqrt(2 V log(3m/delta)/N) + 3 B log(3m/delta)/N at delta = {delta:g}, "
+          f"N = {n_meas}, m = the number of "
+          "slices the statement covers (m = 1 for the table column, m = the window's slice count for "
+          "the bound lines).")
+    if has_cert:
+        source = (tb or {}).get("b_certified_source", "the operator normalisation")
+        print(f"  eps cert : B = {(tb or {}).get('b_certified', float('nan')):.6g} from {source}; the "
+              "value is fixed by B, N and delta, not chosen. The sampling assumption behind it "
+              "(independent configurations, Lean's `EmpBernsteinTail`) is still a hypothesis.")
+    else:
+        print("  eps cert : not available for this input — no a-priori operator bound is established, "
+              "so nothing in this run is certified.")
+    print("  V is the empirical variance of the per-configuration trace at that slice, taken from "
+          "the same sample as the mean; the factor 3 is the union bound over that estimate.")
+    print("  eps illus: B from the range seen in this sample. That range is a statistic of the same "
+          "data, not a bound on the distribution: ILLUSTRATIVE, NOT CERTIFIED.")
+    print("  * eps >= C(t+1): layer 1's hypothesis fails at that slice and it gives no bound there.")
+    if tb is not None and math.isfinite(tb.get("b_certified", float("nan"))):
+        print(f"  B cert = {tb['b_certified']:.6g} over {tb['n_operators']} operators; "
+              f"B from the sample = {tb['b_empirical']:.6g} "
+              f"(a factor {tb['b_certified'] / tb['b_empirical']:.1f} looser).")
+
+
+def print_bound_lines(entries: list[dict], certified: bool):
+    tag = "CERTIFIED" if certified else "ILLUSTRATIVE, NOT CERTIFIED"
+    for b in entries:
+        if b["n_slices"] == 0:
+            print(f"bound [{tag}] t in [{b['t_min']}, {b['t_max']}]: no finite m_eff in the window")
+            continue
+        if not math.isfinite(b["bound"]):
+            print(f"bound [{tag}] t in [{b['t_min']}, {b['t_max']}]: vacuous — eps runs "
+                  f"{b['eps_min']:.4g} to {b['eps_max']:.4g} "
+                  f"is at least C(t+1) on every one of the {b['n_slices']} slices, so layer 1's "
+                  "hypothesis fails and no bound is quoted")
+            continue
+        print(f"bound [{tag}] t in [{b['t_min']}, {b['t_max']}]: m_min <= {b['bound']:.6f} = "
+              f"m_eff {b['bound'] - b['correction']:.6f} + correction {b['correction']:.6f} at "
+              f"t = {b['t_at_min']} (eps = {b['eps']:.4g}, V_n = {b['V_n']:.4g}, correction/eps = "
+              f"{b['amplification']:.2f}, B = {b['B']:.6g}, delta/m with m = {b['n_slices']}, "
+              f"{b['n_usable']} usable slices)")
 
 
 # ----------------------------------------------------------------------------- main
@@ -261,14 +545,6 @@ def parse_windows(spec: str, t_max_default: int) -> list[tuple[int, int]]:
     return out
 
 
-def print_table(rows, title):
-    print(f"\n{title}")
-    print(f"{'t':>3} {'C(t)':>14} {'m_eff':>10} {'+- err':>10} {'m_cosh':>10} {'mirror':>10}")
-    for r in rows:
-        print(f"{r['t']:>3} {r['C']:>14.6e} {r['m_eff']:>10.6f} {r['err']:>10.6f} "
-              f"{r['m_cosh']:>10.6f} {r['mirror']:>10.2e}")
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1] if __doc__ else None)
     src = ap.add_mutually_exclusive_group(required=False)
@@ -281,6 +557,11 @@ def main():
     ap.add_argument("--windows", default=None,
                     help="comma-separated t ranges for the bound, e.g. '1-4,2-6'; default '1-<Lt/2-1>'")
     ap.add_argument("--no-vac-subtract", action="store_true", help="do not subtract <O>^2")
+    ap.add_argument("--delta", type=float, default=DEFAULT_DELTA,
+                    help=f"failure probability of the certificate (default {DEFAULT_DELTA})")
+    ap.add_argument("--b-max", type=float, default=None,
+                    help="assert the per-configuration range of the trace yourself, overriding the "
+                         "value derived from the operator normalisation")
     ap.add_argument("--noise", type=float, default=0.02, help="synthetic per-config relative noise")
     ap.add_argument("--n-meas", type=int, default=400, help="synthetic ensemble size")
     ap.add_argument("--seed", type=int, default=20261221)
@@ -289,48 +570,75 @@ def main():
 
     if args.synthetic:
         report = run_synthetic(args.noise, args.n_meas, args.n_blocks, args.seed,
-                               parse_windows(args.windows, 6), args.json_out)
+                               parse_windows(args.windows, 6), args.json_out, args.delta)
         print("Synthetic validation: C(t) = 1.0*exp(-0.5 t) + 0.4*exp(-1.5 t)")
         print(f"{args.n_meas} configurations, {args.noise:.0%} relative noise per configuration, "
               f"{args.n_blocks} jackknife blocks, seed {args.seed}")
         for case in report["cases"]:
             periodic = "periodic" in case["case"]
             if periodic:
-                print_table(case["rows"][24:33], case["case"] + ", slices near Lt/2")
+                print_table(case["rows"][24:33], case["case"] + ", slices near Lt/2", case["C"],
+                            False)
             else:
-                print_table(case["rows"][:9], case["case"])
+                print_table(case["rows"][:9], case["case"], case["C"], False)
             for b in case["bounds"]:
                 sig = b.get("sigma_from_true")
                 tail = "" if sig is None else (
                     f"; that is {sig:+.2f} sigma from the true m_1 = 0.5")
                 print(f"  window t in [{b['t_min']}, {b['t_max']}]: min m_eff = {b['bound']:.6f} "
                       f"+- {b['error']:.6f} at t = {b['t_at_min']}{tail}")
-        print("\nRead: the one-sided curve decreases toward 0.5 from above and stays above it within "
-              "errors. The periodic curve collapses below 0.5 near Lt/2, which is the mirror term "
-              "the theorem does not cover; that is why the bound is quoted from slices away from Lt/2.")
+            print_bound_lines(case["bounds_illustrative"], certified=False)
+        print_eps_legend(report["cases"][0]["C"], False, args.delta, args.n_meas, None)
+        print("\nThe synthetic sample is the true correlator times (1 + Gaussian noise), which has no "
+              "a-priori range, so this run has no certified eps at all: every number above is "
+              "illustrative. Read the one-sided curve as decreasing toward 0.5 from above; the "
+              "periodic curve collapses below 0.5 near Lt/2, which is the mirror term the theorem "
+              "does not cover.")
         return 0
 
     if not args.npz and not args.bin_glob:
         ap.error("give --npz, --bin-glob or --synthetic")
 
     data = load_input(args)
-    ops, label = channel_ops(data, args.channel)
+    ops, label, names = channel_ops(data, args.channel)
+    counts = [int(np.asarray(data[n]).shape[1]) for n in names]
     Lt = int(data["Lt"])
-    blocks = make_jackknife_blocks(int(data["n_meas"]), n_blocks=args.n_blocks)
+    n_meas = int(data["n_meas"])
+    blocks = make_jackknife_blocks(n_meas, n_blocks=args.n_blocks)
     C_full, C_jk = trace_correlator(ops, blocks, subtract_vac=not args.no_vac_subtract)
     m, err = meff_curve(C_full, C_jk)
+
+    tb = trace_bounds(ops, names, counts, args.b_max, subtract_vac=not args.no_vac_subtract)
+    # the per-configuration value must average to the trace the bound is taken on
+    for dt, x in enumerate(tb["per_config"]):
+        if dt < len(C_full) and abs(float(np.mean(x)) - float(C_full[dt])) > 1e-8 * max(
+                1.0, abs(float(C_full[dt]))):
+            raise SystemExit(f"per-configuration trace at dt={dt} does not average to the trace "
+                             f"correlator: {float(np.mean(x))!r} vs {float(C_full[dt])!r}")
+    b_cert = tb["b_certified"]
+    has_cert = bool(math.isfinite(b_cert) and b_cert > 0.0)
+
     t_max_default = max(1, Lt // 2 - 1)
     windows = parse_windows(args.windows, t_max_default)
     bounds = window_bounds(m, err, windows)
+    bounds_cert = corrected_window_bounds(m, C_full, windows, tb["V_n"], b_cert, n_meas, args.delta) \
+        if has_cert else []
+    bounds_illus = corrected_window_bounds(m, C_full, windows, tb["V_n"], tb["b_empirical"], n_meas, args.delta)
     m_cosh = [solve_cosh_meff(float(C_full[t] / C_full[t + 1]), t, Lt) for t in range(len(m))]
+    eps_cert = [eps_empirical_bernstein(tb["V_n"][t], b_cert, n_meas, args.delta)
+                if has_cert else float("nan") for t in range(len(m))]
+    eps_illus = [eps_empirical_bernstein(tb["V_n"][t], tb["b_empirical"], n_meas, args.delta)
+                 for t in range(len(m))]
     rows = [{"t": t, "C": float(C_full[t]), "m_eff": float(m[t]), "err": float(err[t]),
-             "m_cosh": float(m_cosh[t]), "mirror": mirror_estimate(m[t], t, Lt)}
+             "m_cosh": float(m_cosh[t]), "mirror": mirror_estimate(m[t], t, Lt),
+             "sd": float(tb["sd_n"][t]),
+             "eps_certified": float(eps_cert[t]), "eps_illustrative": float(eps_illus[t])}
             for t in range(len(m))]
 
     print(f"source: {data['_source']}")
-    print(f"channel: {label}, beta = {data['beta']:.3f}, Lt = {Lt}, n_meas = {data['n_meas']}, "
+    print(f"channel: {label}, beta = {data['beta']:.3f}, Lt = {Lt}, n_meas = {n_meas}, "
           f"blocks = {len(blocks)}, operators = {ops.shape[1]}")
-    print_table(rows, "effective mass from the trace of the folded correlator")
+    print_table(rows, "effective mass from the trace of the folded correlator", C_full, has_cert)
     n_bad = sum(1 for r in rows if not math.isfinite(r["m_eff"]))
     if n_bad:
         print(f"warning: {n_bad} of {len(rows)} slices have a non-positive or non-finite C(t), so no "
@@ -340,13 +648,22 @@ def main():
     for b in bounds:
         print(f"bound: min m_eff over t in [{b['t_min']}, {b['t_max']}] = {b['bound']:.6f} "
               f"+- {b['error']:.6f} at t = {b['t_at_min']}  ({b['n_slices']} slices)")
+    if has_cert:
+        print_bound_lines(bounds_cert, certified=True)
+    print_bound_lines(bounds_illus, certified=False)
+    print_eps_legend(C_full, has_cert, args.delta, n_meas, tb)
     print("m_eff >= m_min is exact for the one-sided correlator; the mirror column estimates how far "
           "the periodic lattice pushes it below that, exp(-2 m_eff (Lt/2 - t)).")
 
     if args.json_out:
         Path(args.json_out).write_text(json.dumps({
             "source": data["_source"], "channel": label, "beta": data["beta"], "Lt": Lt,
-            "n_meas": int(data["n_meas"]), "n_blocks": len(blocks), "rows": rows, "bounds": bounds,
+            "n_meas": n_meas, "n_blocks": len(blocks), "delta": args.delta,
+            "b_certified": b_cert if has_cert else None, "b_certified_source": tb["b_certified_source"],
+            "b_empirical": tb["b_empirical"], "n_operators": tb["n_operators"],
+            "operator_bounds": tb["operator_bounds"], "M": tb["M"],
+            "rows": rows, "bounds": bounds, "bounds_certified": bounds_cert,
+            "bounds_illustrative": bounds_illus,
         }, indent=2))
     return 0
 
