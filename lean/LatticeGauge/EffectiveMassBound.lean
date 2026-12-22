@@ -6,7 +6,7 @@ The three theorems of the finite-spectral-representation result (`mmin_le_mEff`,
 625bded993825da3300647b38d2643b2f72462cd via `cd lean && lake build LatticeGauge.EffectiveMassBound`.
 
 The Monte Carlo layers added below them (`mmin_le_log_corrected`, `mmin_le_mEffOf_add`,
-`hoeffding_exp_eq_delta`, `delta_of_hoeffding_tail`, `hoeffding_mean_exp_arg_eq`,
+`epsEmpBernstein`, `empBernstein_exp_le_delta`, `delta_of_emp_bernstein_tail`,
 `mixFactor_le_of_decorrelation`, `chebyshev_ratio_le`, `mixing_certificate`) are NOT yet built: they were written without a Lean
 toolchain in reach and need `cd lean && lake build LatticeGauge.EffectiveMassBound` before any of
 them is quoted. Do not report the module as verified until that build is clean.
@@ -427,62 +427,111 @@ theorem mmin_le_mEffOf_add {s : Finset ι} {w m : ι → ℝ} {mmin eps : ℝ}
   unfold mEffOf
   linarith
 
-/-! ## Layer 2: the Hoeffding certificate, conditional on independent sampling
+/-! ## Layer 2: the empirical-Bernstein certificate, conditional on independent sampling
 
 The per-configuration correlator is a bounded number: on a normalized lattice measurement each
-configuration contributes a value in `[0, B]`. Hoeffding's inequality then says the sample mean of
-`N` independent such values deviates from the true correlator by more than `eps` with probability at
-most `2 exp (-2 N eps^2 / B^2)`, and choosing `eps = B sqrt (log (2/delta) / (2N))` makes that
-probability `delta`.
+configuration contributes a value in an interval of width `B`, and the sample carries an empirical
+variance `V`. The empirical Bernstein inequality (Maurer-Pontil) then says the sample mean of `N`
+independent such values deviates from the true correlator by more than `eps` with probability at most
+`3 exp (-(N eps^2 / (2 V + (2/3) B eps)))`. The factor `3` is the union bound: one part for the
+data-derived variance estimate and two for the two sides of the deviation, which is what lets `V` be
+computed from the same sample as the mean. Choosing `eps = sqrt (2 V L / N) + 3 B L / N` with
+`L = log (3 / delta)` makes that probability at most `delta`.
 
 That inequality is the statistical input, and it is the only place independence is used, so it is a
-named hypothesis here (`HoeffdingTail`) rather than a proof step. No rigorous spectral-gap or mixing
-bound exists for 4D SU(2) Wilson theory at these couplings, so the input cannot be discharged from
-the theory; layer 3 below replaces it with a hypothesis on the mixing rate instead.
+named hypothesis here (`EmpBernsteinTail`) rather than a proof step. No rigorous spectral-gap or mixing
+bound exists for 4D SU(2) Wilson theory at these couplings, so the input cannot be discharged from the
+theory; layer 3 below replaces it with a hypothesis on the mixing rate instead. What `B` and `V` are
+for the blocked trace correlator in this repository is in `docs/effective-mass-bound.md`.
 -/
 
-/-- The statistical input of layer 2: the deviation probability `p` of the sample mean of `N`
-bounded per-configuration values is at most `2 exp (-2 N eps^2 / B^2)`. The derivation of this shape from Mathlib's
-`hasSubgaussianMGF_of_mem_Icc` and `measure_sum_range_ge_le_of_iIndepFun` is not in this file:
-it is in progress on a branch, because it does not build yet. So the input stays a named
-hypothesis. `iIndepFun` is the assumption it rests on, and that is the assumption no rigorous
-mixing bound supplies at these couplings. -/
-def HoeffdingTail (N : ℕ) (B eps p : ℝ) : Prop :=
-  p ≤ 2 * Real.exp (-(2 * (N : ℝ) * eps ^ 2 / B ^ 2))
+/-- The statistical input of layer 2: for `N` i.i.d. per-configuration values in an interval of width
+`B` with empirical variance `V`, the deviation probability `p` of the sample mean is at most
+`3 exp (-(N eps^2 / (2 V + (2/3) B eps)))`. The factor `3` is the union bound over the variance
+estimate and the two sides of the deviation. Deriving this shape from Mathlib's Hoeffding lemma
+(`hasSubgaussianMGF_of_mem_Icc`) and `ProbabilityTheory.HasSubgaussianMGF.measure_sum_range_ge_le_of_iIndepFun`
+is not in this file: it is in progress on branch `feat/hoeffding-derived`, which does not build yet. So
+the input stays a named hypothesis. `iIndepFun` is the assumption it rests on, and that is the
+assumption no rigorous mixing bound supplies at these couplings. -/
+def EmpBernsteinTail (N : ℕ) (B V eps p : ℝ) : Prop :=
+  p ≤ 3 * Real.exp (-((N : ℝ) * eps ^ 2 / (2 * V + (2 / 3) * B * eps)))
 
-/-- **The calibration.** With `eps = B sqrt (log (2/delta) / (2N))` and `0 < delta ≤ 2`, the
-Hoeffding right-hand side `2 exp (-2 N eps^2 / B^2)` is exactly `delta`. -/
-theorem hoeffding_exp_eq_delta {N : ℕ} {B δ : ℝ} (hN : 0 < N) (hB : 0 < B)
-    (hδ : 0 < δ) (hδ2 : δ ≤ 2) :
-    2 * Real.exp (-(2 * (N : ℝ) *
-      (B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ)))) ^ 2 / B ^ 2)) = δ := by
+/-- The empirical-Bernstein deviation at level `delta`: `sqrt (2 V L / N) + 3 B L / N` with
+`L = log (3 / delta)`. -/
+noncomputable def epsEmpBernstein (N : ℕ) (B V δ : ℝ) : ℝ :=
+  Real.sqrt (2 * V * Real.log (3 / δ) / (N : ℝ)) + 3 * B * Real.log (3 / δ) / (N : ℝ)
+
+/-- **The calibration.** With `L = log (3 / delta)`, `0 < B`, `0 ≤ V`, `0 < delta < 3` and
+`eps = sqrt (2 V L / N) + 3 B L / N`, the right-hand side of `EmpBernsteinTail` is at most `delta`. -/
+theorem empBernstein_exp_le_delta {N : ℕ} {B V δ : ℝ} (hN : 0 < N) (hB : 0 < B) (hV : 0 ≤ V)
+    (hδ : 0 < δ) (hδ3 : δ < 3) :
+    3 * Real.exp (-((N : ℝ) * (epsEmpBernstein N B V δ) ^ 2 /
+      (2 * V + (2 / 3) * B * epsEmpBernstein N B V δ))) ≤ δ := by
   have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  have hlog : 0 ≤ Real.log (2 / δ) := by
-    apply Real.log_nonneg
-    rw [le_div_iff₀ hδ]
+  set L := Real.log (3 / δ) with hL
+  have hLpos : 0 < L := by
+    rw [hL]
+    apply Real.log_pos
+    rw [one_lt_div hδ]
     linarith
-  have hsq : (B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ)))) ^ 2
-      = B ^ 2 * (Real.log (2 / δ) / (2 * (N : ℝ))) := by
-    rw [mul_pow, Real.sq_sqrt (div_nonneg hlog (by positivity))]
-  have hexp : 2 * (N : ℝ) * (B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ)))) ^ 2 / B ^ 2
-      = Real.log (2 / δ) := by
-    rw [hsq]
+  set s := Real.sqrt (2 * V * L / (N : ℝ)) with hs
+  have hsnn : 0 ≤ s := Real.sqrt_nonneg _
+  have hs2 : s ^ 2 = 2 * V * L / (N : ℝ) := by
+    rw [hs, Real.sq_sqrt]
+    positivity
+  set c := 3 * B * L / (N : ℝ) with hc
+  have hcpos : 0 < c := by
+    rw [hc]
+    positivity
+  have heps : epsEmpBernstein N B V δ = s + c := by
+    rw [epsEmpBernstein, ← hL, ← hs, ← hc]
+  have hden : 0 < 2 * V + (2 / 3) * B * (s + c) := by
+    have h : 0 < (2 / 3) * B * (s + c) := by positivity
+    nlinarith
+  have hNs : (N : ℝ) * s ^ 2 = 2 * V * L := by
+    rw [hs2]
     field_simp
-  rw [hexp, Real.exp_neg, Real.exp_log (by positivity : (0 : ℝ) < 2 / δ)]
-  field_simp
+  have hNsc : (N : ℝ) * s * c = 3 * B * L * s := by
+    rw [hc]
+    field_simp
+  have hNc : (N : ℝ) * c ^ 2 = 9 * B ^ 2 * L ^ 2 / (N : ℝ) := by
+    rw [hc]
+    field_simp
+    ring
+  have hkey : L ≤ (N : ℝ) * (s + c) ^ 2 / (2 * V + (2 / 3) * B * (s + c)) := by
+    rw [le_div_iff₀ hden]
+    have h1 : (2 / 3) * B * L * s ≤ 6 * B * L * s := by
+      have : 0 ≤ B * L * s := by positivity
+      linarith
+    have h2 : (2 / 3) * B * L * c ≤ 9 * B ^ 2 * L ^ 2 / (N : ℝ) := by
+      have heq : (2 / 3) * B * L * c = 2 * B ^ 2 * L ^ 2 / (N : ℝ) := by
+        rw [hc]; field_simp
+      rw [heq]
+      apply div_le_div_of_nonneg_right _ hN'.le
+      have : 0 ≤ B ^ 2 * L ^ 2 := by positivity
+      linarith
+    have hden_exp : L * (2 * V + (2 / 3) * B * (s + c)) =
+        2 * V * L + (2 / 3) * B * L * s + (2 / 3) * B * L * c := by ring
+    have hexpand : (N : ℝ) * (s + c) ^ 2 = (N : ℝ) * s ^ 2 + 2 * ((N : ℝ) * s * c) + (N : ℝ) * c ^ 2 := by
+      ring
+    linarith [hden_exp, hexpand, hNs, hNsc, hNc, h1, h2]
+  rw [heps]
+  have hmono : Real.exp (-((N : ℝ) * (s + c) ^ 2 / (2 * V + (2 / 3) * B * (s + c))))
+      ≤ Real.exp (-L) := Real.exp_le_exp.mpr (by linarith)
+  have h3 : 3 * Real.exp (-L) = δ := by
+    rw [hL, Real.exp_neg, Real.exp_log (by positivity : (0 : ℝ) < 3 / δ)]
+    field_simp
+  calc 3 * Real.exp (-((N : ℝ) * (s + c) ^ 2 / (2 * V + (2 / 3) * B * (s + c))))
+      ≤ 3 * Real.exp (-L) := by linarith
+    _ = δ := h3
 
-/-- **Layer 2.** The certificate: if the deviation probability is at most the Hoeffding bound — the
-i.i.d. input, carried as `HoeffdingTail` — then at `eps = B sqrt (log (2/delta) / (2N))` the
-deviation probability is at most `delta`. -/
-theorem delta_of_hoeffding_tail {N : ℕ} {B δ p eps : ℝ} (hN : 0 < N) (hB : 0 < B)
-    (hδ : 0 < δ) (hδ2 : δ ≤ 2)
-    (heps : eps = B * Real.sqrt (Real.log (2 / δ) / (2 * (N : ℝ))))
-    (hTail : HoeffdingTail N B eps p) :
-    p ≤ δ := by
-  unfold HoeffdingTail at hTail
-  rw [heps] at hTail
-  rw [hoeffding_exp_eq_delta hN hB hδ hδ2] at hTail
-  exact hTail
+/-- **Layer 2.** The certificate: if the deviation probability is at most the empirical-Bernstein
+bound — the i.i.d. input, carried as `EmpBernsteinTail` — then at
+`eps = sqrt (2 V L / N) + 3 B L / N` the deviation probability is at most `delta`. -/
+theorem delta_of_emp_bernstein_tail {N : ℕ} {B V δ p : ℝ} (hN : 0 < N) (hB : 0 < B) (hV : 0 ≤ V)
+    (hδ : 0 < δ) (hδ3 : δ < 3) (hTail : EmpBernsteinTail N B V (epsEmpBernstein N B V δ) p) :
+    p ≤ δ :=
+  le_trans hTail (empBernstein_exp_le_delta hN hB hV hδ hδ3)
 
 /-! ## Layer 3: the same certificate parameterised by the mixing rate
 
@@ -551,13 +600,5 @@ theorem mixing_certificate {N : ℕ} {B γ t₀ δ δ' varMean : ℝ} (hN : 0 < 
     (hVar : varMean ≤ B ^ 2 / (N : ℝ) * mixFactor γ t₀) :
     varMean / (B * Real.sqrt (mixFactor γ t₀ / ((N : ℝ) * δ))) ^ 2 ≤ δ :=
   chebyshev_ratio_le hN hB (mixFactor_pos hγt) hδ hVar
-
-/-- The two exponent conventions agree: for the sum of `N` centred variables with `c = (B/2)^2`,
-Hoeffding's exponent at sum-deviation `N eps` is `2 N eps^2 / B^2`, the mean convention used in
-`HoeffdingTail`. -/
-theorem hoeffding_mean_exp_arg_eq {N : ℕ} {B eps : ℝ} (hN : 0 < N) (hB : 0 < B) :
-    ((N : ℝ) * eps) ^ 2 / (2 * (N : ℝ) * ((B / 2) ^ 2)) = 2 * (N : ℝ) * eps ^ 2 / B ^ 2 := by
-  have hN' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  field_simp
 
 end LatticeGauge.EffectiveMassBound
