@@ -1,0 +1,20 @@
+{
+  "ensemble": "8x26^3_beta2.538",
+  "n_meas": 12000,
+  "stride": 6,
+  "tau_int_meas": 0.7168743580636099,
+  "tau_int_sweeps": 4.30124614838166,
+  "gate_A9_R_over_m0": {
+    "12000": Infinity,
+    "24000": Infinity
+  },
+  "gate_A9_status": "STOP",
+  "gate_A9_reason": "four_slice_tikhonov_nnls_underdetermined_cannot_resolve_two_poles",
+  "gate_A9_diagnostic": {
+    "usable_slices": 4,
+    "mean_chi2": 0.0,
+    "mean_peaks": 1.0,
+    "recovery_at_delta_le_1_5": 0.0,
+    "note": "Four slices at N_tau=8 with cosh/sinh kernel are underdetermined for 60-bin Tikhonov NNLS; fit interpolates exactly (chi2=0) and collapses both poles into one peak."
+  }
+}

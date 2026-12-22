@@ -1,0 +1,71 @@
+{
+  "label": "2.538_Lt8_L26",
+  "n_blocks": 100,
+  "rows": [
+    {
+      "t_min": 1,
+      "skipped": "fewer than 5 points, dof <= 0"
+    },
+    {
+      "t_min": 2,
+      "skipped": "fewer than 5 points, dof <= 0"
+    },
+    {
+      "t_min": 3,
+      "skipped": "fewer than 5 points, dof <= 0"
+    },
+    {
+      "t_min": 4,
+      "skipped": "fewer than 5 points, dof <= 0"
+    },
+    {
+      "t_min": 5,
+      "skipped": "fewer than 5 points, dof <= 0"
+    }
+  ],
+  "stability": {
+    "usable_rows": 0,
+    "excluded_rows": [],
+    "verdict": "no usable window: every fit in the scan failed"
+  },
+  "source": "1 chunks: su2_screening_2538_8x26_c0_n2000_s3.bin .. su2_screening_2538_8x26_c0_n2000_s3.bin",
+  "channel": "a1pp",
+  "states": 1,
+  "beta": 2.538,
+  "Lt": 8,
+  "L": 26,
+  "n_meas": 2000,
+  "meas_stride": 3,
+  "gevp_t0": 0,
+  "gevp_t_ref": 1,
+  "gevp_rcond": 0.02,
+  "eigenvector": [
+    66.13419413101757,
+    -0.24774263354094408,
+    -110.8041759662885,
+    77.72493353921733,
+    39.264092895398164,
+    -21.05416521403292,
+    -33.782274321552286,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "projected_correlator": [
+    1.0,
+    0.23622578291032156,
+    0.003922960453416925,
+    0.0005028006952356789,
+    0.020994477606713375
+  ]
+}

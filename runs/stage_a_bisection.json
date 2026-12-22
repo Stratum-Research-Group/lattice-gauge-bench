@@ -1,0 +1,25 @@
+{
+  "label": "resolution at 24,000 configurations with the 15-operator basis",
+  "results": [
+    {
+      "beta": "2.509",
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": "2.6",
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.66,
+      "R_over_m0": 0.3
+    }
+  ]
+}

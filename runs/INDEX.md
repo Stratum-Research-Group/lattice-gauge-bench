@@ -1,6 +1,6 @@
 # Run Records Index
 
-Generated from the JSON records in `runs/` by `analysis/generate_runs_index.py`. Do not edit by hand; rerun the generator after adding a record.
+Generated from the JSON records in `runs/` by `analysis/runs_index_generator.py`. Do not edit by hand; rerun the generator after adding a record.
 
 94 records. `Reproducible` is `true` only where the run has been re-executed from a clean checkout and matched; the reasons a record cannot be rerun are in Notes.
 
