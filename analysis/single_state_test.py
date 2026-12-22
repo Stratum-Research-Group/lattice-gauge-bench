@@ -283,6 +283,10 @@ def run_synthetic() -> int:
 def measure(args, which: str) -> dict | None:
     npz = args.npz if which == "a" else args.npz2
     bg = args.bin_glob if which == "a" else args.bin_glob2
+    if bg:
+        import glob as _glob
+        from bin_guard import check_bin_glob
+        check_bin_glob(sorted(_glob.glob(bg)))
     if not npz and not bg:
         return None
     ns = argparse.Namespace(npz=npz, bin_glob=bg)

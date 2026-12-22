@@ -262,6 +262,11 @@ def main() -> int:
     if args.synthetic:
         return run_synthetic()
 
+    if args.bin_glob:
+        import glob as _glob
+        from bin_guard import check_bin_glob
+        check_bin_glob(sorted(_glob.glob(args.bin_glob)))
+
     data = load_input(args)
     series = observable_series(data, args.channel, args.which)
     if not series:
