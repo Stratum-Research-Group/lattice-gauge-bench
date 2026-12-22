@@ -19,6 +19,9 @@ from a clean checkout and matched the recorded numbers.
 `record.missing` is rendered into the Notes column so the reason travels with the
 row instead of living only in the JSON. An empty Notes cell means that record
 carries no missing-note at all, not that nothing is missing.
+
+A date prefixed with `~` is the date the file entered the repo, used only when the
+record carries no date of its own. A bare `-` means neither is available.
 """
 
 import argparse
@@ -60,7 +63,10 @@ def _date(rec, path):
     m = DATE_RE.match(os.path.basename(path))
     if m:
         return m.group(1)
-    return _git_date(path) or "-"
+    d = _git_date(path)
+    # The commit date is when the file entered the repo, not when the run
+    # happened. Mark it approximate rather than passing it off as a run date.
+    return f"~{d}" if d else "-"
 
 
 def _name(rec, path):

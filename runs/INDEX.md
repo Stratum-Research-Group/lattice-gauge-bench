@@ -6,32 +6,6 @@ Generated from the JSON records in `runs/` by `analysis/runs_index_generator.py`
 
 | Date | Name | What it produced | Reproducible | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| - | [2.509_Lt20_L26](blocked_covariance_2.509_Lt20_L26_a1pp.json) | n_blocks=40, channel=a1pp, states=2 | false |  |
-| - | [2.538_Lt8_L26](blocked_covariance_2.538_Lt8_L26_a1pp.json) | n_blocks=100, channel=a1pp, states=1 | false |  |
-| - | [gate02_re_L6](gate02_re_L6.json) | VOID | false |  |
-| - | [gate02_re_L8](gate02_re_L8.json) | VOID | false |  |
-| - | [resolution at 24,000 configurations with the 15-operator basis](stage_a_bisection.json) | - | false |  |
-| - | [stage_a_ii_pilot](stage_a_ii_pilot.json) | ensemble=8x26^3_beta2.538, n_meas=12000, stride=6 | false |  |
-| - | [z2_L4_ts.csv.swaps](z2_L4_ts.csv.swaps.json) | L=4, beta_min=0.411, beta_step=0.005 | false |  |
-| - | [z2_L6_ts.csv.swaps](z2_L6_ts.csv.swaps.json) | L=6, beta_min=0.39, beta_step=0.00015 | false |  |
-| - | [z2_L8_ts.csv.swaps](z2_L8_ts.csv.swaps.json) | L=8, beta_min=0.375, beta_step=0.00015 | false |  |
-| 2026-12-12 | [gate01](gate01.json) | PASS | false |  |
-| 2026-12-12 | [gate02_summary](gate02_summary.json) | PASS | false |  |
-| 2026-12-13 | [gate02_4vol_summary](gate02_4vol_summary.json) | PASS | false |  |
-| 2026-12-13 | [gate02_re_L4](gate02_re_L4.json) | PASS_SINGLE_VOLUME | false |  |
-| 2026-12-13 | [muca_L10](muca_L10.json) | PASS | false |  |
-| 2026-12-13 | [muca_L10_rewham](muca_L10_rewham.json) | mode=MUCA_REWHAM, n_windows=14, swap_attempts=143000 | false |  |
-| 2026-12-13 | [muca_L12](muca_L12.json) | PASS | false |  |
-| 2026-12-13 | [muca_L12_rewham](muca_L12_rewham.json) | mode=MUCA_REWHAM, n_windows=16, swap_attempts=120000 | false |  |
-| 2026-12-13 | [muca_L16](muca_L16.json) | VOID | false |  |
-| 2026-12-13 | [muca_L16_rewham](muca_L16_rewham.json) | mode=MUCA_REWHAM, n_windows=36, swap_attempts=157500 | false |  |
-| 2026-12-13 | [muca_L4](muca_L4.json) | PASS | false |  |
-| 2026-12-13 | [muca_L6](muca_L6.json) | PASS | false |  |
-| 2026-12-13 | [muca_L8](muca_L8.json) | PASS | false |  |
-| 2026-12-13 | [su2_gate03](su2_gate03.json) | PASS | false |  |
-| 2026-12-13 | [su2_gate04](su2_gate04.json) | PASS | false |  |
-| 2026-12-13 | [su2_gate05](su2_gate05.json) | PASS | false |  |
-| 2026-12-17 | [su2_gate06](su2_gate06.json) | STOP | false |  |
 | 2026-12-20 | [01MAFB4PPS0MQ01JCBC0WYX6HK](2026-12-20-su2_poly_chi4_run-32-2310.json) | chi_sub=9.2013, xi_2nd=4.312, xi_2nd_err=0.38 | false | Binary SHA-256, config_chain, and output .bin SHA-256 not recorded. |
 | 2026-12-20 | [01MAFB4PPS6H4GNCQ8EEC7NFE1](2026-12-20-poly_binned_jackknife-32-xile05.json) | nu_4pt=0.395, nu_4pt_err=0.076, chi2_per_dof=0.14 | false | Original inline script not saved (reconstructed); input .bin SHAs not recorded. |
 | 2026-12-20 | [01MAFB4PPS9M6H5ZGRYSBDSNFX](2026-12-20-lgbench-nu-refit-32.json) | nu=0.625, nu_err=0.032, chi2_per_dof=3.4 | false | External script SHA-256 and build/night_32.csv SHA-256 not recorded; timestamps not recorded. |
@@ -85,18 +59,44 @@ Generated from the JSON records in `runs/` by `analysis/runs_index_generator.py`
 | 2026-12-21 | [2026-12-21-su2-run-4lvl-smoke-1](2026-12-21-su2-run-4lvl-smoke-1.json) | plaq=0.661759 | false | binary sha256, env; /tmp/test_4lvl.bin overwritten by smoke-2 |
 | 2026-12-21 | [2026-12-21-su2-run-4lvl-smoke-2](2026-12-21-su2-run-4lvl-smoke-2.json) | plaq=0.662673, n_smear_levels_4lvl=4, n_smear_levels_3lvl=3 | false | env; output in /tmp |
 | 2026-12-22 | [01MAFAZKBP0MHSH27C9JAP076Y](nt4_poly_fss_results.manifest.json) | nu_free_linear_nu={'value': 0.8994, 'err': 0.1278, 'units': 'dimensionless'}, nu_free_linear_beta_c={'value': 2.30113, 'err': 0.00086, 'units': 'dimensionless'}, nu_free_quadratic_nu={'value': 0.5716, 'err': 0.0648, 'units': 'dimensionless'} | false |  |
-| 2026-12-22 | [2.509_Lt20_L22](blocked_covariance_2.509_Lt20_L22_a1pp.json) | n_blocks=40, channel=a1pp, states=2 | false |  |
-| 2026-12-22 | [2.600_Lt30_L30](blocked_covariance_2.600_Lt30_L30_a1pp.json) | n_blocks=40, channel=a1pp, states=2 | false |  |
-| 2026-12-22 | [2.600_Lt30_L30](blocked_covariance_2.600_Lt30_L30_torelon.json) | n_blocks=650, channel=torelon, states=1 | false |  |
-| 2026-12-22 | [2.600_Lt30_L36](blocked_covariance_2.600_Lt30_L36_a1pp.json) | n_blocks=40, channel=a1pp, states=2 | false |  |
-| 2026-12-22 | [2.600_Lt30_L36](blocked_covariance_2.600_Lt30_L36_torelon.json) | n_blocks=650, channel=torelon, states=1 | false |  |
 | 2026-12-22 | [2026-12-22-autocorrelation-tau-int](2026-12-22-autocorrelation-tau-int.json) | median_tau_int=2.068, max_tau_int=2.069, N_eff_min=3141 | false | per-chunk sha256s not recorded in this manifest |
 | 2026-12-22 | [2026-12-22-head-repro-cancelled](2026-12-22-head-repro-cancelled.json) | CANCELLED | false | Cancelled because su2_quat.c changed since 6de58c8 and gauge links were not kept; partial output deleted. |
 | 2026-12-22 | [2026-12-22-spatial-screening-2ab80b4](2026-12-22-spatial-screening-2ab80b4.json) | gevp_3x3_P0=1, gevp_3x3_P0_se=0.6931, gevp_3x3_P1=0.0302 | false | binary_sha256 not recorded; all 12 fit rows UNCONSTRAINED |
 | 2026-12-22 | [2026-12-22-spatial-screening-blocked](2026-12-22-spatial-screening-blocked.json) | gevp_9x9_P0=1, gevp_9x9_P0_se=4.3199, gevp_9x9_P1=0.0329 | false | binary_sha256 not recorded; ran before 5addaf4 was committed; all 12 fit rows UNCONSTRAINED |
-| 2026-12-22 | [nt4_poly_fss_results](nt4_poly_fss_results.json) | - | false |  |
 | 2026-12-22 | [nt4_poly_grid15.csv](nt4_poly_grid15.manifest.json) | recorded | false |  |
-| 2026-12-22 | [single_state_2509](single_state_2509.json) | - | false |  |
-| 2026-12-22 | [single_state_v4_2509_partial](single_state_v4_2509_partial.json) | - | false |  |
-| 2026-12-22 | [stage_a_map](stage_a_map.json) | PASS | false |  |
-| 2026-12-22 | [tau_int_2509_20x22](tau_int_2509_20x22.json) | beta=2.509, Lt=20, L=22 | false |  |
+| ~2026-12-12 | [gate01](gate01.json) | PASS | false |  |
+| ~2026-12-12 | [gate02_summary](gate02_summary.json) | PASS | false |  |
+| ~2026-12-13 | [gate02_4vol_summary](gate02_4vol_summary.json) | PASS | false |  |
+| ~2026-12-13 | [gate02_re_L4](gate02_re_L4.json) | PASS_SINGLE_VOLUME | false |  |
+| ~2026-12-13 | [muca_L10](muca_L10.json) | PASS | false |  |
+| ~2026-12-13 | [muca_L10_rewham](muca_L10_rewham.json) | mode=MUCA_REWHAM, n_windows=14, swap_attempts=143000 | false |  |
+| ~2026-12-13 | [muca_L12](muca_L12.json) | PASS | false |  |
+| ~2026-12-13 | [muca_L12_rewham](muca_L12_rewham.json) | mode=MUCA_REWHAM, n_windows=16, swap_attempts=120000 | false |  |
+| ~2026-12-13 | [muca_L16](muca_L16.json) | VOID | false |  |
+| ~2026-12-13 | [muca_L16_rewham](muca_L16_rewham.json) | mode=MUCA_REWHAM, n_windows=36, swap_attempts=157500 | false |  |
+| ~2026-12-13 | [muca_L4](muca_L4.json) | PASS | false |  |
+| ~2026-12-13 | [muca_L6](muca_L6.json) | PASS | false |  |
+| ~2026-12-13 | [muca_L8](muca_L8.json) | PASS | false |  |
+| ~2026-12-13 | [su2_gate03](su2_gate03.json) | PASS | false |  |
+| ~2026-12-13 | [su2_gate04](su2_gate04.json) | PASS | false |  |
+| ~2026-12-13 | [su2_gate05](su2_gate05.json) | PASS | false |  |
+| ~2026-12-17 | [su2_gate06](su2_gate06.json) | STOP | false |  |
+| ~2026-12-22 | [2.509_Lt20_L22](blocked_covariance_2.509_Lt20_L22_a1pp.json) | n_blocks=750, channel=a1pp, states=1 | false |  |
+| ~2026-12-22 | [2.509_Lt20_L26](blocked_covariance_2.509_Lt20_L26_a1pp.json) | n_blocks=40, channel=a1pp, states=2 | false |  |
+| ~2026-12-22 | [2.538_Lt8_L26](blocked_covariance_2.538_Lt8_L26_a1pp.json) | n_blocks=100, channel=a1pp, states=1 | false |  |
+| ~2026-12-22 | [2.600_Lt30_L30](blocked_covariance_2.600_Lt30_L30_a1pp.json) | n_blocks=650, channel=a1pp, beta=2.6 | false |  |
+| ~2026-12-22 | [2.600_Lt30_L30](blocked_covariance_2.600_Lt30_L30_torelon.json) | n_blocks=650, channel=torelon, states=1 | false |  |
+| ~2026-12-22 | [2.600_Lt30_L36](blocked_covariance_2.600_Lt30_L36_a1pp.json) | n_blocks=650, channel=a1pp, beta=2.6 | false |  |
+| ~2026-12-22 | [2.600_Lt30_L36](blocked_covariance_2.600_Lt30_L36_torelon.json) | n_blocks=650, channel=torelon, states=1 | false |  |
+| ~2026-12-22 | [gate02_re_L6](gate02_re_L6.json) | VOID | false |  |
+| ~2026-12-22 | [gate02_re_L8](gate02_re_L8.json) | VOID | false |  |
+| ~2026-12-22 | [nt4_poly_fss_results](nt4_poly_fss_results.json) | - | false |  |
+| ~2026-12-22 | [resolution at 24,000 configurations with the 15-operator basis](stage_a_bisection.json) | - | false |  |
+| ~2026-12-22 | [single_state_2509](single_state_2509.json) | - | false |  |
+| ~2026-12-22 | [single_state_v4_2509_partial](single_state_v4_2509_partial.json) | - | false |  |
+| ~2026-12-22 | [stage_a_ii_pilot](stage_a_ii_pilot.json) | ensemble=8x26^3_beta2.538, n_meas=12000, stride=6 | false |  |
+| ~2026-12-22 | [stage_a_map](stage_a_map.json) | PASS | false |  |
+| ~2026-12-22 | [tau_int_2509_20x22](tau_int_2509_20x22.json) | beta=2.509, Lt=20, L=22 | false |  |
+| ~2026-12-22 | [z2_L4_ts.csv.swaps](z2_L4_ts.csv.swaps.json) | L=4, beta_min=0.411, beta_step=0.005 | false |  |
+| ~2026-12-22 | [z2_L6_ts.csv.swaps](z2_L6_ts.csv.swaps.json) | L=6, beta_min=0.39, beta_step=0.00015 | false |  |
+| ~2026-12-22 | [z2_L8_ts.csv.swaps](z2_L8_ts.csv.swaps.json) | L=8, beta_min=0.375, beta_step=0.00015 | false |  |
