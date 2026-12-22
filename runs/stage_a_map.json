@@ -1,0 +1,4342 @@
+{
+  "spec_version": "2026-12-20-stage-a-v2",
+  "config_path": "configs/stage_a.json",
+  "config_sha256": "4ca0902f8af4674a0e0ccebbeca897913bd2b4e381ff6d0d45e16323d592057c",
+  "status": "PASS",
+  "failing_criterion": null,
+  "elapsed_s": 6660.68,
+  "gate_A1": {
+    "status": "PASS",
+    "err_t0": 0.0,
+    "err_ft": 0.0,
+    "noiseless_pos_rel_err": 0.000495669527169276,
+    "noiseless_weight_rel_err": 0.00026900843383104167
+  },
+  "best_R_over_m0_at_24000_basis15": {
+    "2.509": 0.6,
+    "2.6": 0.6
+  },
+  "n_cells": 432,
+  "cells": [
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.96,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.775,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.81,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.835,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.02,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.66,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.72,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.805,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.77,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.615,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.63,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.775,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.79,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.65,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.73,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.78,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.66,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.67,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.77,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.645,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.645,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.64,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.555,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.61,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.755,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.695,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.59,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.585,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.73,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.555,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.595,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.71,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.685,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.52,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.555,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.74,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.725,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.53,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.64,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.755,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.685,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.95,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.61,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.58,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.695,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.655,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.585,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.7,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.61,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.585,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.69,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.7,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.54,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.565,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.725,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.685,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.57,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.56,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.56,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.575,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.685,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.57,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.555,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.65,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.71,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.565,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.625,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.645,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.59,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.56,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.7,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.635,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.475,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.6,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.645,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.625,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.535,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.655,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.69,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.97,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.535,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.575,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.685,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.615,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.61,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.72,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.675,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.509,
+      "N_tau": 20,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.795,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.645,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.965,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.65,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.635,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.965,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.775,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.78,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.575,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.6,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 100,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.96,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.745,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.66,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.625,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.965,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.555,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.625,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.74,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.805,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.585,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 300,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.81,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.72,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.6,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.65,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.77,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.64,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.62,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.715,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.78,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.61,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.58,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 1000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.975,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.7,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.65,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.635,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.77,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.76,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.575,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.68,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.76,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.72,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.62,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.62,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 3000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.78,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.66,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.59,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.78,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.61,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.62,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.755,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.63,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.67,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 6000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.985,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.77,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.755,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.65,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.595,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.665,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.99,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.78,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.825,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.58,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.615,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 12000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.805,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.585,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.57,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.72,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.575,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.6,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.98,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.75,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.765,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.62,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.57,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 24000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.81,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.76,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.63,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.595,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 1,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 0.995,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.785,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.735,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.58,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.57,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 5,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "tikhonov",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "backus_gilbert",
+      "fp_rate": 1.0,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.1,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "tikhonov",
+      "fp_rate": 0.81,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "backus_gilbert",
+      "fp_rate": 0.8,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 0.3,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": 0.6
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "tikhonov",
+      "fp_rate": 0.575,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "backus_gilbert",
+      "fp_rate": 0.595,
+      "R_over_m0": 0.3
+    },
+    {
+      "beta": 2.6,
+      "N_tau": 30,
+      "N_cfg": 30000,
+      "basis": 15,
+      "prior_width": 1.0,
+      "method": "mem",
+      "fp_rate": 0.0,
+      "R_over_m0": Infinity
+    }
+  ]
+}

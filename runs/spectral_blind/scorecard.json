@@ -1,0 +1,130 @@
+{
+  "scorecard": [
+    {
+      "id": "ctrl_1state_Lt20_16k",
+      "method": "tikhonov",
+      "is_1state": true,
+      "bimodal_rate": 0.28,
+      "accuracy_rate": null,
+      "false_positive_rate": 0.28,
+      "verdict": "FAIL"
+    },
+    {
+      "id": "ctrl_1state_Lt20_16k",
+      "method": "backus_gilbert",
+      "is_1state": true,
+      "bimodal_rate": 0.04,
+      "accuracy_rate": null,
+      "false_positive_rate": 0.04,
+      "verdict": "PASS"
+    },
+    {
+      "id": "2state_gap1.5_Lt20_16k",
+      "method": "tikhonov",
+      "is_1state": false,
+      "bimodal_rate": 0.42,
+      "accuracy_rate": 0.02,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap1.5_Lt20_16k",
+      "method": "backus_gilbert",
+      "is_1state": false,
+      "bimodal_rate": 0.0,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap2.0_Lt20_16k",
+      "method": "tikhonov",
+      "is_1state": false,
+      "bimodal_rate": 0.58,
+      "accuracy_rate": 0.1,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap2.0_Lt20_16k",
+      "method": "backus_gilbert",
+      "is_1state": false,
+      "bimodal_rate": 0.0,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap2.0_eq_Lt20_30k",
+      "method": "tikhonov",
+      "is_1state": false,
+      "bimodal_rate": 0.76,
+      "accuracy_rate": 0.2,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap2.0_eq_Lt20_30k",
+      "method": "backus_gilbert",
+      "is_1state": false,
+      "bimodal_rate": 0.02,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "ctrl_1state_Nt8_30k",
+      "method": "tikhonov",
+      "is_1state": true,
+      "bimodal_rate": 0.06,
+      "accuracy_rate": null,
+      "false_positive_rate": 0.06,
+      "verdict": "PASS"
+    },
+    {
+      "id": "ctrl_1state_Nt8_30k",
+      "method": "backus_gilbert",
+      "is_1state": true,
+      "bimodal_rate": 0.02,
+      "accuracy_rate": null,
+      "false_positive_rate": 0.02,
+      "verdict": "PASS"
+    },
+    {
+      "id": "2state_gap1.5_Nt8_30k",
+      "method": "tikhonov",
+      "is_1state": false,
+      "bimodal_rate": 0.04,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap1.5_Nt8_30k",
+      "method": "backus_gilbert",
+      "is_1state": false,
+      "bimodal_rate": 0.02,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap2.0_eq_Nt8_30k",
+      "method": "tikhonov",
+      "is_1state": false,
+      "bimodal_rate": 0.0,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    },
+    {
+      "id": "2state_gap2.0_eq_Nt8_30k",
+      "method": "backus_gilbert",
+      "is_1state": false,
+      "bimodal_rate": 0.0,
+      "accuracy_rate": 0.0,
+      "false_positive_rate": null,
+      "verdict": "UNRESOLVED"
+    }
+  ]
+}
