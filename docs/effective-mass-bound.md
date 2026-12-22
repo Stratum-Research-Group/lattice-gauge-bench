@@ -208,7 +208,7 @@ deviation `7.734e-03` at `t = 2`, single-slice `eps = 0.0103`, window `m = 6` `e
   volume `L`, no statement about the continuum limit, no statement about the existence of the continuum
   measure, and nothing here bears on the Yang-Mills existence and mass-gap problem. The theorem is a
   statement about a finite set of states at fixed `a` and `L`. What it gives is that the finite-volume
-  gap of the measured representation is at least the smallest measured `m_eff`; that is all.
+  gap of the measured representation is at most the smallest measured `m_eff`; that is all.
 * **Non-negative weights are required.** Any operator combination whose spectral weights can be
   negative (a subtracted or derivative operator, a non-positive linear combination) is outside the
   theorem, and so is any correlator with a negative spectral contribution.
@@ -233,10 +233,59 @@ asserts a per-configuration range for a measurement whose operators are not the 
 covers. A `*` on an `eps` cell means `eps ≥ C(t+1)`, so layer 1 gives no bound from that slice, and a
 window in which every slice is like that is reported as vacuous rather than given a number.
 
-It has not been run on the real ensembles in this checkout because `build/` is empty; the only numbers
-in this note come from the synthetic validation. That validation (`--synthetic`, seed 20261221, 400
-configurations, 2% relative noise per configuration, 40 jackknife blocks, `Lt = 64`,
-`C(t) = 1.0 exp(-0.5 t) + 0.4 exp(-1.5 t)`):
+**Real-ensemble runs (`build/su2_gate06_runs/`, `δ = 0.05`, window `t ∈ [1, 6]`, `m = 6`, `40`
+jackknife blocks).** At two couplings and three volumes (`β = 2.509` at `L = 22, 26` and `β = 2.600`
+at `L = 30`), the `torelon` channel gives a certified **upper** bound on `m_min` (conditional on
+`EmpBernsteinTail`) of **`0.895`**, **`1.330`**, and **`0.907`** against jackknife minima of
+`0.606 ± 0.070`, `0.637 ± 0.082`, and `0.508 ± 0.013` — within a factor of **`1.5` to `2.1`**. The
+other two channels (`a1pp_15op` and `e2pp`) are **not certifiable** at these ensemble sizes: their
+certified windows are vacuous on all six slices. The reason is the looseness of the a-priori
+per-configuration bound `B`: across the three ensembles, `B_cert` is **`48.9×` to `9,825.4×`** looser
+than the observed sample range for `a1pp_15op` and `e2pp` (`30.6×` to `68.1×` for `torelon`).
+
+### `meas_v2_2509_20x22_c*_n500_s2.bin` (`β = 2.509`, `20×22³`, `N = 16,000`)
+
+| Channel | Ops | `B` (cert) | `B` (sample) | `min m_eff ± jk` (`t`) | `V_n` / `sd` | `eps` (`m=1` / `m=6`) | Certified bound (`m_eff + corr`, `t`) | Usable |
+| --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
+| `a1pp_15op` | 15 | 30 | 0.6135 (`48.9×`) | `0.530146 ± 0.143413` (`t=6`) | `6.06e-3` / `7.786e-2` (`t=1`) | `0.0057` / `0.007919–0.007921` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `e2pp` (`e1+e2`) | 18 | 84 | 0.0291 (`2,884.8×`) | `0.697289 ± 1.270344` (`t=6`, noise-dominated) | `2.80e-6` / `1.672e-3` (`t=1`) | `0.0143` / `0.0206` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `torelon` | 9 | 18 | 0.5891 (`30.6×`) | `0.605738 ± 0.070202` (`t=6`) | `1.048e-3` / `3.237e-2` (`t=1`) | `0.0032` / `0.004583` | **`m_min ≤ 0.894871`** (`0.698901 + 0.195970`, `t=1`, `corr/eps = 42.76`) | 4/6 |
+
+On `2509_20x22`, the `e2pp` jackknife error at `t = 6` (`± 1.270344`) is nearly twice the central
+value (`0.697289`): that slice is noise-dominated rather than a converged effective-mass estimate
+(`C(9)` is non-positive, and `1` of `10` slices is undefined).
+
+### `meas_v2_2509_20x26_c*_n500_s2.bin` (`β = 2.509`, `20×26³`, `N = 16,000`)
+
+| Channel | Ops | `B` (cert) | `B` (sample) | `min m_eff ± jk` (`t`) | `V_n` / `sd` | `eps` (`m=1` / `m=6`) | Certified bound (`m_eff + corr`, `t`) | Usable |
+| --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
+| `a1pp_15op` | 15 | 30 | 0.4527 (`66.3×`) | `0.711527 ± 0.017349` (`t=2`) | `3.52e-3` / `5.936e-2` (`t=2`) | `0.0054` / `0.007694–0.007695` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `e2pp` (`e1+e2`) | 18 | 84 | 0.0205 (`4,093.7×`) | `0.904918 ± 0.063485` (`t=3`) | `7.96e-7` / `8.922e-4` (`t=2`) | `0.0143` / `0.0206` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `torelon` | 9 | 18 | 0.3115 (`57.8×`) | `0.636897 ± 0.081902` (`t=5`) | `2.762e-4` / `1.662e-2` (`t=1`) | `0.0031` / `0.00446` | **`m_min ≤ 1.329915`** (`0.839697 + 0.490218`, `t=1`, `corr/eps = 109.91`) | 2/6 |
+
+### `meas_v2_2600_30x30_c*_n500_s3.bin` (`β = 2.600`, `30×30³`, `N = 13,000`)
+
+| Channel | Ops | `B` (cert) | `B` (sample) | `min m_eff ± jk` (`t`) | `V_n` / `sd` | `eps` (`m=1` / `m=6`) | Certified bound (`m_eff + corr`, `t`) | Usable |
+| --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
+| `a1pp_15op` | 15 | 30 | 0.3612 (`83.1×`) | `0.485830 ± 0.028088` (`t=5`) | `1.77e-3` / `4.208e-2` (`t=1`) | `0.0065` / `0.009229` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `e2pp` (`e1+e2`) | 18 | 84 | 0.00855 (`9,825.4×`) | `0.726887 ± 0.021938` (`t=3`) | `2.58e-7` / `5.080e-4` (`t=1`) | `0.0176` / `0.02536` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `torelon` | 9 | 18 | 0.2642 (`68.1×`) | `0.508009 ± 0.012827` (`t=4`) | `2.861e-4` / `1.692e-2` (`t=1`) | `0.0038` / `0.005481` | **`m_min ≤ 0.907127`** (`0.565783 + 0.341344`, `t=1`, `corr/eps = 62.28`) | 4/6 |
+
+### Cross-ensemble summary (`t ∈ [1, 6]`, `δ = 0.05`, `m = 6`)
+
+| Ensemble | `β` | `Lt × L³` | `N` | `torelon` cert upper bound (`t=1`) | `torelon` `min m_eff ± jk` | Ratio | `a1pp_15op` `B` looseness | `e2pp` `B` looseness | `torelon` `B` looseness |
+| --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
+| `2509_20x22` | 2.509 | `20×22³` | 16,000 | **`m_min ≤ 0.895`** (`4/6`) | `0.606 ± 0.070` (`t=6`) | `1.48×` | `48.9×` (vacuous) | `2,884.8×` (vacuous) | `30.6×` |
+| `2509_20x26` | 2.509 | `20×26³` | 16,000 | **`m_min ≤ 1.330`** (`2/6`) | `0.637 ± 0.082` (`t=5`) | `2.09×` | `66.3×` (vacuous) | `4,093.7×` (vacuous) | `57.8×` |
+| `2600_30x30` | 2.600 | `30×30³` | 13,000 | **`m_min ≤ 0.907`** (`4/6`) | `0.508 ± 0.013` (`t=4`) | `1.79×` | `83.1×` (vacuous) | `9,825.4×` (vacuous) | `68.1×` |
+
+For `a1pp_15op` and `e2pp`, reference `V_n` values in the tables above are `sd²` at the slice indicated
+in parentheses, since their certified windows have no argmin. On `a1pp_15op`, `2` of `10` slices on
+`2509_20x26` (`t = 8, 9`) and `5` of `15` slices on `2600_30x30` (`t = 10..14`) have non-positive or
+undefined `m_eff`.
+
+**Synthetic validation** (`--synthetic`, seed 20261221, 400 configurations, 2% relative noise per
+configuration, 40 jackknife blocks, `Lt = 64`, `C(t) = 1.0 exp(-0.5 t) + 0.4 exp(-1.5 t)`):
 
 | t | m_eff | error |
 | --- | --- | --- |
