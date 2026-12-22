@@ -1,12 +1,13 @@
-# Run Provenance Index
+# Run & Analysis Index
 
-| Date | Name | What it produced | Reproducible | Record |
-| :--- | :--- | :--- | :---: | :--- |
-| `2026-12-20` | `spectral-blind-map` | Blind resolution map (`Nt=8` `0%–4%` bimodal, `Lt=20` Tikhonov `28%` FP) | Yes (from committed `analysis/spectral_*.py` + `su2_diag_2509_20x26_extra.bin`) | [2026-12-20-spectral-blind-map.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-20-spectral-blind-map.json) |
-| `2026-12-20` | `diag-drainage-2600` | Superseded 2-state diagonal-error fit on `2.600` torelons (`0.13264`, `0.13154`) | Yes (reconstructed script `analysis/reconstructed_diag_drainage_2600.py` + `runs/su2_gate06.json`) | [2026-12-20-diag-drainage-2600.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-20-diag-drainage-2600.json) |
-| `2026-12-20` | `blocked-cov-2600` | Blocked-covariance $t_{\min}=4$ $a\sqrt{\sigma}$ (`0.13394 ± 0.00114` combined) | Yes (from `analysis/blocked_covariance_fit.py` + `2.600` `.bin` chunks) | [2026-12-20-blocked-cov-2600.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-20-blocked-cov-2600.json) |
-| `2026-12-21` | `stage-a-map` | `gate_A1` fix (`0.000432`), `stage_a_map.py` `PASS`, MEM non-monotonicity (`0.605 -> 0.045 -> 0.295`) | Yes (`stage_a_map.py`); No (inline MEM `S2` script not saved) | [2026-12-21-stage-a-map.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-21-stage-a-map.json) |
-| `2026-12-21` | `spatial-screening-ladder` | Invalidated `T/Tc=1.10..3.00` spatial screening runs (pinned at `x0=0.40`) | No (dirty intermediate builds, `binary_sha256` unrecorded) | [2026-12-21-spatial-screening-ladder.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-21-spatial-screening-ladder.json) |
-| `2026-12-22` | `spatial-screening-2ab80b4` | `2,000`-config `2.538` spatial screening (`UNCONSTRAINED`, 3×3 GEVP `P(0)=1.000 ± 0.693`) | Partial (`2ab80b4` `.bin` exists; `binary_sha256` unrecorded) | [2026-12-22-spatial-screening-2ab80b4.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-22-spatial-screening-2ab80b4.json) |
-| `2026-12-22` | `spatial-screening-blocked` | `2,000`-config blocked `1x1,1x2,2x2` pilot (`UNCONSTRAINED`, 9×9 GEVP `P(0)=1.000 ± 4.320`) | Partial (`blocked` `.bin` exists; `binary_sha256` unrecorded) | [2026-12-22-spatial-screening-blocked.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-22-spatial-screening-blocked.json) |
-| `2026-12-22` | `autocorrelation-tau-int` | Verified `tau_int = 2.068` (`N_eff = 3141..3147`) on `2.600_30^4` `a1pp` | Yes (`eb9c605` + `2.600_30^4` `.bin` chunks) | [2026-12-22-autocorrelation-tau-int.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/2026-12-22-autocorrelation-tau-int.json) |
+| Date | Name | What it produced | Reproducible from repo? |
+| --- | --- | --- | --- |
+| 2026-12-21 | `EffectiveMassBound.lean` (`8d75252`, `090ca96`) | Verified Lean 4 proof (`Build completed successfully`, 0 `sorry`s) | Yes (`cd lean && lake build LatticeGauge.EffectiveMassBound`) |
+| 2026-12-21 | `blocked_covariance_fit.py` (`2.509 L=22`, 16k) | `runs/blocked_covariance_2.509_Lt20_L22_a1pp.json` | No (`.bin` chunks in gitignored `build/`) |
+| 2026-12-21 | `autocorrelation_tau_int.py` (`2.509 L=22`, 16k) | `runs/tau_int_2509_20x22.json` (`tau_int` `2.150..2.156`, `N_eff/N ~ 0.232`) | No (`.bin` chunks in gitignored `build/`) |
+| 2026-12-21 | `single_state_test.py` (`2.509 L=22`, 16k) | `runs/single_state_2509.json` | No (`.bin` chunks in gitignored `build/`) |
+| 2026-12-21..22 | `meas_v4_2509_20x22` (30 chunks, 15k) | `build/su2_gate06_runs/meas_v4_2509_20x22_c{0..29}_n500_s2.bin` | No (`.bin` files in gitignored `build/`; seed recorded) |
+| 2026-12-21 | `single_state_test.py` (`meas_v4` partial, 2.5k) | `runs/single_state_v4_2509_partial.json` | No (`.bin` chunks in gitignored `build/`) |
+| 2026-12-22 | Amdahl `30^4` benchmark (`OMP=1` vs `6`) | `build/amdahl_30x30_bench.log` (`3766.00s` vs `1459.84s`) | No (hardware/load-dependent, gitignored `build/`) |
+| 2026-12-22 | `trace_2state_gls.py` (reconstructed from inline) | `meas_v2` 4-box `a1pp` & `torelon` 2-state GLS masses | No (`.bin` chunks in gitignored `build/`; script committed) |
+| 2026-12-22 | `plaquette_chunk_stability.py` (reconstructed from inline) | `2.600` 26-chunk plaquette medians `0.717171` and `0.717182` | No (`.bin` chunks in gitignored `build/`; script committed) |
