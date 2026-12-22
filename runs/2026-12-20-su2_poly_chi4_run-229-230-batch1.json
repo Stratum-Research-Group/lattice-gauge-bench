@@ -1,0 +1,52 @@
+{
+  "run_id": "01MAFB6XNW4Z6SMSZJ04WBGKQJ",
+  "started_at": null,
+  "finished_at": "2026-12-20T15:51:27Z",
+  "kind": "measurement",
+  "name": "su2_poly_chi4_run",
+  "argv": [
+    "./build/su2_poly_chi4_run",
+    "4",
+    "{16,24,32}",
+    "{2.29,2.30}",
+    "4",
+    "..."
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": {
+    "OMP_NUM_THREADS": "2"
+  },
+  "git_commit": "48b894e",
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "binary_path": "./build/su2_poly_chi4_run",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "build/poly_2.29_{16,24,32}_4.bin",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "build/poly_2.30_16_4.bin",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "build/poly_2.30_24_4_40k.bin",
+      "sha256": null,
+      "bytes": null
+    }
+  ],
+  "numbers": {
+    "xi_2nd_over_L_229_16": 0.485,
+    "xi_2nd_over_L_230_16": 0.699,
+    "xi_2nd_over_L_230_24_40k": 0.716
+  },
+  "status": "ok",
+  "record": {
+    "source": "chat transcript (task-4482/4487/4489/4491/4517)",
+    "missing": "Initial 4k 2.30 L=24 (0.753+-0.042, N_indep=22.5) superseded by 40k (0.716+-0.013); binary SHA-256 and .bin SHAs not recorded."
+  }
+}

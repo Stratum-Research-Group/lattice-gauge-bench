@@ -1,0 +1,52 @@
+{
+  "run_id": "01MAFB6XNWN43GWXY71XFCP1NT",
+  "started_at": null,
+  "finished_at": null,
+  "kind": "measurement",
+  "name": "su2_poly_chi4_run",
+  "argv": [
+    "./build/su2_poly_chi4_run",
+    "<pre-truncation scan>"
+  ],
+  "cwd": "/home/akarta/Projects/0.WiP/lattice-gauge-bench",
+  "env": {
+    "OMP_NUM_THREADS": "2"
+  },
+  "git_commit": "48b894e",
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "binary_path": "./build/su2_poly_chi4_run",
+  "binary_sha256": null,
+  "inputs": [],
+  "outputs": [
+    {
+      "path": "build/poly_{2.50,2.40,2.35,2.28}_32_4.bin",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "build/poly_{2.32,2.30}_32_4_6k.bin",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "path": "build/poly_{2.35,2.32}_48_4.bin",
+      "sha256": null,
+      "bytes": null
+    }
+  ],
+  "numbers": {
+    "chi_sub_32_250": 0.8434,
+    "chi_sub_32_240": 1.2294,
+    "chi_sub_32_235": 2.026,
+    "chi_sub_32_232": 4.8182,
+    "chi_sub_32_228": 6.8772,
+    "chi_sub_48_235": 1.9544,
+    "chi_sub_48_232": 5.1165
+  },
+  "status": "ok",
+  "record": {
+    "source": "chat transcript (pre-truncation summary)",
+    "missing": "Exact CLI invocations, timestamps, binary SHA-256, and .bin SHAs not preserved across context truncation."
+  }
+}
