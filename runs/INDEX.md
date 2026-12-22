@@ -9,7 +9,7 @@
 | 2026-12-20 | [blocked_cov_2600_30x30_a1pp](2026-12-20-blocked-cov-2600-30x30-a1pp.json) | runs/blocked_covariance_2.600_Lt30_L30_a1pp.json | false |
 | 2026-12-20 | [blocked_cov_2600_30x36_a1pp](2026-12-20-blocked-cov-2600-30x36-a1pp.json) | runs/blocked_covariance_2.600_Lt30_L36_a1pp.json | false |
 | 2026-12-20 | [stage_a_i_map_initial](2026-12-20-stage-a-i-map-initial.json) | runs/stage_a_map.json | false |
-| 2026-12-21 | [gate_a1_centroid_check](2026-12-21-gate-a1-centroid-check.json) | PASS | false |
+| 2026-12-21 | [gate_a1_centroid_check](2026-12-21-gate-a1-centroid-check.json) | PASS | true |
 | 2026-12-21 | [stage_a_i_map_refreshed](2026-12-21-stage-a-i-map-refreshed.json) | runs/stage_a_map.json | false |
 | 2026-12-21 | [stage_a_ii_pilot_sim](2026-12-21-stage-a-ii-pilot-sim.json) | build/su2_stage_a_ii_pilot_2538_8x26.bin | false |
 | 2026-12-21 | [stage_a_bisect_045](2026-12-21-stage-a-bisect-045.json) | PASS | false |
