@@ -11,7 +11,7 @@ from pathlib import Path
 def git_provenance(root: Path) -> dict[str, object]:
     """Return HEAD commit SHA, dirty flag, and list of dirty paths."""
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip()
+    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).rstrip("\n")
     dirty_paths = [line[3:].strip() for line in status.splitlines() if line.strip()]
     return {
         "git_commit": commit,
