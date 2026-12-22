@@ -723,16 +723,20 @@ void su2_measure_spatial_screening_ops(const SU2Field32 *f, double alpha_ape, SU
                 Quat32 *tmp = cur; cur = nxt; nxt = tmp;
             }
 
-            double w11_xy = 0.0, w11_tx = 0.0, w11_ty = 0.0;
+            const int sp = 1 << lvl; /* span 1a, 2a, 4a across levels 0, 1, 2 */
+            double w11_xy = 0.0, w12_xy = 0.0, w22_xy = 0.0, w11_tx = 0.0, w11_ty = 0.0;
             for (int t = 0; t < Lt; ++t) {
                 int tp = (t + 1) % Lt;
                 for (int x = 0; x < Lx; ++x) {
-                    int xp = (x + 1) % Lx;
+                    int xp = (x + sp) % Lx, x2p = (x + 2 * sp) % Lx;
                     for (int y = 0; y < Ly; ++y) {
-                        int yp = (y + 1) % Ly;
+                        int yp = (y + sp) % Ly, y2p = (y + 2 * sp) % Ly;
                         size_t s0 = ((size_t)t * Lx + x) * Ly + y;
                         size_t sx = ((size_t)t * Lx + xp) * Ly + y;
                         size_t sy = ((size_t)t * Lx + x) * Ly + yp;
+                        size_t sxy = ((size_t)t * Lx + xp) * Ly + yp;
+                        size_t sx2 = ((size_t)t * Lx + x2p) * Ly + y;
+                        size_t sy2 = ((size_t)t * Lx + x) * Ly + y2p;
                         size_t st = ((size_t)tp * Lx + x) * Ly + y;
 
                         Quat32 u_x = cur[s0 * 3 + 1], u_y = cur[s0 * 3 + 2], u_t = cur[s0 * 3 + 0];
@@ -740,19 +744,33 @@ void su2_measure_spatial_screening_ops(const SU2Field32 *f, double alpha_ape, SU
                         Quat32 p_tx = scr_qmul(scr_qmul(u_t, cur[st * 3 + 1]), scr_qmul(scr_qconj(cur[sx * 3 + 0]), scr_qconj(u_x)));
                         Quat32 p_ty = scr_qmul(scr_qmul(u_t, cur[st * 3 + 2]), scr_qmul(scr_qconj(cur[sy * 3 + 0]), scr_qconj(u_y)));
 
+                        /* 1x2 and 2x2 spatial loops in (x, y) at span sp */
+                        Quat32 u_x2 = scr_qmul(u_x, cur[sx * 3 + 1]);
+                        Quat32 u_y2 = scr_qmul(u_y, cur[sy * 3 + 2]);
+                        Quat32 top_x2 = scr_qmul(cur[sy * 3 + 1], cur[sxy * 3 + 1]);
+                        Quat32 p_12 = scr_qmul(scr_qmul(u_x2, cur[sx2 * 3 + 2]), scr_qmul(scr_qconj(top_x2), scr_qconj(u_y)));
+                        Quat32 right_y2 = scr_qmul(cur[sx2 * 3 + 2], cur[((size_t)t * Lx + x2p) * Ly + yp]);
+                        Quat32 top_22 = scr_qmul(cur[sy2 * 3 + 1], cur[((size_t)t * Lx + xp) * Ly + y2p]);
+                        Quat32 p_22 = scr_qmul(scr_qmul(u_x2, right_y2), scr_qmul(scr_qconj(top_22), scr_qconj(u_y2)));
+
                         w11_xy += (double)p_xy.c[0];
+                        w12_xy += (double)p_12.c[0];
+                        w22_xy += (double)p_22.c[0];
                         w11_tx += (double)p_tx.c[0];
                         w11_ty += (double)p_ty.c[0];
                     }
                 }
             }
             w11_xy /= (double)n_slice;
+            w12_xy /= (double)n_slice;
+            w22_xy /= (double)n_slice;
             w11_tx /= (double)n_slice;
             w11_ty /= (double)n_slice;
             int b_a1 = lvl * SU2_N_A1_SHAPES_PER_LEVEL;
             int b_e  = lvl * SU2_N_E_SHAPES_PER_LEVEL;
             ops->a1_ops[(b_a1 + 0) * Lz + z] = w11_xy;
-            ops->a1_ops[(b_a1 + 1) * Lz + z] = 0.0; /* slot 1 reserved for 1x2 spatial rectangle */
+            ops->a1_ops[(b_a1 + 1) * Lz + z] = w12_xy;
+            ops->a1_ops[(b_a1 + 2) * Lz + z] = w22_xy;
             ops->e1_ops[(b_e + 0) * Lz + z]  = w11_tx - w11_ty;
         }
     }
