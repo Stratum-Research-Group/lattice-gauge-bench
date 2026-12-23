@@ -40,11 +40,12 @@ $$\beta_c = 2.2996 \pm 0.0003\text{ (stat)} \pm 0.0003\text{ (sys)}, \quad \chi^
 
 ### Caveats
 1. **Not a $\beta_c$ determination**: The published value `2.2986(6)` is a $U_4$ Binder-crossing value, whereas this study uses a $\xi_{2\text{nd}}/L$ crossing. The $1.5\sigma$ agreement in quadrature (`2.2996 ± 0.0003 (stat) ± 0.0003 (sys)` vs `2.2986(6)`) is agreement between two different observables, not a confirmation of the published value.
-2. **No resolved $U_4$ crossing in this grid**: Our own Binder cumulant $U_4 = 1 - \langle\bar{q}^4\rangle / (3\langle\bar{q}^2\rangle^2)$ has no resolved crossing at $\beta = 2.298$:
-   - $L = 16$: $U_4 = 0.4435 \pm 0.0095$
-   - $L = 24$: $U_4 = 0.4238 \pm 0.0155$
-   - $L = 32$: $U_4 = 0.4250 \pm 0.0103$
-   All three values are non-monotonic in $L$ and lie within $1.3\sigma$ of one another.
+2. **No resolved $U_4$ crossing at $L \le 32$ (bounded negative result)**:
+   - At $\beta = 2.298$, $U_4 = 0.4435 \pm 0.0095$ ($L=16$), $0.4238 \pm 0.0155$ ($L=24$), and $0.4250 \pm 0.0103$ ($L=32$) — non-monotonic and all within $1.3\sigma$.
+   - At $\beta = 2.300$, $L=16$ (`24,000` configs, $\tau_{\text{int}} = 45.86$, $N_{\text{indep}} = 261.7$) gives $U_4 = 0.4798 \pm 0.0051$ and $\xi/L = 0.712 \pm 0.009$, bracketing the `16/24` crossing between `2.298` and `2.300`.
+   - At $\beta = 2.305$, $L=24$ (`16,000` configs, $\tau_{\text{int}} = 250.70$, $N_{\text{indep}} = 31.9$, `6` bins) gives $U_4 = 0.5832 \pm 0.0058$ and $\xi/L = 0.971 \pm 0.032$ (box-saturated).
+   - Across the only unsaturated range (`2.298`–`2.300`), $U_4(L=32)$ sits above $U_4(L=24)$ at both points. No $L=24/32$ $U_4$ crossing exists in the usable range, so the $L=16$ crossings reflect finite-size settling rather than the thermodynamic transition, and $\beta_c$ is **not** established by $U_4$ at $L \le 32$.
+   - **Why $L = 48$ is not affordable**: a `4,000`-configuration `4x48^3` run at $\beta = 2.30$ yielded $\tau_{\text{int}} = 325.58$, $N_{\text{indep}} = 6.1$, and $\xi/L = 0.816$ (`runs/2026-12-20-su2_poly_chi4_run-48-230.json`), showing that $L = 48$ cannot be sampled at useful precision near $\beta_c$ within this compute budget.
 3. **Correction-to-scaling ansatz**: The $L^{-\omega}$ correction at $\omega = 0.830$ does not improve on the linear form ($\chi^2/\text{dof} = 4.08$ vs $3.74$), so the quadratic form's $\chi^2/\text{dof} = 1.19$ comes from being a polynomial in $1/L$ rather than from a physical correction-to-scaling term. Consequently, the scaling window is too narrow for the ansatz, and a fourth spatial size $L$ is the fix, not a third functional form.
 
 ---
