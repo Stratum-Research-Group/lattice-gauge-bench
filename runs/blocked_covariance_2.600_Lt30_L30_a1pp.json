@@ -11,6 +11,9 @@
       "chi2_per_dof": 1.2687913444751653,
       "chi2_acceptable": true,
       "fit_at_parameter_bound": false,
+      "ground_state_share": 0.829617372910772,
+      "fit_collapsed": false,
+      "states": 2,
       "sqrt_chi2_per_dof": 1.1264063851360064,
       "a_Ew": 0.4859156274325017,
       "a_Ew_se": 0.0733546201312281,
@@ -36,6 +39,9 @@
       "chi2_per_dof": 1.4028477671628392,
       "chi2_acceptable": true,
       "fit_at_parameter_bound": false,
+      "ground_state_share": 0.7198508042718151,
+      "fit_collapsed": false,
+      "states": 2,
       "sqrt_chi2_per_dof": 1.1844187465431468,
       "a_Ew": 0.4739108178313935,
       "a_Ew_se": 0.0719308830882499,
@@ -61,6 +67,9 @@
       "chi2_per_dof": 1.5236447235882653,
       "chi2_acceptable": true,
       "fit_at_parameter_bound": false,
+      "ground_state_share": 0.8895642853854323,
+      "fit_collapsed": false,
+      "states": 2,
       "sqrt_chi2_per_dof": 1.2343600461730222,
       "a_Ew": 0.47694196793446886,
       "a_Ew_se": 0.04304894139842595,
@@ -86,6 +95,9 @@
       "chi2_per_dof": 1.5146841459892286,
       "chi2_acceptable": true,
       "fit_at_parameter_bound": false,
+      "ground_state_share": 0.9660341881338824,
+      "fit_collapsed": false,
+      "states": 2,
       "sqrt_chi2_per_dof": 1.2307250488997243,
       "a_Ew": 0.473313969050262,
       "a_Ew_se": 0.02750792491296919,
@@ -111,6 +123,9 @@
       "chi2_per_dof": 1.7671304716102556,
       "chi2_acceptable": true,
       "fit_at_parameter_bound": false,
+      "ground_state_share": 4.341370069666239e-137,
+      "fit_collapsed": true,
+      "states": 2,
       "sqrt_chi2_per_dof": 1.3293345973118489,
       "a_Ew": 0.4307653492238081,
       "a_Ew_se": 0.013631494331322352,
@@ -136,6 +151,9 @@
       "chi2_per_dof": 1.8449859084458413,
       "chi2_acceptable": true,
       "fit_at_parameter_bound": true,
+      "ground_state_share": 0.9492828631628806,
+      "fit_collapsed": false,
+      "states": 2,
       "sqrt_chi2_per_dof": 1.3583025835379396,
       "a_Ew": 0.45100604590458804,
       "a_Ew_se": 0.05298361607646268,
@@ -154,15 +172,31 @@
     }
   ],
   "stability": {
-    "a_Ew_min": 0.4307653492238081,
+    "usable_rows": 4,
+    "excluded_rows": [
+      {
+        "t_min": 5,
+        "reason": "failed fit",
+        "a_Ew": 0.4307653492238081
+      },
+      {
+        "t_min": 6,
+        "reason": "at parameter bound",
+        "a_Ew": 0.45100604590458804
+      }
+    ],
+    "a_Ew_min": 0.473313969050262,
     "a_Ew_max": 0.4859156274325017,
-    "a_Ew_spread": 0.055150278208693615,
-    "median_stat_error": 0.048016278737444316,
-    "spread_over_stat_error": 1.1485746013400664,
+    "a_Ew_spread": 0.0126016583822397,
+    "median_stat_error": 0.05748991224333792,
+    "min_stat_error": 0.02750792491296919,
+    "spread_over_stat_error": 0.2191977320977736,
+    "spread_over_best_stat_error": 0.45811010543722924,
     "verdict": "window-stable"
   },
   "source": "26 chunks: meas_v2_2600_30x30_c0_n500_s3.bin .. meas_v2_2600_30x30_c25_n500_s3.bin",
   "channel": "a1pp",
+  "states": 2,
   "beta": 2.6,
   "Lt": 30,
   "L": 30,
@@ -205,5 +239,7 @@
     -0.0026590979976549743,
     -0.003435005970470446,
     -0.004452518730151456
-  ]
+  ],
+  "chosen_t_min": 1,
+  "window_note": "30^4 keeps t_min in [1, 2, 3, 4] (5 failed fit, 6 at parameter bound); 30x36^3 keeps [1, 2, 3, 5]."
 }
