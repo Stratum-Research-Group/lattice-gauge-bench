@@ -127,5 +127,8 @@
     0.00048157864705605964
   ],
   "chosen_t_min": 1,
-  "window_note": "20x22^3 has t_min=1 as the only usable row (t_min=2 failed fit)."
+  "window_note": "20x22^3 has t_min=1 as the only usable row (t_min=2 failed fit).",
+  "common_t_min": 1,
+  "common_t_min_a_Ew": 0.6632691584081208,
+  "common_t_min_a_Ew_err": null
 }

@@ -241,5 +241,8 @@
     -0.004452518730151456
   ],
   "chosen_t_min": 4,
-  "window_note": "30^4 keeps t_min in [1, 2, 3, 4] (5 failed fit, 6 at parameter bound); 30x36^3 keeps [1, 2, 3, 5]. Window is flat within errors and t_min is not resolved by the data; largest usable t_min recorded."
+  "window_note": "30^4 keeps t_min in [1, 2, 3, 4] (5 failed fit, 6 at parameter bound); 30x36^3 keeps [1, 2, 3, 5]. Window is flat within errors and t_min is not resolved by the data; largest usable t_min recorded.",
+  "common_t_min": 1,
+  "common_t_min_a_Ew": 0.4859156274325017,
+  "common_t_min_a_Ew_err": null
 }
