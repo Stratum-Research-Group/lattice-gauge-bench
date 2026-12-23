@@ -240,6 +240,6 @@
     0.0031519691335782415,
     0.0033362873493616467
   ],
-  "chosen_t_min": 1,
-  "window_note": "30x36^3 keeps t_min in [1, 2, 3, 5] (4 and 6 failed fit); 30^4 keeps [1, 2, 3, 4]."
+  "chosen_t_min": 5,
+  "window_note": "30x36^3 keeps t_min in [1, 2, 3, 5] (4 and 6 failed fit); 30^4 keeps [1, 2, 3, 4]. Window is flat within errors and t_min is not resolved by the data; largest usable t_min recorded."
 }
