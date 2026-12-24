@@ -46,3 +46,14 @@ as `src/su2/su2_measure.c` (`L % 4 != 0` ⇒ `div4 = false`).
 `30x36^3` box at matched statistics.** Both independent runs sit at `+3.29σ` / `+2.73σ` on the
 3-level `t = 3` slice (close to `gate06`'s `3.51σ`) and drop to `-0.51σ` through `+0.80σ` on
 4-level `t = 4..5`.
+
+### Amendment: Pre-Registration Gap and Independent Plateau Criterion
+- **Stated weakness:** the original pre-registration did **not** pin the slice `t`, so the
+  verdict depends on the slice. The monotonic drop from `t = 3` to `t = 4..5` in both runs and
+  both bases points toward excited-state contamination rather than a persistent span-2 systematic,
+  but selecting `t = 4` after seeing `0.13283` is invalid.
+- **Locked blind plateau criterion (zero reference to `0.13283`):** take the earliest `t_start`
+  such that `|m_eff(t_start) - m_eff(t_start + 1)| <= 1.0 * sqrt(se(t_start)^2 + se(t_start + 1)^2)`
+  (pairwise flatness within `1σ`, matching `gate06`'s `plateau_flatness <= 1.0` convention), and
+  apply that same selector blindly to both `30^4` (span-2) and `30x36^3` (span-4 control) at
+  matched statistics before comparing either against the literature.
