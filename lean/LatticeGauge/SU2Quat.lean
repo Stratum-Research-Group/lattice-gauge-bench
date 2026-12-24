@@ -74,6 +74,27 @@ theorem overrelaxScaled_preserves_dot (u v : Quat Int) :
   simp only [overrelaxScaled, dot, normSq]
   grind
 
+/-- **Heat-bath rotation unitarity** (mirrors `SRG/CayleyNormPreservation.lean`):
+    if `x` and `v` are unit quaternions (`normSq = 1`), then `mul x v` is unit. -/
+theorem normSq_mul_eq_one {x v : Quat Int} (hx : normSq x = 1) (hv : normSq v = 1) :
+    normSq (mul x v) = 1 := by
+  rw [normSq_mul, hx, hv]
+  rfl
+
+/-- **Over-relaxation reflection unitarity**:
+    for any `u` and `v`, `normSq (overrelaxScaled u v) = (normSq v)^2 * normSq u`. -/
+theorem normSq_overrelaxScaled (u v : Quat Int) :
+    normSq (overrelaxScaled u v) = normSq v * normSq v * normSq u := by
+  simp only [overrelaxScaled, normSq, dot]
+  grind
+
+/-- If `u` and `v` are unit quaternions, then the over-relaxation reflection
+    `overrelaxScaled u v = 2*(u·v)*v - u` is exactly unit (`normSq = 1`). -/
+theorem normSq_overrelaxScaled_eq_one {u v : Quat Int} (hu : normSq u = 1) (hv : normSq v = 1) :
+    normSq (overrelaxScaled u v) = 1 := by
+  rw [normSq_overrelaxScaled, hv, hu]
+  rfl
+
 end Quat
 
 end LatticeGauge
