@@ -17,3 +17,10 @@
   is **not** part of `gate07`, and **will not be cited as evidence for lifting the `gate06` `STOP`**.
   Its sole purpose is measuring runtime and exploratory diagnostics on the RTX 5060 Ti without
   touching the locked gate pipeline.
+
+## Pre-Pinned Fit Definition for `40x48^3` (`task-1487`, before completion)
+- **Identical fit definition** across both `β = 2.700` volumes (`40^4` and `40x48^3`):
+  `t = 1..8`, 2-state cosh ansatz, full `8×8` jackknife covariance from `40` blocks.
+- **Two-point caveat:** two volumes (`40^4`, `40x48^3`) determine `B` in `a√σ(L) = A + B / L²`
+  with **`0` degrees of freedom** to test the functional form, so comparing `B(2.700)` against
+  `B(2.600) = +2.081 ± 1.349` is **suggestive rather than decisive**.
