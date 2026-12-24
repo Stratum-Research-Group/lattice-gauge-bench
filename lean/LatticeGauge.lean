@@ -26,6 +26,7 @@ import LatticeGauge.SU2MayerBound
 import LatticeGauge.ClusterCorrelatorDecay
 import LatticeGauge.OsterwalderSeilerBound
 import LatticeGauge.InfiniteVolumeLimit
+import LatticeGauge.SU2HaarWilson
 
 
 
