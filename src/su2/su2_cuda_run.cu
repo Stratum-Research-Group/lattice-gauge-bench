@@ -343,8 +343,9 @@ __global__ void su2_plaq_kernel(
 }
 
 /* ==================== Clover-free Plaquette Topological Charge Q ==================== */
-/* Q = -(1 / 4 pi^2) * sum_x [ (q_01 . q_23) - (q_02 . q_13) + (q_03 . q_12) ]
- * where q_{mu,nu} = (q1, q2, q3) is the vector (anti-Hermitian) part of the oriented plaquette U_{mu,nu}. */
+/* Q = -(1 / 2 pi^2) * sum_x [ (q_01 . q_23) - (q_02 . q_13) + (q_03 . q_12) ]
+ * where q_{mu,nu} = (q1, q2, q3) is the vector (anti-Hermitian) part of the oriented plaquette U_{mu,nu}.
+ * Derivation: -8/(32 pi^2) * Tr(F F) with Tr((i sigma_a)(i sigma_b)) = -2 delta_ab gives 16/(32 pi^2) = 1/(2 pi^2). */
 __device__ __forceinline__ void plaq_vec(
     const float * __restrict__ q0, const float * __restrict__ q1,
     const float * __restrict__ q2, const float * __restrict__ q3,
@@ -391,7 +392,7 @@ __global__ void su2_topo_q_kernel(
     plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 0, 3, &a[0], &a[1], &a[2]);
     plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 1, 2, &b[0], &b[1], &b[2]);
     acc += (double)a[0] * b[0] + (double)a[1] * b[1] + (double)a[2] * b[2];
-    atomicAdd(out_q, -acc / (4.0 * 3.14159265358979323846 * 3.14159265358979323846));
+    atomicAdd(out_q, -acc / (2.0 * 3.14159265358979323846 * 3.14159265358979323846));
 }
 
 /* ==================== 3D Spatial Extract / APE / Teper / Operators ==================== */
