@@ -195,4 +195,58 @@ theorem haarProd_integral_mul_of_disjoint_support
   simpa [MeasurableEquiv.piEquivPiSubtypeProd] using
     (hmp.integral_comp' (g := fun q => f₁ q.1 * f₂ q.2))
 
+/-- The Haar-integrated Mayer activity `z(S) = ∫ U, ∏ p ∈ S, f_p(U) ∂(haarProd μ E)`. -/
+noncomputable def clusterActivity {G E P : Type*} [MeasurableSpace G] [Fintype E]
+    (μ : Measure G) (β : ℝ) (χ : G → ℝ) (hol : (E → G) → P → G) (S : Finset P) : ℝ :=
+  ∫ U, (∏ p ∈ S, mayerBond β χ hol p U) ∂(haarProd μ E)
+
+/-- Exact positivity/normalization of the empty cluster: `z(∅) = 1`. -/
+theorem clusterActivity_empty {G E P : Type*} [MeasurableSpace G] [Fintype E]
+    (μ : Measure G) [IsProbabilityMeasure μ]
+    (β : ℝ) (χ : G → ℝ) (hol : (E → G) → P → G) :
+    clusterActivity μ β χ hol ∅ = 1 := by
+  unfold clusterActivity
+  simp
+
+/-- Marginalization over unused links: integrating a function that depends only on `p`
+    against `Measure.pi (fun _ : {e : E // p e} => μ)` equals integrating against `haarProd μ E`. -/
+theorem haarProd_integral_eq_subtype
+    {G E : Type*} [MeasurableSpace G] [Fintype E]
+    (μ : Measure G) [IsProbabilityMeasure μ]
+    (p : E → Prop) [DecidablePred p]
+    (f : ({e : E // p e} → G) → ℝ) :
+    ∫ U, f (fun e => U e.1) ∂(haarProd μ E) =
+      ∫ U₁, f U₁ ∂(Measure.pi (fun _ : {e : E // p e} => μ)) := by
+  have h := haarProd_integral_mul_of_disjoint_support μ p f (fun _ => (1 : ℝ))
+  simpa using h
+
+/-- Exact **polymer factorization**: if `S₁` and `S₂` are disjoint plaquette sets whose
+    Mayer bond products factor through disjoint link predicates `p` and `¬ p`, then
+    `z(S₁ ∪ S₂) = z(S₁) * z(S₂)`. -/
+theorem clusterActivity_union_eq_mul_of_disjoint_support
+    {G E P : Type*} [MeasurableSpace G] [Fintype E] [DecidableEq P]
+    (μ : Measure G) [IsProbabilityMeasure μ]
+    (β : ℝ) (χ : G → ℝ) (hol : (E → G) → P → G)
+    (S₁ S₂ : Finset P) (hdisj : Disjoint S₁ S₂)
+    (p : E → Prop) [DecidablePred p]
+    (f₁ : ({e : E // p e} → G) → ℝ)
+    (f₂ : ({e : E // ¬ p e} → G) → ℝ)
+    (hf₁ : ∀ U : E → G, (∏ q ∈ S₁, mayerBond β χ hol q U) = f₁ (fun e => U e.1))
+    (hf₂ : ∀ U : E → G, (∏ q ∈ S₂, mayerBond β χ hol q U) = f₂ (fun e => U e.1)) :
+    clusterActivity μ β χ hol (S₁ ∪ S₂) =
+      clusterActivity μ β χ hol S₁ * clusterActivity μ β χ hol S₂ := by
+  unfold clusterActivity
+  have hprod : (fun U : E → G => ∏ q ∈ S₁ ∪ S₂, mayerBond β χ hol q U) =
+      (fun U : E → G => f₁ (fun e => U e.1) * f₂ (fun e => U e.1)) := by
+    funext U
+    rw [Finset.prod_union hdisj, hf₁ U, hf₂ U]
+  have h1 : (fun U : E → G => ∏ q ∈ S₁, mayerBond β χ hol q U) =
+      (fun U : E → G => f₁ (fun e => U e.1)) := funext hf₁
+  have h2 : (fun U : E → G => ∏ q ∈ S₂, mayerBond β χ hol q U) =
+      (fun U : E → G => f₂ (fun e => U e.1)) := funext hf₂
+  rw [hprod, h1, h2]
+  rw [haarProd_integral_eq_subtype μ p f₁,
+      haarProd_integral_eq_subtype μ (fun e => ¬ p e) f₂]
+  exact haarProd_integral_mul_of_disjoint_support μ p f₁ f₂
+
 end LatticeGauge.SU2HaarWilson
