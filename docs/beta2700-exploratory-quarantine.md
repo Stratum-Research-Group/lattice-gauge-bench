@@ -39,3 +39,18 @@
   `L = 40` to `~1.5%` at `L = 48` (`(40/48)² = 0.69`). Instead the offset grew to **`+3.64%`**,
   falsifying the shrinking `B / L²` prediction at `β = 2.700`. Checking the extraction itself
   (rather than running more volumes) is the next step.
+
+## Pre-Registered Prediction for `40x64^3` (`task-1511`, `L√σ = 6.23`, before completion)
+Same pinned fit definition (`t = 1..8`, 2-state cosh, full `8×8` jackknife covariance, `40` blocks).
+Note: `L = 64` is divisible by `8` (`div8 = true`), so it enters the `div8` Polyakov branch.
+
+- **Three outcomes:**
+  1. **Shrinks toward `0%`** (`a√σ_NG(64)` drops back toward `0.09737` below `40x48^3`'s `+3.64%`):
+     the extraction is sound and `β = 2.700` has a real finite-volume effect.
+  2. **Keeps rising** (`> +3.64%`): the extraction itself is wrong (excited-state / `t`-window or
+     correlator issue) and the fix is in the analysis, not more volumes.
+  3. **Flattens near `+3.5%`**: the Lüscher / Nambu–Goto correction is the wrong form at these `L`
+     (or there is a systematic offset between our `β = 2.700` extraction and `0.09737`).
+- **Expected outcome:** **Outcome 2 (keeps rising)** or **Outcome 3 (flattens near `+3.5%`)**,
+  because `m₀ = L · a√σ ≈ 6.2 × 0.0974 ≈ 0.60` at `L = 64` is heavier than at `40^4` (`0.369`) and
+  `40x48^3` (`0.466`), so the fixed `t = 1..8` 2-state trace fit becomes harder to saturate.
