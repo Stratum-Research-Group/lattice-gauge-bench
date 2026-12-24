@@ -8,6 +8,8 @@
 *Developed and maintained by **Stratum Research Group**.*
 
 [![C17](https://img.shields.io/badge/ISO%20C17--O3%20%7C%20OpenMP-00599C.svg)](Makefile)
+[![CUDA](https://img.shields.io/badge/CUDA-make%20cuda-76B900.svg)](src/su2/su2_cuda_run.cu)
+[![Lean 4](https://img.shields.io/badge/Lean%204-v4.37.0%20%7C%200%20sorry-purple.svg)](lean/LatticeGauge.lean)
 [![SIMD](https://img.shields.io/badge/SIMD-AVX--512%20VPOPCNTDQ-blue.svg)](src/z2/z2_packed.h)
 [![Python](https://img.shields.io/badge/Python-3.11%2B%20%7C%20NumPy-3776AB.svg)](analysis/)
 [![SU(2) Lock](https://img.shields.io/badge/Pre--Registration-SHA--256%20Locked-success.svg)](configs/su2.json.sha256)
@@ -225,6 +227,16 @@ Full details of the scaling-window specification are frozen in [`configs/SU2_PRE
 - **`gate06` ([`analysis/su2_gate06_runner.py`](analysis/su2_gate06_runner.py))**: Executes two-volume ensembles at $\beta = 2.509$ ($20\times 22^3, 20\times 26^3$) and $\beta = 2.600$ ($30^4, 30\times 36^3$) measuring plaquette, $a\sqrt{\sigma}$, $a m(0^{++})$, and $E^{++}$ ($a m(2^{++})$) diagnostics, and projects empirical workstation CPU hours required for $\beta = 2.700$ ($40^4, 40\times 48^3$).
 - **`gate07` ([`analysis/su2_gate07_runner.py`](analysis/su2_gate07_runner.py))**: Executes the $\beta = 2.700$ ensembles and performs the 3-point correlated $O(a^2\sigma)$ linear continuum fit $R(a) = R_0 + c\,(a^2\sigma)$ on $\{2.509, 2.600, 2.700\}$ (`dof = 1`) plus the correlated Hausman window-shift test on dropping $\beta = 2.509$.
 
+### 5.6 Effective-Mass Certificate, CUDA Backend & Strong-Coupling Chain
+
+- **Data-to-Bound `torelon` Certificate ([`docs/effective-mass-bound.md`](docs/effective-mass-bound.md), [`docs/certificate-and-chain-framing.md`](docs/certificate-and-chain-framing.md))**: Lean 4–verified minimum effective mass and multi-state periodic-time cosh inversion (`lean/LatticeGauge/EffectiveMassBound.lean`) composed with exact empirical-Bernstein inversion (`δ = 0.05`, union bound `m = 7`). Clean CUDA `SU2MV002` runs (`fce38ba`, `backend=cuda`, `git_dirty=false`, `.meta` sidecars):
+  - **4-level headline (`n_ops=12, B=24`):** `2509_20x22` `m_min ≤ 0.841`, `2509_20x26` `m_min ≤ 1.183`, `2600_30x30` `m_min ≤ 0.772`.
+  - **3-level replication (`--max-smear-levels 3`, `n_ops=9, B=18`):** `0.887 / 1.299 / 0.881` vs December `SU2MV001` `0.888 / 1.279 / 0.886` (`-0.21% / +1.59% / -0.58%`).
+  - **Scope:** conditional on `EmpBernsteinTail` / unproved mixing gap `γ`; `a1pp_15op` (`38×–72×` loose) and `e2pp` (`1,496×–4,997×` loose) remain vacuous at `N = 13k–16k`.
+- **Optional CUDA Backend (`make cuda`, [`src/su2/su2_cuda_run.cu`](src/su2/su2_cuda_run.cu))**: Mirrors CPU/AVX `SU2MV002` output and `.meta` provenance (`backend=cuda`), with `~7e-8` single-sweep arithmetic parity (`4⁴`) and `~166×` end-to-end speedup over CPU `T=12`. CI compiles with `make cuda NVCC=nvcc CUDA_ARCH=sm_80` (`.github/workflows/ci.yml`).
+- **`2.600_30^4` Pre-Registration Resolution ([`docs/30x4-span2-preregistration.md`](docs/30x4-span2-preregistration.md), `0743b36`)**: Bracketing `L = 30` with span-4 `L = 28` and `L = 36` under a locked blind `1.0σ` flatness criterion (`t = 3`, identical plaquette `0.670011`) acquitted the span-2 fallback and retired `gate06`'s `3.51σ` flag as a `~1–2%` finite-volume effect at `L = 28–30`.
+- **Deep Strong-Coupling Lean 4 Mass-Gap Chain ([`docs/strong-coupling-mass-gap-chain.md`](docs/strong-coupling-mass-gap-chain.md), `32d34db`)**: Six-stage zero-`sorry` Lean 4 proof (standard axioms only) establishing infinite-volume exponential decay of $S_2$ for $0 < \beta < 1/(20 e^a)$ (`β_0^OS(0) = 0.05`, `Δ_OS(0.025, 0) ≥ log 2`). Separate regime from `β = 2.509–2.600` and does not construct the full 4D Haar product measure in one instantiation.
+
 ---
 
 ## 6. Workspace Layout
@@ -296,6 +308,8 @@ Compiling `make all` automatically generates `configs/gates.h` from `configs/gat
 
 ```bash
 make all
+# Optional CUDA backend (build/su2_cuda_run):
+make cuda
 ```
 
 ### 2. Run the Fast Verification Gate Suite (`make test`)
