@@ -318,6 +318,37 @@ in parentheses, since their certified windows have no argmin. On `a1pp_15op`, `2
 `2509_20x26` (`t = 8, 9`) and `5` of `15` slices on `2600_30x30` (`t = 10..14`) have non-positive or
 undefined `m_eff`.
 
+### Clean CUDA `SU2MV002` certificate run (`build/su2_cert_v1_cuda/`, `fce38ba`, `backend=cuda`, `git_dirty=false`)
+
+All three ensembles were regenerated on the RTX 5060 Ti (`binary_sha256=a3f507e1ac61`, `25m38s` total)
+with `.meta` sidecars alongside every chunk (`stderr: CLEAN`, `missing=0`, `inc=0`). Because
+`SU2_MAX_SMEAR_LEVELS` moved from `3` (December `SU2MV001`) to `4` (current `SU2MV002`), the two
+results are reported separately: **4-level** as the headline improved estimator, **3-level** as the
+direct replication check, and **December `SU2MV001`** as the historical column.
+
+| Ensemble | **4-level headline** (`n_ops=12, B=24`) | 3-level replication (`n_ops=9, B=18`) | Historical Dec `SU2MV001` (`n_ops=9, B=18`) | 3-level vs Dec | 4-level vs 3-level |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| `2509_20x22` (`N=16,000`) | **`0.841191`** (`4/6`, jk `0.543±0.042`) | `0.886554` (`m_cosh=0.697561`) | `0.888390` (`m_cosh=0.698911`) | `-0.21%` | **`-5.12%`** |
+| `2509_20x26` (`N=16,000`) | **`1.182819`** (`2/6`, jk `0.670±0.050`) | `1.299435` (`m_cosh=0.854272`) | `1.279139` (`m_cosh=0.839699`) | `+1.59%` | **`-8.97%`** |
+| `2600_30x30` (`N=13,000`) | **`0.771589`** (`4/6`, jk `0.502±0.011`) | `0.881164` (`m_cosh=0.562551`) | `0.886272` (`m_cosh=0.565783`) | `-0.58%` | **`-12.43%`** |
+
+- **Why `eps` agrees to five decimals across the two independent 3-level datasets:** on
+  `2509_20x22` (`0.0046964 / 0.0046622` vs `0.0046986 / 0.0046612`), `2509_20x26`
+  (`0.0045754 / 0.0045658` vs `0.0045758 / 0.0045658`), and `2600_30x30`
+  (`0.0056236 / 0.0056145` vs `0.0056229 / 0.0056144`), the bound is **range-dominated** because `B`
+  is `30×–70×` above the sample range. In practice it behaves like a Hoeffding bound and the empirical
+  variance contributes almost nothing.
+- **On `2509_20x26` (`+1.59%`):** that shift is inside the jackknife error (`m_cosh` `0.854272` vs
+  `0.839699`, `diff = +0.014573`).
+- **4-level improvement:** adding the 4th smear level lowers the 95% upper bound by `5.1%–12.4%` on
+  the same physical torelon mass despite `B` rising from `18` to `24` (`eps` ~`1.35×` larger); the
+  gain comes from the larger variational basis, not from the backend.
+- **`a1pp_15op` and `e2pp` remain vacuous** on all three CUDA ensembles (`0/9` on `Lt=20`, `0/14` on
+  `Lt=30`): `a1pp_15op` (`20` ops, `B=36`) is `38.0×–71.7×` loose and `e2pp` (`24` ops, `B=64`) is
+  `1,496.5×–4,997.1×` loose.
+
+Full JSON outputs: `runs/effective_mass_bound_cuda_{2509_20x22,2509_20x26,2600_30x30}_{torelon,a1pp_15op,e2pp}.json`.
+
 **Synthetic validation** (`--synthetic`, seed 20261221, 400 configurations, 2% relative noise per
 configuration, 40 jackknife blocks, `Lt = 64`, `C(t) = 1.0 exp(-0.5 t) + 0.4 exp(-1.5 t)`):
 

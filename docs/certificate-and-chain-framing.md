@@ -18,15 +18,25 @@ This note pairs the three completed, independently verifiable pillars of
   from a GEVP plateau fit. (Attaching these bounds to a GEVP-projected plateau mass is still
   invalid; that distinction is a scope boundary, not a mismatch in the reported table.) At two
   couplings and three volumes (`δ = 0.05`, `t ∈ [1, 6]`, `d = Lt/2 - t ≥ 4`, `40` jackknife blocks):
-  - **`torelon` certifies** (conditional on `EmpBernsteinTail` / unproved mixing gap `γ`):
-    - `2509_20x22` (`N = 16,000`): `m_min ≤ 0.888` (`4/6` usable) vs jackknife `0.606 ± 0.070` (`1.47×`).
-    - `2509_20x26` (`N = 16,000`): `m_min ≤ 1.279` (`2/6` usable) vs jackknife `0.637 ± 0.082` (`2.01×`).
-    - `2600_30x30` (`N = 13,000`): `m_min ≤ 0.886` (`4/6` usable) vs jackknife `0.508 ± 0.013` (`1.74×`).
-  - **`a1pp_15op` and `e2pp` are vacuous (`0/6` usable)** on all three ensembles even after the
-    exact pointwise `B` tightenings (`30 → 27`, `84 → 48`). Because every operator is a spatial
-    average over $L^3$ sites, a deterministic configuration-by-configuration bound must cover the
-    aligned cold configuration (`|O_i| ≤ 1` regardless of $L$), leaving `B_cert` `44.0×`–`5,614.5×`
-    looser than `B_sample`.
+  - **`torelon` certifies** (conditional on `EmpBernsteinTail` / unproved mixing gap `γ`; clean CUDA
+    `SU2MV002` generator at `fce38ba`, `backend=cuda`, `git_dirty=false`, `binary_sha256=a3f507e1ac61`):
+    - **`2509_20x22` (`N = 16,000`):** **4-level headline `m_min ≤ 0.841`** (`n_ops=12, B=24, 4/6`) | 3-level replication `0.887` (`n_ops=9, B=18`) | historical Dec `SU2MV001` `0.888` (`-0.21%` vs 3-level) | jk `0.543 ± 0.042` (`t=5`).
+    - **`2509_20x26` (`N = 16,000`):** **4-level headline `m_min ≤ 1.183`** (`n_ops=12, B=24, 2/6`) | 3-level replication `1.299` (`n_ops=9, B=18`) | historical Dec `SU2MV001` `1.279` (`+1.59%` vs 3-level, inside error) | jk `0.670 ± 0.050` (`t=4`).
+    - **`2600_30x30` (`N = 13,000`):** **4-level headline `m_min ≤ 0.772`** (`n_ops=12, B=24, 4/6`) | 3-level replication `0.881` (`n_ops=9, B=18`) | historical Dec `SU2MV001` `0.886` (`-0.58%` vs 3-level) | jk `0.502 ± 0.011` (`t=4`).
+    Adding the 4th smear level (`SU2_MAX_SMEAR_LEVELS: 3 → 4`) lowers the 95% upper bound by `5.1%–12.4%`
+    on the same physical torelon mass despite pushing `B` from `18` to `24`; that improvement comes from
+    the larger variational basis, not from the backend. Across the two independent 3-level datasets,
+    `eps` agrees to five decimals because the bound is range-dominated (`B` is `30×–70×` above the
+    sample range), so it behaves like a Hoeffding bound and the empirical variance contributes almost
+    nothing.
+  - **`a1pp_15op` and `e2pp` are vacuous (`0/9` on `Lt=20`, `0/14` on `Lt=30`)** on all three CUDA
+    ensembles (`B_cert = 36` / `64` for `20` / `24` ops; `38.0×–71.7×` loose for `a1pp_15op`,
+    `1,496.5×–4,997.1×` loose for `e2pp`). Extra smearing does not change vacuity: a deterministic
+    configuration-by-configuration bound must cover the aligned cold configuration (`|O_i| ≤ 1`
+    regardless of $L$).
+- **What changed on Dec 24:** this started as a certificate with a lost generator and ends with a
+  replicated pipeline, a hashed generator (`fce38ba`, `backend=cuda`, `dirty=false`), and a bound that
+  is `5%–12%` tighter than the one from eleven this morning.
 - **Why the gap stays conditional:** The Markov-chain mixing gap `γ` controls *temporal*
   autocorrelation across sweeps, not *spatial* concentration over $L^3$ sites inside a single
   configuration. Those are two separate conditions on different objects; no `τ_int`-thinned number
