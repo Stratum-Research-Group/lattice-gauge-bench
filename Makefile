@@ -6,7 +6,7 @@ SRCS_Z2 = src/z2/z2_scalar.c src/z2/z2_packed.c
 SRCS_SU2 = src/su2/su2_quat.c
 SRCS_SU2_MEAS = src/su2/su2_quat.c src/su2/su2_measure.c
 
-.PHONY: all test bench lean clean
+.PHONY: all cuda test bench lean clean
 
 all: configs/gates.h build/lattice-bench build/test_gate01 build/z2_scan build/z2_branch build/z2_muca build/su2_gate03 build/su2_run build/su2_chi4_run build/su2_poly_chi4_run build/test_chi4_gauge
 
@@ -40,6 +40,15 @@ build/su2_gate03: src/su2/su2_gate03.c $(SRCS_SU2) src/su2/su2_quat.h
 GIT_HEAD := $(shell git rev-parse HEAD 2>/dev/null || echo unestablished)
 GIT_DIRTY := $(shell git status --porcelain 2>/dev/null | grep -q . && echo true || echo false)
 PROV_FLAGS := -D_POSIX_C_SOURCE=200809L -DSU2_GIT_HEAD='"$(GIT_HEAD)"' -DSU2_GIT_DIRTY='"$(GIT_DIRTY)"'
+
+NVCC ?= /opt/cuda/bin/nvcc
+CUDA_ARCH ?= sm_120
+
+cuda: build/su2_cuda_run
+
+build/su2_cuda_run: src/su2/su2_cuda_run.cu src/su2/su2_provenance.h
+	@mkdir -p build
+	$(NVCC) -O3 -arch=$(CUDA_ARCH) $(PROV_FLAGS) -o $@ src/su2/su2_cuda_run.cu
 
 build/su2_run: src/su2/su2_run.c $(SRCS_SU2_MEAS) src/su2/su2_quat.h src/su2/su2_measure.h src/su2/su2_provenance.h
 	@mkdir -p build
