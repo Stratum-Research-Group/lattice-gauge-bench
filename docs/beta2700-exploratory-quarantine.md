@@ -123,12 +123,17 @@ on `a√σ(L) = A + B / L²` (`dof = 2`, reference `0.09737 ± 0.00023`). Per-vo
   (`-1.51σ` to `-1.67σ`), so removing the volume dependence pushes the discrepancy *up* from `+3.64%`
   (worst single volume) to **`+4.97%`** (`A = 0.102206`).
 - **`t_min` sweep (`t_max = 8`, full jackknife covariance, `40` blocks):**
-  - `t = 1..8`: 4-vol weighted mean **`0.099837 ± 0.000420` (`+5.15σ`)**.
-  - `t = 2..8`: 4-vol weighted mean **`0.100042 ± 0.000336` (`+6.57σ`)** (`L = 36`: `0.099189`,
-    `L = 40`: `0.099786`, `L = 48`: `0.101106`; `L = 64` wide at `0.0703 ± 0.0562`).
-  - `t = 3..8` and `t = 4..8`: `L = 36, 64` collapse to the lower bound (`m₀ = 0.05`), while
-    `L = 40` (`0.099657 / 0.099654`) and `L = 48` (`0.101117 / 0.101211`) remain pinned.
-- **Conclusion:** moving `t_min` from `1` to `2` pushes the discrepancy **up** (`+5.15σ → +6.57σ`),
-  ruling out `t = 1` excited-state contamination alongside finite volume and `div8`. The `+2.5%`
-  offset at `β = 2.700` remains a genuine, reproducible difference between our `β = 2.700` torelon
-  trace extraction and `0.09737 ± 0.00023`.
+  - `t = 1..8`: 4-vol weighted mean **`0.099837 ± 0.000420` (`+5.15σ`)**, internal `χ²/dof = 1.41`.
+  - `t = 2..8`: `L = 36`: `0.099189`, `L = 40`: `0.099786`, `L = 48`: `0.101106` (dropping the
+    failed `L = 64` fit `0.0703 ± 0.0562`, which carried `0.0036%` weight). Weighted mean
+    **`0.100042 ± 0.000336` (`+6.57σ`)**, with mutual-consistency `χ²/dof` rising from **`1.41`**
+    to **`2.45`** (all 4) and **`3.53`** (3 good volumes).
+  - `t = 3..8` and `t = 4..8`: `L = 40` (`0.099657 / 0.099654`) and `L = 48` (`0.101117 / 0.101211`)
+    remain pinned above the reference; `L = 36` and `L = 64` hit the lower bound (`m₀ = 0.05`) and
+    lack leverage on 5–6 points, so they are **untested rather than cleared**.
+- **Cross-beta `gs_share` check (`t = 1..8`, `β = 2.600`):** `0.779` (`24`), `0.771` (`28`),
+  `0.816` (`30`), `0.703` (`36`), `0.439` (`40`) — comparable to or **lower** than `β = 2.700`
+  (`0.751–0.919`). The `β = 2.700` runs are **not** under-smeared relative to `β = 2.600`.
+- **Scope:** the sweep clears `t = 1` contamination at `L = 40` and `L = 48` and leaves `L = 36`
+  and `L = 64` open. Mutual consistency worsens at `t_min = 2` (`χ²/dof: 1.41 → 3.53` on the 3 good
+  volumes), while the `+2.5%` offset above `0.09737 ± 0.00023` persists.
