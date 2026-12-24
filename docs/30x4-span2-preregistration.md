@@ -102,4 +102,22 @@ Under the exact same locked blind `1.0σ` flatness criterion, `L = 28` also sele
 Because `a E_w(L) / L ≈ a²σ - π / (3 L²) + O(1/L⁴)`, a `1/L` correction in the torelon mass
 maps to **`1/L²`** in `a√σ(L)`. Therefore, for the 6-point fit (`L = 24, 28, 30, 30, 36, 40`,
 `dof = 4`), **`a√σ(L) = A + B / L²`** is fixed as the **primary fit** prior to `30x40^3`
-completing, with `A + B / L` and `A + B / L³` reported strictly as **robustness checks**.
+completing, with `A + B / L` and `A + B / L³` reported strictly as **robustness checks**. Because
+`nambu_goto_a_sqrt_sigma` already inverts the closed-string Nambu–Goto formula (removing the
+universal Lüscher `-π/(3L)` term), this fit is strictly a **post-NG residual interpolation** to
+`L → ∞` whose sign is unconstrained by the leading Lüscher formula.
+
+### 6-Point Finite-Volume Fit (Adding `30x40^3`, `seed = 0x002600304001`, `plaq = 0.6700118`)
+`30x40^3` selects **`t = 4`** (`1.00σ` flat) under the same blind `1.0σ` criterion:
+`a√σ = 0.130173 ± 0.004467` (`-0.59σ` vs `0.13283 ± 0.00030`).
+
+| Role | Ansatz (`dof = 4`) | `a√σ(∞)` | `z` vs `0.13283 ± 0.00030` | Slope `B` (`z`) | `χ² / dof` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **PRIMARY** | `A + B / L²` | `0.131870 ± 0.001714` | `-0.55σ` | `+2.081 ± 1.349` (`+1.54σ`) | `2.278 / 4 = 0.569` |
+| check | `A + B / L` | `0.128990 ± 0.003360` | `-1.14σ` | `+0.156 ± 0.096` (`+1.63σ`) | `1.988 / 4 = 0.497` |
+| check | `A + B / L³` | `0.132832 ± 0.001178` | `+0.00σ` | `+36.26 ± 24.94` (`+1.45σ`) | `2.545 / 4 = 0.636` |
+
+- `B` sits at **`+1.54σ`** (below `2.0σ`), so it is left unnamed as the shape of the post-NG
+  interpolation rather than attributed to a physical correction.
+- `χ²/dof = 0.569` at `dof = 4` remains below `0.7`, suggesting slightly conservative jackknife
+  errors.
