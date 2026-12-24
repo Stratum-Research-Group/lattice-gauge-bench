@@ -823,7 +823,7 @@ int main(int argc, char **argv) {
         CUDA_CHECK(cudaMemcpy(&hsum, dsum, sizeof(double), cudaMemcpyDeviceToHost));
         double hq_t[4] = {0.0, 0.0, 0.0, 0.0};
         {
-            /* Synchronous Wilson flow (eps = 0.025) to t = 0.5, 1.0, 1.5, 2.0 (20, 40, 60, 80 steps). */
+            /* Synchronous Wilson flow (eps = 0.025) to t = 4, 12, 16, 20 (160, 480, 640, 800 steps). */
             float *aq0, *aq1, *aq2, *aq3, *bq0, *bq1, *bq2, *bq3;
             size_t nb4 = 4 * vol * sizeof(float);
             CUDA_CHECK(cudaMalloc(&aq0, nb4)); CUDA_CHECK(cudaMalloc(&aq1, nb4));
@@ -836,14 +836,15 @@ int main(int argc, char **argv) {
             CUDA_CHECK(cudaMemcpy(aq3, dq3, nb4, cudaMemcpyDeviceToDevice));
             float *sq0 = aq0, *sq1 = aq1, *sq2 = aq2, *sq3 = aq3;
             float *tq0 = bq0, *tq1 = bq1, *tq2 = bq2, *tq3 = bq3;
-            for (int fs = 1; fs <= 80; ++fs) {
+            for (int fs = 1; fs <= 800; ++fs) {
                 for (int mu = 0; mu < 4; ++mu)
                     su2_flow_step_kernel<<<blocks, 256>>>(sq0, sq1, sq2, sq3, tq0, tq1, tq2, tq3, Lt, L, vol, mu, 0.025f);
                 std::swap(sq0, tq0); std::swap(sq1, tq1); std::swap(sq2, tq2); std::swap(sq3, tq3);
-                if (fs % 20 == 0) {
+                if (fs == 160 || fs == 480 || fs == 640 || fs == 800) {
+                    int slot = (fs == 160) ? 0 : ((fs == 480) ? 1 : ((fs == 640) ? 2 : 3));
                     CUDA_CHECK(cudaMemset(dsum, 0, sizeof(double)));
                     su2_topo_q_kernel<<<blocks, 256>>>(sq0, sq1, sq2, sq3, Lt, L, vol, dsum);
-                    CUDA_CHECK(cudaMemcpy(&hq_t[fs / 20 - 1], dsum, sizeof(double), cudaMemcpyDeviceToHost));
+                    CUDA_CHECK(cudaMemcpy(&hq_t[slot], dsum, sizeof(double), cudaMemcpyDeviceToHost));
                 }
             }
             cudaFree(aq0); cudaFree(aq1); cudaFree(aq2); cudaFree(aq3);
