@@ -592,7 +592,7 @@ def main():
         # 3. Relative SE <= 2%
         max_rse = float(g4["a_m0_rel_se_max"])
         add_chk(checks_g4, f"a_m0_rel_se_{tag}", float(m0["rel_se"]), max_rse / 3.0, 3.0, "le")
-        # 4. Agreement with Athenodorou & Teper Table 29 within 3.0 sigma
+        # 4. Agreement with Athenodorou & Teper Table 1 within 3.0 sigma
         diff_pub = abs(float(m0["mass"]) - pub_m)
         sig_pub = math.sqrt(float(m0["se"]) ** 2 + pub_e ** 2)
         add_chk(checks_g4, f"published_a_m0_match_{tag}", diff_pub, sig_pub, float(g4["match_max_sigma"]), "le")

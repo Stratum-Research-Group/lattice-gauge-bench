@@ -2,7 +2,7 @@
 
 **Status:** Frozen in [`configs/su2.json`](su2.json) prior to writing any `src/su2/` code.  
 **Gauge Group:** Pure 4D **$SU(2)$** Wilson plaquette action (`S = beta * sum_p (1 - (1/2) Re Tr U_p)`, `beta = 4 / g^2`).  
-**Continuum Benchmark Target:** $R_0 = m(0^{++}) / \sqrt{\sigma} = 3.781(23)$ for **$SU(2)$**, $A_1^{++}$ ($P=+, C=+$), Athenodorou & Teper, *JHEP* **12** (2021) 082, Table 22 *(distinct from $SU(3)$ $3.405(21)$ and $SU(4)$ $3.271(27)$)*.  
+**Continuum Benchmark Target:** $R_0 = m(0^{++}) / \sqrt{\sigma} = 3.781(23)$ for **$SU(2)$**, $A_1^{++}$ ($P=+, C=+$), Athenodorou & Teper, *JHEP* **12** (2021) 082, Table 23 *(distinct from $SU(3)$ $3.405(21)$ and $SU(4)$ $3.271(27)$)*.  
 **Non-Claim:** Finite-lattice $SU(2)$ benchmarks claim nothing about proving the mathematical continuum Yang–Mills mass gap or $SU(3)$ QCD.
 
 ---
