@@ -97,4 +97,7 @@ extraction itself, not more volumes.
   (`0.3652` is `a·m_G` of the `0++` glueball, same table.)
 - **Citation erratum (hash-locked file left untouched):** `configs/su2.json` line 6 cites
   `Tables 1, 22, 29`; `Table 22` is `SU(8)` and `Table 29` is `SU(10)`. The `SU(2)` continuum
-  `m_G/√σ = 3.781(23)` is in **Table 23** (page 73).
+  `m_G/√σ = 3.781(23)` is in **Table 23** (page 73). Additionally, in `gate04`/`gate05`
+  (`β = 2.427`), `0.2390(8)` (`L = 16`) is verbatim in `table_V_k1_SUN` (l-scan table), while
+  `0.854(8)` (`L = 14`) is verbatim in `table_GvsV_SU2` as an **effective energy at `t = 2a`**
+  rather than a plateau-fitted mass (sanity check rather than like-for-like mass comparison).
