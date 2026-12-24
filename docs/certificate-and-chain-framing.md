@@ -10,8 +10,13 @@ This note pairs the three completed, independently verifiable pillars of
   Maurer–Pontil empirical-Bernstein tail (`eps = B L / (3N) + sqrt((B L / (3N))^2 + 2 V L / N)`),
   exact pointwise operator width `B` (`27` for `a1pp_15op`, `48` for `e2pp`, `18` for `torelon`),
   and a mixing layer (`mixing_certificate`).
-- **What the data actually gives (`docs/effective-mass-bound.md`, `c38502a`):** At two couplings
-  and three volumes (`δ = 0.05`, `t ∈ [1, 6]`, `m = 6`, `40` jackknife blocks):
+- **What the data actually gives (`docs/effective-mass-bound.md`, `c38502a`):** Both the certified upper
+  bounds (`0.895`, `1.330`, `0.907`) and the jackknife minima printed beside them (`0.606 ± 0.070`,
+  `0.637 ± 0.082`, `0.508 ± 0.013`) come from the **same `trace_correlator` estimator** in
+  `analysis/effective_mass_bound.py` — not from a GEVP plateau fit. (Attaching these bounds to a
+  GEVP-projected plateau mass is still invalid; that distinction is a scope boundary, not a mismatch
+  in the reported table.) At two couplings and three volumes (`δ = 0.05`, `t ∈ [1, 6]`, `m = 6`,
+  `40` jackknife blocks):
   - **`torelon` certifies** (conditional on `EmpBernsteinTail` / unproved mixing gap `γ`):
     - `2509_20x22` (`N = 16,000`): `m_min ≤ 0.895` (`4/6` usable) vs jackknife `0.606 ± 0.070` (`1.48×`).
     - `2509_20x26` (`N = 16,000`): `m_min ≤ 1.330` (`2/6` usable) vs jackknife `0.637 ± 0.082` (`2.09×`).
@@ -43,6 +48,10 @@ This note pairs the three completed, independently verifiable pillars of
   for the six-stage Lean 4 argument establishing infinite-volume exponential decay of $S_2$ at
   deep strong coupling ($0 < \beta < 1/(20 e^a)$, $a > 0$; $a \to 0^+$ giving
   $\beta_0^{\mathrm{OS}}(0) = 0.05$ and $\Delta_{\mathrm{OS}}(0.025, 0) \ge \log 2 \approx 0.693$).
+- **Exact formal status:** As it stands, this is an **abstract polymer-system decay theorem
+  instantiated with SU(2) plaquette bounds**, not yet a statement about the 4D SU(2) Wilson
+  measure, because the Haar product measure and the factorised partition function $Z_\Lambda$ are
+  not constructed in one instantiation.
 - **Not a bridge to Section 1:** Section 3 operates at $\beta < 0.05$ (deep strong coupling), while
   Section 1 operates at $\beta = 2.509$–$2.600$. No claim connects the two, and no claim is made
   for the continuum limit or the scaling window.
