@@ -101,3 +101,34 @@ extraction itself, not more volumes.
   (`β = 2.427`), `0.2390(8)` (`L = 16`) is verbatim in `table_V_k1_SUN` (l-scan table), while
   `0.854(8)` (`L = 14`) is verbatim in `table_GvsV_SU2` as an **effective energy at `t = 2a`**
   rather than a plateau-fitted mass (sanity check rather than like-for-like mass comparison).
+
+## Locked 4-Point `dof = 2` Closure and `t_min` Sweep (2026-12-24, `runs/beta2700_fv_closure.json`)
+
+**Pass condition (locked prior to running):** `|z(A)| ≤ 3.0σ`, `χ²/dof ≤ 2.0`, and `|z(B)| < 2.0σ`
+on `a√σ(L) = A + B / L²` (`dof = 2`, reference `0.09737 ± 0.00023`). Per-volume fits use the pinned
+`t = 1..8`, 2-state cosh, full `8×8` jackknife covariance (`40` blocks).
+
+- **Per-volume diagnostics:** all four fits satisfy `at_bound = False`, `collapsed = False`, with
+  identical plaquettes (`0.6855728–0.6855753`). Two extraction flags appear directly in the table:
+  `L = 36` has `χ²/dof = 2.266` (`> 2.0`), and `gs_share` falls monotonically with `L`:
+  `0.919` (`36`), `0.830` (`40`), `0.810` (`48`), `0.751` (`64`).
+- **4-point fits (`dof = 2`):**
+  - **[PRIMARY] `A + B / L²`:** `A = 0.102206 ± 0.001533` (**`+3.12σ`**), `B = -4.0716 ± 2.5329`
+    (`-1.61σ`), `χ²/dof = 1.636 / 2 = 0.818`.
+  - `[robust] A + B / L`: `A = 0.104064 ± 0.002823` (`+2.36σ`), `B = -0.1772 ± 0.1170` (`-1.51σ`),
+    `χ²/dof = 1.926 / 2 = 0.963`.
+  - `[robust] A + B / L³`: `A = 0.101571 ± 0.001117` (`+3.68σ`), `B = -119.80 ± 71.54` (`-1.67σ`),
+    `χ²/dof = 1.416 / 2 = 0.708`.
+- **Verdict:** **`FAIL`** (`|z(A)| = 3.12 > 3.0`). More decisively, `B < 0` under all three ansätze
+  (`-1.51σ` to `-1.67σ`), so removing the volume dependence pushes the discrepancy *up* from `+3.64%`
+  (worst single volume) to **`+4.97%`** (`A = 0.102206`).
+- **`t_min` sweep (`t_max = 8`, full jackknife covariance, `40` blocks):**
+  - `t = 1..8`: 4-vol weighted mean **`0.099837 ± 0.000420` (`+5.15σ`)**.
+  - `t = 2..8`: 4-vol weighted mean **`0.100042 ± 0.000336` (`+6.57σ`)** (`L = 36`: `0.099189`,
+    `L = 40`: `0.099786`, `L = 48`: `0.101106`; `L = 64` wide at `0.0703 ± 0.0562`).
+  - `t = 3..8` and `t = 4..8`: `L = 36, 64` collapse to the lower bound (`m₀ = 0.05`), while
+    `L = 40` (`0.099657 / 0.099654`) and `L = 48` (`0.101117 / 0.101211`) remain pinned.
+- **Conclusion:** moving `t_min` from `1` to `2` pushes the discrepancy **up** (`+5.15σ → +6.57σ`),
+  ruling out `t = 1` excited-state contamination alongside finite volume and `div8`. The `+2.5%`
+  offset at `β = 2.700` remains a genuine, reproducible difference between our `β = 2.700` torelon
+  trace extraction and `0.09737 ± 0.00023`.
