@@ -57,4 +57,4 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends nvidia-cuda-toolkit
       - name: Compile CUDA backend (make cuda)
-        run: make cuda
+        run: make cuda NVCC=nvcc CUDA_ARCH=sm_80
