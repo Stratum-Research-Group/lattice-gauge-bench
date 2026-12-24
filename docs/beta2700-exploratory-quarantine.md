@@ -24,3 +24,18 @@
 - **Two-point caveat:** two volumes (`40^4`, `40x48^3`) determine `B` in `a√σ(L) = A + B / L²`
   with **`0` degrees of freedom** to test the functional form, so comparing `B(2.700)` against
   `B(2.600) = +2.081 ± 1.349` is **suggestive rather than decisive**.
+
+## Recorded Exploratory Results (2026-12-24, still quarantined)
+
+| Volume | Plaquette | `χ² / dof` (`cond`) | `m₀` (`m₁`) | `a√σ_NG` | `z` vs `0.09737 ± 0.00023` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `40^4` | `0.6855728 ± 0.0000009` | `4.746 / 4 = 1.187` (`1.91e+03`) | `0.369329 ± 0.007035` (`1.249`) | `0.099553 ± 0.000881` | **`+2.40σ`** (`+2.24%`) |
+| `40x48^3` | `0.6855753 ± 0.0000007` | `1.448 / 4 = 0.362` (`3.28e+02`) | `0.466474 ± 0.006663` (`1.839`) | `0.100913 ± 0.000687` | **`+4.89σ`** (`+3.64%`) |
+
+- **2-point `A + B / L²` (`dof = 0`):** `A(∞) = 0.104003 ± 0.003011` (`+2.20σ` vs `0.09737`),
+  `B(2.700) = -7.119 ± 5.851` (`-1.22σ` from `0`; `-1.53σ` from `B(2.600) = +2.081 ± 1.349`).
+  `B(2.700)` is consistent with both `0` and `B(2.600)`, so **the sign flip is not a finding**.
+- **What actually failed:** a simple `1/L²` finite-volume effect would shrink from `+2.24%` at
+  `L = 40` to `~1.5%` at `L = 48` (`(40/48)² = 0.69`). Instead the offset grew to **`+3.64%`**,
+  falsifying the shrinking `B / L²` prediction at `β = 2.700`. Checking the extraction itself
+  (rather than running more volumes) is the next step.
