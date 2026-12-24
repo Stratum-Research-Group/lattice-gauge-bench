@@ -341,4 +341,100 @@ theorem clusterActivity_biUnion_eq_prod
       hdisj_e.mono (Finset.coe_subset.mpr (Finset.subset_insert A s))
     rw [ih hs_p hs_e]
 
+/-- Symmetry of `inSameComponent` (since `shareLink` is symmetric). -/
+theorem inSameComponent_symm {E P : Type*} [DecidableEq E]
+    (supp : P → Finset E) (S : Finset P) {p q : P}
+    (h : inSameComponent supp S p q) : inSameComponent supp S q p := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hstep ih =>
+    have hstep' : _ ∈ S ∧ _ ∈ S ∧ shareLink supp _ _ :=
+      ⟨hstep.2.1, hstep.1, fun hd => hstep.2.2 hd.symm⟩
+    exact Relation.ReflTransGen.head hstep' ih
+
+/-- The finite set of link-sharing connected components of `S : Finset P`. -/
+noncomputable def componentsOf {E P : Type*} [DecidableEq E] [DecidableEq P]
+    (supp : P → Finset E) (S : Finset P) : Finset (Finset P) :=
+  open Classical in
+  S.image (fun p => S.filter (inSameComponent supp S p))
+
+/-- Reconstruction identity: the disjoint union of all components of `S` equals `S`. -/
+theorem componentsOf_biUnion_eq {E P : Type*} [DecidableEq E] [DecidableEq P]
+    (supp : P → Finset E) (S : Finset P) :
+    (componentsOf supp S).biUnion id = S := by
+  classical
+  ext q
+  simp only [Finset.mem_biUnion, componentsOf, Finset.mem_image, Finset.mem_filter, id_eq]
+  constructor
+  · rintro ⟨C, ⟨p, _, rfl⟩, hq⟩
+    exact (Finset.mem_filter.mp hq).1
+  · intro hq
+    exact ⟨S.filter (inSameComponent supp S q), ⟨q, hq, rfl⟩,
+      Finset.mem_filter.mpr ⟨hq, Relation.ReflTransGen.refl⟩⟩
+
+/-- Distinct components in `componentsOf supp S` are pairwise disjoint in plaquettes. -/
+theorem componentsOf_pairwise_disjoint {E P : Type*} [DecidableEq E] [DecidableEq P]
+    (supp : P → Finset E) (S : Finset P) :
+    (componentsOf supp S : Set (Finset P)).Pairwise Disjoint := by
+  classical
+  intro A hA B hB hne
+  simp only [Finset.mem_coe, componentsOf, Finset.mem_image] at hA hB
+  obtain ⟨p, _, rfl⟩ := hA
+  obtain ⟨q, _, rfl⟩ := hB
+  rw [Finset.disjoint_left]
+  intro r hrA hrB
+  simp only [Finset.mem_filter] at hrA hrB
+  apply hne
+  ext x
+  simp only [Finset.mem_filter]
+  constructor
+  · rintro ⟨hxS, hpx⟩
+    exact ⟨hxS, (hrB.2.trans (inSameComponent_symm supp S hrA.2)).trans hpx⟩
+  · rintro ⟨hxS, hqx⟩
+    exact ⟨hxS, (hrA.2.trans (inSameComponent_symm supp S hrB.2)).trans hqx⟩
+
+/-- Distinct components in `componentsOf supp S` are pairwise disjoint in link supports. -/
+theorem componentsOf_pairwise_disjoint_support {E P : Type*} [DecidableEq E] [DecidableEq P]
+    (supp : P → Finset E) (S : Finset P) :
+    (componentsOf supp S : Set (Finset P)).Pairwise
+      (fun A B => Disjoint (supportOf supp A) (supportOf supp B)) := by
+  classical
+  intro A hA B hB hne
+  have hdisj := componentsOf_pairwise_disjoint supp S hA hB hne
+  simp only [Finset.mem_coe, componentsOf, Finset.mem_image] at hA hB
+  obtain ⟨p, _, rfl⟩ := hA
+  obtain ⟨q, _, rfl⟩ := hB
+  unfold supportOf
+  rw [Finset.disjoint_biUnion_left]
+  intro a ha
+  rw [Finset.disjoint_biUnion_right]
+  intro b hb
+  simp only [Finset.mem_filter] at ha hb
+  apply disjoint_support_of_not_inSameComponent supp S ha.1 hb.1
+  intro hab
+  have haB : a ∈ S.filter (inSameComponent supp S q) :=
+    Finset.mem_filter.mpr ⟨ha.1, hb.2.trans (inSameComponent_symm supp S hab)⟩
+  exact Finset.disjoint_left.mp hdisj (Finset.mem_filter.mpr ha) haB
+
+/-- **Exact Polymer Factorization of the Finite-Volume Wilson Partition Function:**
+    `Z_Λ = ∑ S : Finset P, ∏ C ∈ componentsOf supp S, z(C)`. -/
+theorem wilsonPartition_eq_components_prod
+    {G E P : Type*} [MeasurableSpace G] [Fintype E] [Fintype P] [DecidableEq E] [DecidableEq P]
+    (μ : Measure G) [IsProbabilityMeasure μ]
+    (β : ℝ) (hβ : 0 ≤ β)
+    (χ : G → ℝ) (hχ : ∀ g : G, |χ g| ≤ 1)
+    (hol : (E → G) → P → G) (supp : P → Finset E)
+    (hmeas : ∀ p : P, Measurable (fun U : E → G => χ (hol U p)))
+    (hlocal : ∀ (U V : E → G) (q : P), (∀ e ∈ supp q, U e = V e) → hol U q = hol V q)
+    (g0 : G) :
+    wilsonPartition μ β χ hol =
+      ∑ S : Finset P, ∏ C ∈ componentsOf supp S, clusterActivity μ β χ hol C := by
+  rw [wilsonPartition_mayer_eq μ β hβ χ hχ hol hmeas]
+  refine Finset.sum_congr rfl ?_
+  intro S _
+  change clusterActivity μ β χ hol S = _
+  conv_lhs => rw [← componentsOf_biUnion_eq supp S]
+  exact clusterActivity_biUnion_eq_prod μ β χ hol supp hlocal g0 (componentsOf supp S)
+    (componentsOf_pairwise_disjoint supp S) (componentsOf_pairwise_disjoint_support supp S)
+
 end LatticeGauge.SU2HaarWilson
