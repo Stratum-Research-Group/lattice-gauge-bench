@@ -239,16 +239,43 @@ at `L = 30`), the `torelon` channel gives a certified **upper** bound on `m_min`
 `EmpBernsteinTail`) of **`0.895`**, **`1.330`**, and **`0.907`** against jackknife minima of
 `0.606 ± 0.070`, `0.637 ± 0.082`, and `0.508 ± 0.013` — within a factor of **`1.5` to `2.1`**. The
 other two channels (`a1pp_15op` and `e2pp`) are **not certifiable** at these ensemble sizes: their
-certified windows are vacuous on all six slices. The reason is the looseness of the a-priori
-per-configuration bound `B`: across the three ensembles, `B_cert` is **`48.9×` to `9,825.4×`** looser
-than the observed sample range for `a1pp_15op` and `e2pp` (`30.6×` to `68.1×` for `torelon`).
+certified windows are vacuous on all six slices.
+
+**Exact pointwise tightening of `B` (does not change vacuity).** Auditing `src/su2/su2_measure.c`
+gives two exact, zero-assumption tightenings over `2 * sum_i bound_i^2`:
+- `a1pp_15op` (`30 → 27`, `1.11×`): `a1_ops[level*5 + 4] = (px² + py² + pz²)/3 ∈ [0, 1]` rather than
+  `[-1, 1]`, saving width `1` per level (`3` across 3 levels).
+- `e2pp` (`84 → 48`, `1.75×`): `(a₁, e₁, e₂)` is an orthonormal rotation of `(w_xy, w_xz, w_yz) ∈ [-1, 1]³`,
+  so `e₁² + e₂² = x² + y² + z² - 3a₁² ≤ 8/3` (attained at corners like `(1, -1, -1)`), replacing
+  per-pair width `28/3` with `16/3`.
+- `torelon` (`18 → 18`, `1.00×`): already pointwise tight.
+
+These tightenings **do not remove vacuity** for `a1pp_15op` or `e2pp` at `N = 13,000–16,000`: across
+the three ensembles, tightened `B_cert` remains **`44.0×` to `5,614.5×`** looser than the observed
+sample range (`48.9×` to `9,825.4×` before tightening; `30.6×` to `68.1×` for `torelon`). The reason
+is structural: every `O_i(t)` is a spatial average over `L³` sites, and a deterministic
+configuration-by-configuration bound must cover the aligned cold configuration where every loop equals
+`±1` regardless of `L`. No norm tweak reaches the thermalized sample range.
+
+**Provenance.** Full per-run JSON outputs with per-chunk SHA-256 hashes are saved under
+`runs/effective_mass_bound_<ensemble>_<channel>.json`. The raw `meas_v2_*` chunks in
+`build/su2_gate06_runs/` were generated from a **dirty working tree** (`src/su2/su2_measure.c`
+`+329/-50` against `6de58c8`); that exact diff is saved at
+`runs/effective_mass_bound_su2_measure_6de58c8.diff` and referenced by SHA-256 in every JSON record
+rather than attributing chunk generation to a clean commit hash.
+
+| Ensemble | Chunks | Combined input SHA-256 |
+| --- | ---: | --- |
+| `meas_v2_2509_20x22` | 32 | `fabdf14cc6030ecee475a8eacfd5c2a81ece6b4a35cd9dea7da2b1ca15b31181` |
+| `meas_v2_2509_20x26` | 32 | `c6c427f5c204813e9174fa7ce8ac226a6792fea0c146b94d0ec1b1edd5a9f76c` |
+| `meas_v2_2600_30x30` | 26 | `ee10048e1e483697842d6aaedd1bef42689e9156eef7ab047490d3530d06bc57` |
 
 ### `meas_v2_2509_20x22_c*_n500_s2.bin` (`β = 2.509`, `20×22³`, `N = 16,000`)
 
 | Channel | Ops | `B` (cert) | `B` (sample) | `min m_eff ± jk` (`t`) | `V_n` / `sd` | `eps` (`m=1` / `m=6`) | Certified bound (`m_eff + corr`, `t`) | Usable |
 | --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
-| `a1pp_15op` | 15 | 30 | 0.6135 (`48.9×`) | `0.530146 ± 0.143413` (`t=6`) | `6.06e-3` / `7.786e-2` (`t=1`) | `0.0057` / `0.007919–0.007921` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
-| `e2pp` (`e1+e2`) | 18 | 84 | 0.0291 (`2,884.8×`) | `0.697289 ± 1.270344` (`t=6`, noise-dominated) | `2.80e-6` / `1.672e-3` (`t=1`) | `0.0143` / `0.0206` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `a1pp_15op` | 15 | 27 | 0.6135 (`44.0×`) | `0.530146 ± 0.143413` (`t=6`) | `6.06e-3` / `7.786e-2` (`t=1`) | `—` / `0.007237–0.007238` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `e2pp` (`e1+e2`) | 18 | 48 | 0.0291 (`1,648.5×`) | `0.697289 ± 1.270344` (`t=6`, noise-dominated) | `2.80e-6` / `1.672e-3` (`t=1`) | `—` / `0.01177` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
 | `torelon` | 9 | 18 | 0.5891 (`30.6×`) | `0.605738 ± 0.070202` (`t=6`) | `1.048e-3` / `3.237e-2` (`t=1`) | `0.0032` / `0.004583` | **`m_min ≤ 0.894871`** (`0.698901 + 0.195970`, `t=1`, `corr/eps = 42.76`) | 4/6 |
 
 On `2509_20x22`, the `e2pp` jackknife error at `t = 6` (`± 1.270344`) is nearly twice the central
@@ -259,25 +286,25 @@ value (`0.697289`): that slice is noise-dominated rather than a converged effect
 
 | Channel | Ops | `B` (cert) | `B` (sample) | `min m_eff ± jk` (`t`) | `V_n` / `sd` | `eps` (`m=1` / `m=6`) | Certified bound (`m_eff + corr`, `t`) | Usable |
 | --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
-| `a1pp_15op` | 15 | 30 | 0.4527 (`66.3×`) | `0.711527 ± 0.017349` (`t=2`) | `3.52e-3` / `5.936e-2` (`t=2`) | `0.0054` / `0.007694–0.007695` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
-| `e2pp` (`e1+e2`) | 18 | 84 | 0.0205 (`4,093.7×`) | `0.904918 ± 0.063485` (`t=3`) | `7.96e-7` / `8.922e-4` (`t=2`) | `0.0143` / `0.0206` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `a1pp_15op` | 15 | 27 | 0.4527 (`59.6×`) | `0.711527 ± 0.017349` (`t=2`) | `3.52e-3` / `5.936e-2` (`t=2`) | `—` / `0.006992–0.006993` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `e2pp` (`e1+e2`) | 18 | 48 | 0.0205 (`2,339.3×`) | `0.904918 ± 0.063485` (`t=3`) | `7.96e-7` / `8.922e-4` (`t=2`) | `—` / `0.01177` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
 | `torelon` | 9 | 18 | 0.3115 (`57.8×`) | `0.636897 ± 0.081902` (`t=5`) | `2.762e-4` / `1.662e-2` (`t=1`) | `0.0031` / `0.00446` | **`m_min ≤ 1.329915`** (`0.839697 + 0.490218`, `t=1`, `corr/eps = 109.91`) | 2/6 |
 
 ### `meas_v2_2600_30x30_c*_n500_s3.bin` (`β = 2.600`, `30×30³`, `N = 13,000`)
 
 | Channel | Ops | `B` (cert) | `B` (sample) | `min m_eff ± jk` (`t`) | `V_n` / `sd` | `eps` (`m=1` / `m=6`) | Certified bound (`m_eff + corr`, `t`) | Usable |
 | --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
-| `a1pp_15op` | 15 | 30 | 0.3612 (`83.1×`) | `0.485830 ± 0.028088` (`t=5`) | `1.77e-3` / `4.208e-2` (`t=1`) | `0.0065` / `0.009229` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
-| `e2pp` (`e1+e2`) | 18 | 84 | 0.00855 (`9,825.4×`) | `0.726887 ± 0.021938` (`t=3`) | `2.58e-7` / `5.080e-4` (`t=1`) | `0.0176` / `0.02536` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `a1pp_15op` | 15 | 27 | 0.3612 (`74.8×`) | `0.485830 ± 0.028088` (`t=5`) | `1.77e-3` / `4.208e-2` (`t=1`) | `—` / `0.008342` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
+| `e2pp` (`e1+e2`) | 18 | 48 | 0.00855 (`5,614.5×`) | `0.726887 ± 0.021938` (`t=3`) | `2.58e-7` / `5.080e-4` (`t=1`) | `—` / `0.01449` | **vacuous** (`eps ≥ C(t+1)` on all 6 slices) | 0/6 |
 | `torelon` | 9 | 18 | 0.2642 (`68.1×`) | `0.508009 ± 0.012827` (`t=4`) | `2.861e-4` / `1.692e-2` (`t=1`) | `0.0038` / `0.005481` | **`m_min ≤ 0.907127`** (`0.565783 + 0.341344`, `t=1`, `corr/eps = 62.28`) | 4/6 |
 
 ### Cross-ensemble summary (`t ∈ [1, 6]`, `δ = 0.05`, `m = 6`)
 
 | Ensemble | `β` | `Lt × L³` | `N` | `torelon` cert upper bound (`t=1`) | `torelon` `min m_eff ± jk` | Ratio | `a1pp_15op` `B` looseness | `e2pp` `B` looseness | `torelon` `B` looseness |
 | --- | ---: | --- | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| `2509_20x22` | 2.509 | `20×22³` | 16,000 | **`m_min ≤ 0.895`** (`4/6`) | `0.606 ± 0.070` (`t=6`) | `1.48×` | `48.9×` (vacuous) | `2,884.8×` (vacuous) | `30.6×` |
-| `2509_20x26` | 2.509 | `20×26³` | 16,000 | **`m_min ≤ 1.330`** (`2/6`) | `0.637 ± 0.082` (`t=5`) | `2.09×` | `66.3×` (vacuous) | `4,093.7×` (vacuous) | `57.8×` |
-| `2600_30x30` | 2.600 | `30×30³` | 13,000 | **`m_min ≤ 0.907`** (`4/6`) | `0.508 ± 0.013` (`t=4`) | `1.79×` | `83.1×` (vacuous) | `9,825.4×` (vacuous) | `68.1×` |
+| `2509_20x22` | 2.509 | `20×22³` | 16,000 | **`m_min ≤ 0.895`** (`4/6`) | `0.606 ± 0.070` (`t=6`) | `1.48×` | `44.0×` (vacuous) | `1,648.5×` (vacuous) | `30.6×` |
+| `2509_20x26` | 2.509 | `20×26³` | 16,000 | **`m_min ≤ 1.330`** (`2/6`) | `0.637 ± 0.082` (`t=5`) | `2.09×` | `59.6×` (vacuous) | `2,339.3×` (vacuous) | `57.8×` |
+| `2600_30x30` | 2.600 | `30×30³` | 13,000 | **`m_min ≤ 0.907`** (`4/6`) | `0.508 ± 0.013` (`t=4`) | `1.79×` | `74.8×` (vacuous) | `5,614.5×` (vacuous) | `68.1×` |
 
 For `a1pp_15op` and `e2pp`, reference `V_n` values in the tables above are `sd²` at the slice indicated
 in parentheses, since their certified windows have no argmin. On `a1pp_15op`, `2` of `10` slices on

@@ -1,0 +1,390 @@
+{
+  "source": "32 chunks: meas_v2_2509_20x22_c0_n500_s2.bin .. meas_v2_2509_20x22_c31_n500_s2.bin",
+  "channel": "e1_ops+e2_ops",
+  "beta": 2.509,
+  "Lt": 20,
+  "n_meas": 16000,
+  "n_blocks": 40,
+  "delta": 0.05,
+  "b_certified": 47.99999999999999,
+  "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1; e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -36 (width 48 for 18 ops)",
+  "b_empirical": 0.029117687987426366,
+  "n_operators": 18,
+  "operator_bounds": [
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.4142135623730951,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523,
+    1.6329931618554523
+  ],
+  "M": 23.999999999999996,
+  "rows": [
+    {
+      "t": 0,
+      "C": 0.008362379216231884,
+      "m_eff": 1.092723211468203,
+      "err": 0.0033918864886588154,
+      "m_cosh": 1.0927232140153729,
+      "mirror": 3.2264636768567394e-10,
+      "sd": 0.002113207713253964,
+      "eps_certified": 0.008188968217859374,
+      "eps_illustrative": 5.035494806828043e-05
+    },
+    {
+      "t": 1,
+      "C": 0.0028039237356287817,
+      "m_eff": 1.0148049528987542,
+      "err": 0.0101763519547007,
+      "m_cosh": 1.014805030031508,
+      "mirror": 1.1667143982485118e-08,
+      "sd": 0.0016724942718545552,
+      "eps_certified": 0.008188863948029907,
+      "eps_illustrative": 4.040171340476285e-05
+    },
+    {
+      "t": 2,
+      "C": 0.0010163469910599537,
+      "m_eff": 0.9696279222953054,
+      "err": 0.02233830724312937,
+      "m_cosh": 0.9696290114914992,
+      "mirror": 1.8295113223647038e-07,
+      "sd": 0.0014786357978572129,
+      "eps_certified": 0.008188825769902902,
+      "eps_illustrative": 3.6026731925359375e-05
+    },
+    {
+      "t": 3,
+      "C": 0.0003854232858737573,
+      "m_eff": 0.8593923735407207,
+      "err": 0.049329107861864965,
+      "m_cosh": 0.859419619069931,
+      "mirror": 5.953726514057994e-06,
+      "sd": 0.001430597662098712,
+      "eps_certified": 0.008188817035550593,
+      "eps_illustrative": 3.4943055709642426e-05
+    },
+    {
+      "t": 4,
+      "C": 0.00016319565209971793,
+      "m_eff": 1.1145417310437549,
+      "err": 0.17173714664305056,
+      "m_cosh": 1.1145546163601705,
+      "mirror": 1.5542759115403482e-06,
+      "sd": 0.0014167671383059075,
+      "eps_certified": 0.00818881457434258,
+      "eps_illustrative": 3.463109614657898e-05
+    },
+    {
+      "t": 5,
+      "C": 5.353887735792176e-05,
+      "m_eff": 1.1222702954898163,
+      "err": 0.6590143347399824,
+      "m_cosh": 1.1223829562331282,
+      "mirror": 1.3367248896883495e-05,
+      "sd": 0.0014082130541954313,
+      "eps_certified": 0.008188813064068691,
+      "eps_illustrative": 3.44381603614292e-05
+    },
+    {
+      "t": 6,
+      "C": 1.7429039887290826e-05,
+      "m_eff": 0.6972894245191703,
+      "err": 1.2703437888586366,
+      "m_cosh": 0.7080174318234527,
+      "mirror": 0.0037789261532472584,
+      "sd": 0.0013966271567882678,
+      "eps_certified": 0.008188811033092734,
+      "eps_illustrative": 3.4176853901925215e-05
+    },
+    {
+      "t": 7,
+      "C": 8.67849693560247e-06,
+      "m_eff": 0.6099622537979461,
+      "err": NaN,
+      "m_cosh": 0.6600074670682385,
+      "mirror": 0.0257383412140932,
+      "sd": 0.0014125257216599195,
+      "eps_certified": 0.008188813824352378,
+      "eps_illustrative": 3.453543090153492e-05
+    },
+    {
+      "t": 8,
+      "C": 4.7156468466193455e-06,
+      "m_eff": 0.07639726043312813,
+      "err": NaN,
+      "m_cosh": 0.23055236462469147,
+      "mirror": 0.7366893058169041,
+      "sd": 0.0014636598638336723,
+      "eps_certified": 0.008188823016017277,
+      "eps_illustrative": 3.568887322607392e-05
+    },
+    {
+      "t": 9,
+      "C": 4.368802024894034e-06,
+      "m_eff": NaN,
+      "err": NaN,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.0016262443925118173,
+      "eps_certified": 0.008188854413034363,
+      "eps_illustrative": 3.935772029215048e-05
+    }
+  ],
+  "bounds": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "bound": 0.6972894245191703,
+      "error": 1.2703437888586366,
+      "t_at_min": 6,
+      "n_slices": 6
+    }
+  ],
+  "bounds_certified": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_slices": 6,
+      "B": 47.99999999999999,
+      "delta": 0.05,
+      "eps": NaN,
+      "bound": NaN,
+      "correction": NaN,
+      "t_at_min": null,
+      "n_usable": 0,
+      "vacuous_slices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "eps_min": 0.0117723299721013,
+      "eps_max": 0.011772382887622139
+    }
+  ],
+  "bounds_illustrative": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_slices": 6,
+      "B": 0.029117687987426366,
+      "delta": 0.05,
+      "eps": 4.9077244256357014e-05,
+      "bound": 1.0830459213579675,
+      "correction": 0.06824096845921333,
+      "t_at_min": 1,
+      "n_usable": 4,
+      "vacuous_slices": [
+        5,
+        6
+      ],
+      "eps_min": 4.162196208295511e-05,
+      "eps_max": 4.9077244256357014e-05,
+      "V_n": 2.7972370893862985e-06,
+      "amplification": 1390.4808530559258
+    }
+  ],
+  "provenance": {
+    "analysis_script": "analysis/effective_mass_bound.py",
+    "analysis_git_head": "a0bce7caea9f7222226b1630dcba1cc15cd65600",
+    "analysis_git_status": [
+      "M analysis/effective_mass_bound.py",
+      " M tests/test_effective_mass_bound_columns.py"
+    ],
+    "command": "analysis/effective_mass_bound.py --bin-glob build/su2_gate06_runs/meas_v2_2509_20x22_c*_n500_s2.bin --channel e2pp --windows 1-6 --json /home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/effective_mass_bound_2509_20x22_e2pp.json",
+    "input_glob": "build/su2_gate06_runs/meas_v2_2509_20x22_c*_n500_s2.bin",
+    "n_chunks": 32,
+    "combined_input_sha256": "fabdf14cc6030ecee475a8eacfd5c2a81ece6b4a35cd9dea7da2b1ca15b31181",
+    "input_chunks": [
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c0_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "515da6c7cebf21805c481a96d78a322e66e937f9970e6efc5d95e12664d491bb"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c1_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "2bd597845a224eff47d96e95927e0abfeca85f28051506d99b0e52ccf788ee0c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c2_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "8b226bf1cbc8dee21f40d6622c08c0ed96b73ed8f50fb8c8c1eaffa8a3c1f4f9"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c3_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "04541d429552fba7dcb938891bfef9d5ad2cda5dd5c3d2ac56403dfb7074da74"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c4_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "d4aabe89b7c928eab103ad8101c28655e6c5c5aa6a21144b38ed3e15964c3f5b"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c5_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "845729c61ddaf6673a721a0ed385d920b3f1c20058482adff886eae6762fb9e5"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c6_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "aa77f5df4616db6959068b002e2d4a9ecc33bedd67aacf7dba4152b27ec2d606"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c7_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "fd2a3742105ec0313bf817c7a6d47367b49dc2fce144ac8dee07d654fec047b3"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c8_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "b0165c9f1caaffe88e02c0ecaa680f4fd776d2a7a615d49314f3a569fb456367"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c9_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "0539b52fd8de27ea571f71298ee48e58c989695f6945f409286423bda515fea9"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c10_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "6b7b464251e913bd64c80372e758213c007103a904a6549da1b4f548f03d6760"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c11_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "6cc546e12ef8424b4608b625e029d531adf6fe84bbbeb8e02bce4ffe8e4e9c63"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c12_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "85952d29a04e8038fa79248669b17cd928a0156b61576b95fd7b4f8b29b3339c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c13_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "1f2ac5ad384c35906218b3a7eed5f3c410712e708716cd8bf11176493c427d78"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c14_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "50cf785743cd3349f384637288b458353af19cfe7420b20131a65fa090e83cac"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c15_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "7e497f5be58295ba143254b2c4aef3163e3c7291bb18a1b1b6c9c849b734e8de"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c16_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "72d37d4f545529955dbc3a90f61b17fda381350fb3d9e36eacf14561a84beb85"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c17_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "2632fedca7ef0b01e894f570e6472259ecfa4bed354f4fd742661d811d3d65f5"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c18_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "5398e855ef5cc6f774202a81239c719383a724b366a6b03ad5eb044f1036d6b7"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c19_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "7458eaa873c52295c114f05573adba2d6f05707288586efe593bea72880d238c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c20_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "8334232ec96ae63aae7f6e4e8bf214e912c300a1605da1e9300fe9979eb870c1"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c21_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "0d0729332baff71bece208214f6c7427a1b6705d9c1574be69b9382b95f4549a"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c22_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "b9dd08b0a631fd76d40f3da460f9bb2968378a7630136953de1e725fa1f2d70e"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c23_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "1106fd558d52fd2c6ebc85a8e30d6c039258d7447941585aa03544a52634a201"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c24_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "09a9b4fd941129672fcb107cc448f0e8593f6f5aa8fbbc2c58ba515c1578caa7"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c25_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "79341b2bf62d1c2ab60eb851688195eb198173a16b8feeefc2b98e55f9831253"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c26_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "55fb5beaa4d14ade104758c88371fa0499d989188923f8080527d41198f11012"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c27_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "c4001b7ee201882dfdeed1c8960a4b456f5d0ffdcd0c3f696263e8a8c5f6d091"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c28_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "4c00535bb9c7542df7d7718aef2256b500995cc3988b09e22b80e5e820ffa906"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c29_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "de1196b85d9c504cb88b8ba93ed475a2df4782b3a70ee3aca2d25306d8c43035"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c30_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "7dd1c39cae249f988d846b6b35c188a6fc824a576c430b7122064e6af10752f3"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2509_20x22_c31_n500_s2.bin",
+        "bytes": 3376060,
+        "sha256": "0da2e55df229697c4454ad9564bf410188d70c0ee0fcbfca0018e898cab0acd7"
+      }
+    ],
+    "gate06_generator_tree_state": {
+      "status": "dirty",
+      "base_commit": "6de58c8",
+      "file": "src/su2/su2_measure.c",
+      "diff_stat_vs_6de58c8": "src/su2/su2_measure.c | 379 +++++++++++++++++++++++++++++++++++++++++++-------\n 1 file changed, 329 insertions(+), 50 deletions(-)",
+      "saved_diff_path": "runs/effective_mass_bound_su2_measure_6de58c8.diff",
+      "saved_diff_sha256": "ccea9d31585d511ebba66d0e58d01a849e9deba9df78c9d9edd514d3f6706ae8",
+      "note": "Chunks were generated from a dirty tree (su2_measure.c modified vs 6de58c8); do not attribute chunk generation to a clean commit hash."
+    },
+    "current_su2_run_binary": {
+      "path": "build/su2_run",
+      "sha256": "271095477fc1f298bafe4273966c0146051d41d195728584459637b4fbcca6e5",
+      "note": "current binary on disk (mtime 2026-12-22); NOT guaranteed to be the exact binary that wrote the gate06 chunks"
+    }
+  }
+}

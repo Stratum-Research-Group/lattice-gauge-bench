@@ -1,0 +1,401 @@
+{
+  "source": "26 chunks: meas_v2_2600_30x30_c0_n500_s3.bin .. meas_v2_2600_30x30_c25_n500_s3.bin",
+  "channel": "torelon",
+  "beta": 2.6,
+  "Lt": 30,
+  "n_meas": 13000,
+  "n_blocks": 40,
+  "delta": 0.05,
+  "b_certified": 18.0,
+  "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1 (2 * sum_i |O_i|^2)",
+  "b_empirical": 0.2641693565742109,
+  "n_operators": 9,
+  "operator_bounds": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "M": 9.0,
+  "rows": [
+    {
+      "t": 0,
+      "C": 0.09559520721710175,
+      "m_eff": 0.629551122595967,
+      "err": 0.001686863582715275,
+      "m_cosh": 0.6295511384256403,
+      "mirror": 6.275995758659379e-09,
+      "sd": 0.018545322640763882,
+      "eps_certified": 0.003835872505233928,
+      "eps_illustrative": 0.0004940054978010717
+    },
+    {
+      "t": 1,
+      "C": 0.05093608250505881,
+      "m_eff": 0.5657825237420318,
+      "err": 0.0024923173741856174,
+      "m_cosh": 0.56578280060587,
+      "mirror": 1.3180916702210683e-07,
+      "sd": 0.016915893740697026,
+      "eps_certified": 0.0038264991453074836,
+      "eps_illustrative": 0.00045318978547826343
+    },
+    {
+      "t": 2,
+      "C": 0.028927394096093927,
+      "m_eff": 0.5385975121326815,
+      "err": 0.004834639547765201,
+      "m_cosh": 0.5385991165867283,
+      "mirror": 8.285941930700674e-07,
+      "sd": 0.015301509476033225,
+      "eps_certified": 0.003818022876777631,
+      "eps_illustrative": 0.0004127675359716363
+    },
+    {
+      "t": 3,
+      "C": 0.01688104722463591,
+      "m_eff": 0.5197379266592325,
+      "err": 0.00801120209705537,
+      "m_cosh": 0.5197449183613916,
+      "mirror": 3.825925191430216e-06,
+      "sd": 0.014137730154695992,
+      "eps_certified": 0.0038124189887323457,
+      "eps_illustrative": 0.00038364132853727865
+    },
+    {
+      "t": 4,
+      "C": 0.010038759992956656,
+      "m_eff": 0.5080091539847793,
+      "err": 0.012826845806226039,
+      "m_cosh": 0.5080338185158082,
+      "mirror": 1.4003526213577567e-05,
+      "sd": 0.01358051434420638,
+      "eps_certified": 0.0038098873611703494,
+      "eps_illustrative": 0.0003697007008488979
+    },
+    {
+      "t": 5,
+      "C": 0.006040244226459842,
+      "m_eff": 0.5218944492185913,
+      "err": 0.02629810632125366,
+      "m_cosh": 0.5219483096775406,
+      "mirror": 2.930099790377719e-05,
+      "sd": 0.013291292461233634,
+      "eps_certified": 0.0038086121881726574,
+      "eps_illustrative": 0.0003624662982879195
+    },
+    {
+      "t": 6,
+      "C": 0.003584252686793411,
+      "m_eff": 0.5550399631907511,
+      "err": 0.032303724788510894,
+      "m_cosh": 0.5551330563432066,
+      "mirror": 4.582323241742934e-05,
+      "sd": 0.013190490920731398,
+      "eps_certified": 0.003808174011400137,
+      "eps_illustrative": 0.0003599451664765389
+    },
+    {
+      "t": 7,
+      "C": 0.002057537817187605,
+      "m_eff": 0.5506742380235403,
+      "err": 0.05809193975481556,
+      "m_cosh": 0.5509724473955488,
+      "mirror": 0.00014911573502773216,
+      "sd": 0.013113302993046147,
+      "eps_certified": 0.0038078406693872226,
+      "eps_illustrative": 0.00035801472171330433
+    },
+    {
+      "t": 8,
+      "C": 0.0011862959379446887,
+      "m_eff": 0.4581962468675038,
+      "err": 0.07533907931657707,
+      "m_cosh": 0.46058407191590456,
+      "mirror": 0.0016372333291486754,
+      "sd": 0.013092977611115358,
+      "eps_certified": 0.003807753208472048,
+      "eps_illustrative": 0.00035750640384431265
+    },
+    {
+      "t": 9,
+      "C": 0.0007502412546379618,
+      "m_eff": 0.5512762660038795,
+      "err": 0.1546335058500591,
+      "m_cosh": 0.5539016506162919,
+      "mirror": 0.0013396924690781823,
+      "sd": 0.013060772851829997,
+      "eps_certified": 0.003807614899769103,
+      "eps_illustrative": 0.00035670100583503635
+    },
+    {
+      "t": 10,
+      "C": 0.0004322994682617676,
+      "m_eff": 0.14199856078852605,
+      "err": 0.1605199154035897,
+      "m_cosh": 0.1991063441803662,
+      "mirror": 0.24171749569793538,
+      "sd": 0.013195774308420845,
+      "eps_certified": 0.003808196897530131,
+      "eps_illustrative": 0.0003600773051648514
+    },
+    {
+      "t": 11,
+      "C": 0.00037507274764008087,
+      "m_eff": -0.10787321634952417,
+      "err": 0.1427943022552264,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.013422857251093776,
+      "eps_certified": 0.003809188956143998,
+      "eps_illustrative": 0.00036575704200740133
+    },
+    {
+      "t": 12,
+      "C": 0.00041779597580738487,
+      "m_eff": -0.012630070818100655,
+      "err": 0.146658504795842,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.013932255221449781,
+      "eps_certified": 0.003811473987386225,
+      "eps_illustrative": 0.0003785002718721716
+    },
+    {
+      "t": 13,
+      "C": 0.000423106232437758,
+      "m_eff": 0.03437601019738041,
+      "err": 0.18315342119887723,
+      "m_cosh": 0.15284153714669457,
+      "mirror": 0.8715308283174038,
+      "sd": 0.01501847939539012,
+      "eps_certified": 0.003816620772648346,
+      "eps_illustrative": 0.0004056829027064118
+    },
+    {
+      "t": 14,
+      "C": 0.00040880868257238737,
+      "m_eff": -0.025249672602565977,
+      "err": 0.1382675999393975,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.016731375755095593,
+      "eps_certified": 0.0038254892934807367,
+      "eps_illustrative": 0.00044856874891324424
+    }
+  ],
+  "bounds": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "bound": 0.5080091539847793,
+      "error": 0.012826845806226039,
+      "t_at_min": 4,
+      "n_slices": 6
+    }
+  ],
+  "bounds_certified": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_slices": 6,
+      "B": 18.0,
+      "delta": 0.05,
+      "eps": 0.0054806066213353545,
+      "bound": 0.9071268393142837,
+      "correction": 0.34134431557225203,
+      "t_at_min": 1,
+      "n_usable": 4,
+      "vacuous_slices": [
+        5,
+        6
+      ],
+      "eps_min": 0.005462171837683941,
+      "eps_max": 0.0054806066213353545,
+      "V_n": 0.0002861474610465529,
+      "amplification": 62.2822142066243
+    }
+  ],
+  "bounds_illustrative": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_slices": 6,
+      "B": 0.2641693565742109,
+      "delta": 0.05,
+      "eps": 0.0005020524835909562,
+      "bound": 0.5866053350714063,
+      "correction": 0.048007822938724895,
+      "t_at_min": 2,
+      "n_usable": 6,
+      "vacuous_slices": [],
+      "eps_min": 0.0004388012484198856,
+      "eps_max": 0.0005504693348203127,
+      "V_n": 0.00023413619224513458,
+      "amplification": 95.62311612392885
+    }
+  ],
+  "provenance": {
+    "analysis_script": "analysis/effective_mass_bound.py",
+    "analysis_git_head": "a0bce7caea9f7222226b1630dcba1cc15cd65600",
+    "analysis_git_status": [
+      "M analysis/effective_mass_bound.py",
+      " M tests/test_effective_mass_bound_columns.py"
+    ],
+    "command": "analysis/effective_mass_bound.py --bin-glob build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin --channel torelon --windows 1-6 --json /home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/effective_mass_bound_2600_30x30_torelon.json",
+    "input_glob": "build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin",
+    "n_chunks": 26,
+    "combined_input_sha256": "ee10048e1e483697842d6aaedd1bef42689e9156eef7ab047490d3530d06bc57",
+    "input_chunks": [
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c0_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "2a44d93b80046b0e82b1c46b3b02264c1bad34d6ac55f86522973b62c39e43ab"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c1_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "43d9d5f4521c54666bcde1a8817105ffbcd710040762c3015ebd3dda273776ea"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c2_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "277a3d9577f154598f5168c5228318a3ce85395cff51957421b04bcb705fe7a8"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c3_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "aa5acffe2fc4f28f18b0ee2b097c3384e942d5c9039777beb948ebdf49edc99b"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c4_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "8a45e9a1994da782e82be62575c388bf808c8efd52903d66ace817cfd7f1d554"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c5_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "ee56ca37119579a894262bda488816050a0098e51a6a0aea144ffda765499dd9"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c6_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "2f5653a258778a4c17ca2d004f8d5a3e7d11741070125e2fd78bced9d7189796"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c7_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "71a8000aee9cfe815112a3045690d9460ef0a3762ad73bd65c98238664003056"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c8_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "67be80db1b7a8baeef35ad37ad0806127b47fa0f55c1d9eba0e381584e4fae65"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c9_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "d6684af7f8c14fbc69096bb749b7b0d05860a0e0a2e7ba1131b3e0d0b3b74e6c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c10_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "3171cd82c701b2f6d62324cce8383ec534ae823f3cad40688d7aed6069f113bc"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c11_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "b73d85456d0a94899defea968c847697072ae99f34dc9c6a6144d4d31596653c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c12_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "23d88e50fedafda5f68dd73c48724147fc694ffb280683044c73624e3b46f277"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c13_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "1e0464101e2f917428b8d9f7547043ce94337b14d04606f5a0f42d86b719b355"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c14_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "8f5832c44ae0971bcfeb839e064f4e09e5a20a06234bdb66b0bd0bd5af801b91"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c15_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "abe886f645a6365b73d041c8f6e7d3d8926a01c79a650e2789dab85326bdce6b"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c16_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "0807157e9a8e420551d4770a2445567b2ea3741dde6b577dec1bdcd4cb6d7765"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c17_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "add0920fd11130c6166f2e8d69e3317179d44f90d3831808d56bf1bdeb86b795"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c18_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "0ca8d04b3665d954ca1245beab1562314f35d8740f2f153ded5c0e9f877da27d"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c19_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "4423ce80c213e09f0c7c8121611861cb8fec016afdbaf1d14292177690659270"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c20_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "302d8ae314c28fccae0135a2e887e287fe8b747205bd5302e40a6efc725fc453"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c21_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "3655ba36164c38cc3558bcad41f3b128b838a650c5542b0e176dfde4524ca91a"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c22_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "7984d8f15faa9f3f492f26e5c5f9fc248050a298488a2c39740551d0b9bdc1c8"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c23_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "a8d1f80dcc5464e8cf0402745da2c6866254911cc2b6661e82bea93359e93a21"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c24_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "fa4abefe445df81edc7b1eb52fa94a9b8a8ab96c698b83a3da03773a9b73158a"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c25_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "f1e9970fdbfbd230f69d11a99b6b017806d5a93a2e1cbd66e826bbc29ce93231"
+      }
+    ],
+    "gate06_generator_tree_state": {
+      "status": "dirty",
+      "base_commit": "6de58c8",
+      "file": "src/su2/su2_measure.c",
+      "diff_stat_vs_6de58c8": "src/su2/su2_measure.c | 379 +++++++++++++++++++++++++++++++++++++++++++-------\n 1 file changed, 329 insertions(+), 50 deletions(-)",
+      "saved_diff_path": "runs/effective_mass_bound_su2_measure_6de58c8.diff",
+      "saved_diff_sha256": "ccea9d31585d511ebba66d0e58d01a849e9deba9df78c9d9edd514d3f6706ae8",
+      "note": "Chunks were generated from a dirty tree (su2_measure.c modified vs 6de58c8); do not attribute chunk generation to a clean commit hash."
+    },
+    "current_su2_run_binary": {
+      "path": "build/su2_run",
+      "sha256": "271095477fc1f298bafe4273966c0146051d41d195728584459637b4fbcca6e5",
+      "note": "current binary on disk (mtime 2026-12-22); NOT guaranteed to be the exact binary that wrote the gate06 chunks"
+    }
+  }
+}

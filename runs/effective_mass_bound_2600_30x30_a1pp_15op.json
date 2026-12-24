@@ -1,0 +1,414 @@
+{
+  "source": "26 chunks: meas_v2_2600_30x30_c0_n500_s3.bin .. meas_v2_2600_30x30_c25_n500_s3.bin",
+  "channel": "a1pp_15op",
+  "beta": 2.6,
+  "Lt": 30,
+  "n_meas": 13000,
+  "n_blocks": 40,
+  "delta": 0.05,
+  "b_certified": 27.0,
+  "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1; a1_ops Polyakov^2 in [0,1]: -3 (width 27 for 15 ops)",
+  "b_empirical": 0.3611688875964081,
+  "n_operators": 15,
+  "operator_bounds": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "M": 13.5,
+  "rows": [
+    {
+      "t": 0,
+      "C": 0.001911351615447188,
+      "m_eff": 0.6260536290322287,
+      "err": 0.0028269148454318476,
+      "m_cosh": 0.6260536464419562,
+      "mirror": 6.970290942285692e-09,
+      "sd": 0.04207597561057654,
+      "eps_certified": 0.00585941286162505,
+      "eps_illustrative": 0.0010946112357733072
+    },
+    {
+      "t": 1,
+      "C": 0.0010219954245609293,
+      "m_eff": 0.5624993647050007,
+      "err": 0.005058506572348504,
+      "m_cosh": 0.5624996652946566,
+      "mirror": 1.4450059500221414e-07,
+      "sd": 0.042080135980648664,
+      "eps_certified": 0.005859449316013166,
+      "eps_illustrative": 0.0010947155846409845
+    },
+    {
+      "t": 2,
+      "C": 0.0005823158098106098,
+      "m_eff": 0.538130541394526,
+      "err": 0.006723167595440946,
+      "m_cosh": 0.5381321631477205,
+      "mirror": 8.387156726803577e-07,
+      "sd": 0.04208497876923412,
+      "eps_certified": 0.00585949175393956,
+      "eps_illustrative": 0.0010948370496948428
+    },
+    {
+      "t": 3,
+      "C": 0.00033997850251284725,
+      "m_eff": 0.5294577636939076,
+      "err": 0.012630818121879373,
+      "m_cosh": 0.5294634689844671,
+      "mirror": 3.029883679894105e-06,
+      "sd": 0.042089463308220804,
+      "eps_certified": 0.005859531056306666,
+      "eps_illustrative": 0.0010949495292792027
+    },
+    {
+      "t": 4,
+      "C": 0.00020022157414035358,
+      "m_eff": 0.5182910463004138,
+      "err": 0.0202712950791991,
+      "m_cosh": 0.518311360069146,
+      "mirror": 1.1168614182454819e-05,
+      "sd": 0.04209119502846274,
+      "eps_certified": 0.005859546234035795,
+      "eps_illustrative": 0.0010949929636639027
+    },
+    {
+      "t": 5,
+      "C": 0.00011923944063498401,
+      "m_eff": 0.485829952559688,
+      "err": 0.028088399880076956,
+      "m_cosh": 0.4859287683698844,
+      "mirror": 6.027464333599536e-05,
+      "sd": 0.04208911301087442,
+      "eps_certified": 0.005859527986178682,
+      "eps_illustrative": 0.001094940743247343
+    },
+    {
+      "t": 6,
+      "C": 7.335448333044208e-05,
+      "m_eff": 0.5147048444835907,
+      "err": 0.040957867962989475,
+      "m_cosh": 0.5148748063046074,
+      "mirror": 9.471035668058042e-05,
+      "sd": 0.04209241865829407,
+      "eps_certified": 0.0058595569589174334,
+      "eps_illustrative": 0.0010950236543089264
+    },
+    {
+      "t": 7,
+      "C": 4.384228579084441e-05,
+      "m_eff": 0.4869778583093287,
+      "err": 0.07168277426333394,
+      "m_cosh": 0.48765257686893637,
+      "mirror": 0.0004131723527913488,
+      "sd": 0.04209481622616732,
+      "eps_certified": 0.005859577973935359,
+      "eps_illustrative": 0.0010950837892506424
+    },
+    {
+      "t": 8,
+      "C": 2.6940235763173855e-05,
+      "m_eff": 0.5682756565565582,
+      "err": 0.17142288949174794,
+      "m_cosh": 0.5690109988897716,
+      "mirror": 0.00035060189103117487,
+      "sd": 0.04209605817698486,
+      "eps_certified": 0.00585958886022128,
+      "eps_illustrative": 0.001095114939419534
+    },
+    {
+      "t": 9,
+      "C": 1.5261682354336878e-05,
+      "m_eff": 0.9907167182409001,
+      "err": 0.7024646649302928,
+      "m_cosh": 0.9907596472833882,
+      "mirror": 6.86825409349085e-06,
+      "sd": 0.042100372171756655,
+      "eps_certified": 0.005859626676615484,
+      "eps_illustrative": 0.0010952231415119575
+    },
+    {
+      "t": 10,
+      "C": 5.666822457801855e-06,
+      "m_eff": NaN,
+      "err": NaN,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.04210191856967312,
+      "eps_certified": 0.005859640233137938,
+      "eps_illustrative": 0.0010952619277215172
+    },
+    {
+      "t": 11,
+      "C": -1.853512542676372e-06,
+      "m_eff": NaN,
+      "err": NaN,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.04210012081673848,
+      "eps_certified": 0.00585962447314894,
+      "eps_illustrative": 0.001095216837113822
+    },
+    {
+      "t": 12,
+      "C": -4.6690506670250686e-06,
+      "m_eff": NaN,
+      "err": NaN,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.042100452815073096,
+      "eps_certified": 0.005859627383565623,
+      "eps_illustrative": 0.001095225164179259
+    },
+    {
+      "t": 13,
+      "C": -5.080509551077238e-06,
+      "m_eff": NaN,
+      "err": NaN,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.042100275102698974,
+      "eps_certified": 0.005859625825672596,
+      "eps_illustrative": 0.0010952207068599972
+    },
+    {
+      "t": 14,
+      "C": -6.078964600973202e-06,
+      "m_eff": NaN,
+      "err": NaN,
+      "m_cosh": NaN,
+      "mirror": NaN,
+      "sd": 0.04209979891648321,
+      "eps_certified": 0.0058596216512748905,
+      "eps_illustrative": 0.0010952087633249394
+    }
+  ],
+  "bounds": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "bound": 0.485829952559688,
+      "error": 0.028088399880076956,
+      "t_at_min": 5,
+      "n_slices": 6
+    }
+  ],
+  "bounds_certified": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_slices": 6,
+      "B": 27.0,
+      "delta": 0.05,
+      "eps": NaN,
+      "bound": NaN,
+      "correction": NaN,
+      "t_at_min": null,
+      "n_usable": 0,
+      "vacuous_slices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "eps_min": 0.00834220550104944,
+      "eps_max": 0.008342315198997582
+    }
+  ],
+  "bounds_illustrative": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_slices": 6,
+      "B": 0.3611688875964081,
+      "delta": 0.05,
+      "eps": NaN,
+      "bound": NaN,
+      "correction": NaN,
+      "t_at_min": null,
+      "n_usable": 0,
+      "vacuous_slices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "eps_min": 0.001321976001943867,
+      "eps_max": 0.001322345275709785
+    }
+  ],
+  "provenance": {
+    "analysis_script": "analysis/effective_mass_bound.py",
+    "analysis_git_head": "a0bce7caea9f7222226b1630dcba1cc15cd65600",
+    "analysis_git_status": [
+      "M analysis/effective_mass_bound.py",
+      " M tests/test_effective_mass_bound_columns.py"
+    ],
+    "command": "analysis/effective_mass_bound.py --bin-glob build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin --channel a1pp_15op --windows 1-6 --json /home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/effective_mass_bound_2600_30x30_a1pp_15op.json",
+    "input_glob": "build/su2_gate06_runs/meas_v2_2600_30x30_c*_n500_s3.bin",
+    "n_chunks": 26,
+    "combined_input_sha256": "ee10048e1e483697842d6aaedd1bef42689e9156eef7ab047490d3530d06bc57",
+    "input_chunks": [
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c0_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "2a44d93b80046b0e82b1c46b3b02264c1bad34d6ac55f86522973b62c39e43ab"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c1_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "43d9d5f4521c54666bcde1a8817105ffbcd710040762c3015ebd3dda273776ea"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c2_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "277a3d9577f154598f5168c5228318a3ce85395cff51957421b04bcb705fe7a8"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c3_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "aa5acffe2fc4f28f18b0ee2b097c3384e942d5c9039777beb948ebdf49edc99b"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c4_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "8a45e9a1994da782e82be62575c388bf808c8efd52903d66ace817cfd7f1d554"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c5_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "ee56ca37119579a894262bda488816050a0098e51a6a0aea144ffda765499dd9"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c6_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "2f5653a258778a4c17ca2d004f8d5a3e7d11741070125e2fd78bced9d7189796"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c7_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "71a8000aee9cfe815112a3045690d9460ef0a3762ad73bd65c98238664003056"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c8_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "67be80db1b7a8baeef35ad37ad0806127b47fa0f55c1d9eba0e381584e4fae65"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c9_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "d6684af7f8c14fbc69096bb749b7b0d05860a0e0a2e7ba1131b3e0d0b3b74e6c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c10_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "3171cd82c701b2f6d62324cce8383ec534ae823f3cad40688d7aed6069f113bc"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c11_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "b73d85456d0a94899defea968c847697072ae99f34dc9c6a6144d4d31596653c"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c12_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "23d88e50fedafda5f68dd73c48724147fc694ffb280683044c73624e3b46f277"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c13_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "1e0464101e2f917428b8d9f7547043ce94337b14d04606f5a0f42d86b719b355"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c14_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "8f5832c44ae0971bcfeb839e064f4e09e5a20a06234bdb66b0bd0bd5af801b91"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c15_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "abe886f645a6365b73d041c8f6e7d3d8926a01c79a650e2789dab85326bdce6b"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c16_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "0807157e9a8e420551d4770a2445567b2ea3741dde6b577dec1bdcd4cb6d7765"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c17_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "add0920fd11130c6166f2e8d69e3317179d44f90d3831808d56bf1bdeb86b795"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c18_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "0ca8d04b3665d954ca1245beab1562314f35d8740f2f153ded5c0e9f877da27d"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c19_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "4423ce80c213e09f0c7c8121611861cb8fec016afdbaf1d14292177690659270"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c20_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "302d8ae314c28fccae0135a2e887e287fe8b747205bd5302e40a6efc725fc453"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c21_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "3655ba36164c38cc3558bcad41f3b128b838a650c5542b0e176dfde4524ca91a"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c22_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "7984d8f15faa9f3f492f26e5c5f9fc248050a298488a2c39740551d0b9bdc1c8"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c23_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "a8d1f80dcc5464e8cf0402745da2c6866254911cc2b6661e82bea93359e93a21"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c24_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "fa4abefe445df81edc7b1eb52fa94a9b8a8ab96c698b83a3da03773a9b73158a"
+      },
+      {
+        "path": "build/su2_gate06_runs/meas_v2_2600_30x30_c25_n500_s3.bin",
+        "bytes": 5056060,
+        "sha256": "f1e9970fdbfbd230f69d11a99b6b017806d5a93a2e1cbd66e826bbc29ce93231"
+      }
+    ],
+    "gate06_generator_tree_state": {
+      "status": "dirty",
+      "base_commit": "6de58c8",
+      "file": "src/su2/su2_measure.c",
+      "diff_stat_vs_6de58c8": "src/su2/su2_measure.c | 379 +++++++++++++++++++++++++++++++++++++++++++-------\n 1 file changed, 329 insertions(+), 50 deletions(-)",
+      "saved_diff_path": "runs/effective_mass_bound_su2_measure_6de58c8.diff",
+      "saved_diff_sha256": "ccea9d31585d511ebba66d0e58d01a849e9deba9df78c9d9edd514d3f6706ae8",
+      "note": "Chunks were generated from a dirty tree (su2_measure.c modified vs 6de58c8); do not attribute chunk generation to a clean commit hash."
+    },
+    "current_su2_run_binary": {
+      "path": "build/su2_run",
+      "sha256": "271095477fc1f298bafe4273966c0146051d41d195728584459637b4fbcca6e5",
+      "note": "current binary on disk (mtime 2026-12-22); NOT guaranteed to be the exact binary that wrote the gate06 chunks"
+    }
+  }
+}

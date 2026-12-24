@@ -257,6 +257,50 @@ def operator_bounds_for(names: list[str], counts: list[int]) -> list[float]:
     return out
 
 
+def certified_width_for(names: list[str], counts: list[int]) -> tuple[float, float, str]:
+    """Exact pointwise width `B` of the per-configuration trace for a channel.
+
+    Uses two exact, zero-assumption tightenings over `2 * sum_i bound_i^2`:
+      - `a1_ops[level*5 + 4] = (px^2 + py^2 + pz^2) / 3` lies in `[0, 1]`, not `[-1, 1]`, so its
+        correlator term lies in `[0, 1]` (width `1` instead of `2`): `9` per level (`27` for 15 ops,
+        down from `30`).
+      - For each paired `(e1, e2)` shape at the same level, `(a1, e1, e2)` is an orthonormal rotation
+        of `(w_xy, w_xz, w_yz) in [-1, 1]^3`, so `e1^2 + e2^2 = x^2 + y^2 + z^2 - 3 a1^2 <= 8/3`
+        (attained at corners like `(1, -1, -1)`). By Cauchy-Schwarz its correlator term lies in
+        `[-8/3, 8/3]` (width `16/3` per pair instead of `2 * (2 + 16/6) = 28/3`): `48` for 18 ops,
+        down from `84`.
+      - `poly_odd` lies in `[-1, 1]` (width `2` per op): `18` for 9 ops (already pointwise tight).
+
+    Returns `(width, M, source_description)` with `M = width / 2`.
+    """
+    per_op = operator_bounds_for(names, counts)
+    count_map = dict(zip(names, counts))
+    width = 2.0 * float(np.sum(np.square(per_op)))
+    notes: list[str] = []
+
+    if count_map.get("a1_ops", 0) > 0 and count_map["a1_ops"] % 5 == 0:
+        n_levels = count_map["a1_ops"] // 5
+        # Each level's 5th operator (P_x^2 + P_y^2 + P_z^2)/3 is in [0, 1], saving width 1 per level.
+        width -= float(n_levels) * 1.0
+        notes.append(f"a1_ops Polyakov^2 in [0,1]: -{n_levels:d} (width 27 for 15 ops)")
+
+    if (count_map.get("e1_ops", 0) > 0
+            and count_map.get("e1_ops", 0) == count_map.get("e2_ops", 0)):
+        n_pairs = count_map["e1_ops"]
+        # Replace per-pair width 2*(2 + 16/6) = 28/3 with exact Parseval corner width 2*(8/3) = 16/3.
+        width -= float(n_pairs) * (28.0 / 3.0 - 16.0 / 3.0)
+        notes.append(f"e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -{4 * n_pairs:d} (width 48 for 18 ops)")
+
+    base_desc = (
+        "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1"
+    )
+    if notes:
+        desc = f"{base_desc}; {'; '.join(notes)}"
+    else:
+        desc = f"{base_desc} (2 * sum_i |O_i|^2)"
+    return width, 0.5 * width, desc
+
+
 def trace_bounds(ops: np.ndarray, names: list[str], counts: list[int],
                  b_max_override: float | None, subtract_vac: bool = True) -> dict:
     """Both versions of B, with where each comes from.
@@ -267,13 +311,11 @@ def trace_bounds(ops: np.ndarray, names: list[str], counts: list[int],
     out: dict = {"n_operators": int(ops.shape[1]), "n_configs": int(ops.shape[0])}
 
     per_op = operator_bounds_for(names, counts)
-    M = float(np.sum(np.square(per_op)))
+    b_cert, M, b_src = certified_width_for(names, counts)
     out["operator_bounds"] = per_op
     out["M"] = M
-    out["b_certified"] = 2.0 * M
-    out["b_certified_source"] = (
-        "2 * sum_i |O_i|^2 from src/su2/su2_measure.c: each operator is a combination of Wilson "
-        "loops with |(1/2) Re Tr| <= 1")
+    out["b_certified"] = b_cert
+    out["b_certified_source"] = b_src
 
     if b_max_override is not None:
         if not (b_max_override > 0.0):

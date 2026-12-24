@@ -26,6 +26,7 @@ SCRIPT = ROOT / "analysis" / "effective_mass_bound.py"
 sys.path.insert(0, str(ROOT / "analysis"))
 
 from effective_mass_bound import (  # noqa: E402
+    certified_width_for,
     eps_empirical_bernstein,
     per_configuration_trace,
     trace_correlator,
@@ -135,13 +136,32 @@ def test_exact_inversion_identity():
     assert 3.9 < r32 < 4.0, r32
 
 
+def test_tightened_certified_bounds():
+    """Exact pointwise widths: a1pp_15op = 27, e2pp = 48, torelon = 18."""
+    import itertools
+    import math
+    w_a1, m_a1, _ = certified_width_for(["a1_ops"], [15])
+    w_e2, m_e2, _ = certified_width_for(["e1_ops", "e2_ops"], [9, 9])
+    w_tor, m_tor, _ = certified_width_for(["poly_odd"], [9])
+    assert abs(w_a1 - 27.0) < 1e-12 and abs(m_a1 - 13.5) < 1e-12, (w_a1, m_a1)
+    assert abs(w_e2 - 48.0) < 1e-12 and abs(m_e2 - 24.0) < 1e-12, (w_e2, m_e2)
+    assert abs(w_tor - 18.0) < 1e-12 and abs(m_tor - 9.0) < 1e-12, (w_tor, m_tor)
+    # Verify e1^2 + e2^2 <= 8/3 on all 8 corners of [-1, 1]^3.
+    mx = max(
+        ((x - y) / math.sqrt(2.0)) ** 2 + ((2.0 * z - x - y) / math.sqrt(6.0)) ** 2
+        for x, y, z in itertools.product((-1.0, 1.0), repeat=3)
+    )
+    assert abs(mx - 8.0 / 3.0) < 1e-12, mx
+
+
 def main() -> int:
     test_columns_are_distinct()
     test_no_certified_column_without_a_bound()
     test_per_configuration_trace_averages_to_the_trace_correlator()
     test_exact_inversion_identity()
+    test_tightened_certified_bounds()
     print("effective_mass_bound columns: PASS (cert and illus separated, per-config trace averages to "
-          "the trace correlator, exact inversion identity holds)")
+          "the trace correlator, exact inversion identity holds, tightened B = 27/48/18)")
     return 0
 
 
