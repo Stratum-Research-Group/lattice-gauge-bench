@@ -176,4 +176,23 @@ theorem abs_haar_mayer_activity_le {G E P : Type*} [MeasurableSpace G] [Fintype 
     _ = (Real.exp β - 1) ^ S.card := by
           simp
 
+/-- Factorization of a product integral over a probability product measure `haarProd μ E`
+    when `f₁` depends only on links satisfying `p` and `f₂` depends only on links satisfying `¬ p`.
+    This is the exact analytic step turning the finite-volume Mayer expansion of `Z_Λ`
+    into a polymer gas: disjoint-support clusters factorize as `z(C₁ ∪ C₂) = z(C₁) * z(C₂)`. -/
+theorem haarProd_integral_mul_of_disjoint_support
+    {G E : Type*} [MeasurableSpace G] [Fintype E]
+    (μ : Measure G) [IsProbabilityMeasure μ]
+    (p : E → Prop) [DecidablePred p]
+    (f₁ : ({e : E // p e} → G) → ℝ)
+    (f₂ : ({e : E // ¬ p e} → G) → ℝ) :
+    ∫ U, f₁ (fun e => U e.1) * f₂ (fun e => U e.1) ∂(haarProd μ E) =
+      (∫ U₁, f₁ U₁ ∂(Measure.pi (fun _ : {e : E // p e} => μ))) *
+      (∫ U₂, f₂ U₂ ∂(Measure.pi (fun _ : {e : E // ¬ p e} => μ))) := by
+  have hmp := measurePreserving_piEquivPiSubtypeProd (fun _ : E => μ) p
+  unfold haarProd
+  rw [← MeasureTheory.integral_prod_mul f₁ f₂]
+  simpa [MeasurableEquiv.piEquivPiSubtypeProd] using
+    (hmp.integral_comp' (g := fun q => f₁ q.1 * f₂ q.2))
+
 end LatticeGauge.SU2HaarWilson
