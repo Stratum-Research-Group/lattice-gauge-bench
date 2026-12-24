@@ -57,3 +57,19 @@ as `src/su2/su2_measure.c` (`L % 4 != 0` ⇒ `div4 = false`).
   (pairwise flatness within `1σ`, matching `gate06`'s `plateau_flatness <= 1.0` convention), and
   apply that same selector blindly to both `30^4` (span-2) and `30x36^3` (span-4 control) at
   matched statistics before comparing either against the literature.
+
+### Confirming Control: `30x36^3` (span-4-clean, `L % 4 == 0`, `n_meas = 13,000`, `stride = 3`, `seed = 0x002600303601`)
+Under the exact same locked blind `1.0σ` flatness criterion, every box selects **`t = 3`**:
+
+| Box | Path | Plaquette | Selector | 4-level `a√σ` (`z` vs `0.13283`) | 3-level `a√σ` (`z` vs `0.13283`) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `30^4` (`run1`) | span-2 (`L%4 != 0`) | `0.6700121` | `t = 3` (`0.66σ` flat) | `0.134982 ± 0.000829` (**`+2.44σ`**) | `0.135756 ± 0.000837` (**`+3.29σ`**) |
+| `30^4` (`run2`) | span-2 (`L%4 != 0`) | `0.6700108` | `t = 3` | `0.134088 ± 0.000848` (**`+1.40σ`**) | `0.135333 ± 0.000866` (**`+2.73σ`**) |
+| `30x36^3` | span-4 (`L%4 == 0`) | `0.6700116` | `t = 3` (`0.74σ` / `0.64σ` flat) | `0.132569 ± 0.001188` (**`-0.21σ`**) | `0.132653 ± 0.001134` (**`-0.15σ`**) |
+
+- **What this establishes:** a **strong correlation** — at identical plaquette and under the exact
+  same blind selector, the span-4-clean `30x36^3` box lands dead on the published value
+  (`-0.21σ` / `-0.15σ`), while both independent span-2 `30^4` runs sit high (`+1.40σ`–`+3.29σ`).
+- **What this does not yet establish:** **causation**, because `L = 30` and `L = 36` differ in
+  volume as well as in span. Convicting the fallback requires changing the `L = 30` span-2 path
+  itself and re-running `30^4`.
