@@ -42,6 +42,22 @@ This note pairs the three completed, independently verifiable pillars of
   tree for `src/su2/su2_measure.c` is **unestablished** (the saved diff against `6de58c8` was
   captured at `a0bce7c`: `+329/-50` histogram / `+327/-48` myers, and 7 commits modified
   `src/su2/su2_measure.c` between Dec 18 and Dec 22).
+- **CUDA backend validation (`fce38ba`, `su2_cuda_run.cu`, `backend=cuda`):**
+  1. **Single-sweep arithmetic parity (`4⁴`, `β = 2.509`, `n_or = 0`, `burn_in = 0`, `seed = 12345`):**
+     CPU (`OMP_NUM_THREADS=6`) vs RTX 5060 Ti agree to `float32` rounding across every object —
+     `plaq`: `0.7255196902` vs `0.7255195919` (`diff = 9.826e-08`), `a1_ops` max diff `7.199e-08`,
+     `e1_ops` max diff `3.601e-08`, `e2_ops` max diff `4.022e-08`, `poly_odd` max diff `5.960e-08`.
+     Long trajectories diverge chaotically from `1e-7` rounding and rare rejection-boundary flips,
+     so bit-identity is tested at one sweep and equilibrium agreement is tested statistically.
+  2. **Independent-seed statistical replication (`20×22³`, `β = 2.509`, `burn_in = 50`, `n_meas = 200`,
+     `stride = 2`, CPU `seed = 10001` vs CUDA `seed = 20002`):**
+     - `plaquette`: CPU `+0.653729 ± 0.000029` vs GPU `+0.653768 ± 0.000028` (`z = -0.97σ`)
+     - `a1_ops`: CPU `+0.703874 ± 0.000315` vs GPU `+0.704524 ± 0.000344` (`z = -1.39σ`)
+     - `e1_ops`: CPU `-0.000291 ± 0.000272` vs GPU `+0.000439 ± 0.000307` (`z = -1.78σ`)
+     - `e2_ops`: CPU `+0.000023 ± 0.000286` vs GPU `-0.000624 ± 0.000254` (`z = +1.69σ`)
+     - `poly_odd`: CPU `-0.003189 ± 0.001920` vs GPU `+0.000333 ± 0.002145` (`z = -1.22σ`)
+     Four of the five `z`-scores lean negative (~`1.6σ` combined, not significant and not a blocker);
+     if asked, the direct check is one more independent seed pair.
 
 ## 3. Deep Strong-Coupling Mass Gap Chain (Cited by Reference)
 - See [`docs/strong-coupling-mass-gap-chain.md`](docs/strong-coupling-mass-gap-chain.md)
