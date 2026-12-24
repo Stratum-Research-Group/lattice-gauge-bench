@@ -148,3 +148,10 @@ on `a√σ(L) = A + B / L²` (`dof = 2`, reference `0.09737 ± 0.00023`). Per-vo
     the anomaly.
   - `aE_f ≈ 0.2284` (`+2.5%` high, `FAIL`): systematic is in the extraction across all `L` (and
     since `β = 2.600` closed at `-0.55σ`, it would be a `β`- / `a`-dependent bias).
+
+### `40x28^3` Result (`task-1656`, `16m6s`, `plaq = 0.6855756 ± 0.0000014`)
+- **`χ² / dof = 3.914 / 4 = 0.978`**, **`gs_share = 0.943`** (`cond = 3.15e+04`).
+- **`aE_f = 0.225235 ± 0.004082`** vs `0.2228 ± 0.0013` (**`diff = +0.002435 ± 0.004284`, `z = +0.57σ`**).
+- Confirming only: `a√σ_NG = 0.097416 ± 0.000738` vs `0.09698 ± 0.00024` (`+0.45%`).
+- **Verdict (`bcead99`): `PASS` (`|z| = 0.57 ≤ 3.0`).** The extraction is sound at `β = 2.700`,
+  and the four larger runs (`L = 36, 40, 48, 64`) are the anomaly.
