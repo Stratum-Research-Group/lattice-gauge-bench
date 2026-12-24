@@ -52,8 +52,8 @@ __device__ __forceinline__ uint64_t splitmix64_d(uint64_t x) {
 
 __device__ __forceinline__ uint64_t lattice_rng_word_d(
     uint64_t seed, uint64_t sweep, uint32_t color, uint64_t site) {
-    uint64_t h = seed ^ (sweep * 0xd6e8feb86659fd93ULL);
-    h = splitmix64_d(h ^ ((uint64_t)color * 0xa24baed4963ee407ULL));
+    uint64_t h = splitmix64_d(seed ^ (sweep * 0x9e3779b97f4a7c15ULL));
+    h = splitmix64_d(h ^ ((uint64_t)color * 0xbf58476d1ce4e5b9ULL));
     return splitmix64_d(h ^ site);
 }
 
