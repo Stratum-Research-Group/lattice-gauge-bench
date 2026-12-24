@@ -40,11 +40,22 @@ Running `analysis/autocorrelation_tau_int.py` on the `30^4` bin glob gives `26` 
 
 ---
 
-## Open Item
+## Resolved Item (2026-12-24, `92d7c14`)
 
-`gate06` still flags `2.600_30^4` on both channels—the $a\sqrt{\sigma}$ match at `3.51σ` (and in `failed_criteria`) and the $a m_0$ match at `1.96σ`—while `30x36^3` passes both at `2.06` and `0.33`.
+`gate06` previously flagged `2.600_30^4` on $a\sqrt{\sigma}$ at `3.51σ` (and $a m_0$ at `1.96σ`),
+while `30x36^3` passed both at `2.06σ` and `0.33σ`. That discrepancy is **retired** as a
+finite-volume effect rather than a span-2 blocking bug — see
+[`docs/30x4-span2-preregistration.md`](30x4-span2-preregistration.md) (`92d7c14`):
 
-The plaquette and $\tau_{\text{int}}$ checks rule out a thermal or chunk-level cause, not an analysis-level one. This remains the one recorded discrepancy sitting under the quoted numbers.
+- Under a locked blind `1.0σ` flatness criterion (`t = 3` on every box, identical plaquette
+  `0.670011`), the span-4-clean `30x28^3` box (`+2.05σ` 4-level / `+1.73σ` 3-level) sits high right
+  beside both independent `30^4` span-2 runs (`+2.44σ`, `+1.40σ` 4-level; `+3.29σ`, `+2.73σ`
+  3-level), while `30x36^3` (also span-4) lands on the published value (`-0.21σ` / `-0.15σ`).
+- The span-2 fallback is **acquitted**; the `~1–2%` excess at `L = 28–30` is a finite-volume
+  correction larger than the quoted `gate06` statistical error on `30^4`.
+- **Policy:** `2.600` $a\sqrt{\sigma}$ comparisons against `0.13283 ± 0.00030` should use
+  `30x36^3` as the reference box (or carry an explicit `~1–2%` finite-volume systematic at
+  `L = 28–30`).
 
 ## Provenance
 

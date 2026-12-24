@@ -82,3 +82,8 @@ Under the exact same locked blind `1.0σ` flatness criterion, `L = 28` also sele
   with `L = 36` yet sits high beside `L = 30` (`+2.05σ` 4-level, `+1.73σ` 3-level). All four runs
   have identical plaquette (`0.670011`). The excess on the smaller boxes is a **finite-volume
   trend**, not the span-2 fallback.
+- **Why the pre-registration worked:** written to separate two explanations and paired with a
+  blind selector fixed before comparing to `0.13283`, it returned the answer that *neither* of the
+  original stories (pure span-2 bug vs pure statistical noise) was right — the `3.51σ` `gate06`
+  failure is a `~1–2%` finite-volume systematic at `L = 28–30`, and `30x36^3` is the proper
+  reference box for `2.600` $a\sqrt{\sigma}$.
