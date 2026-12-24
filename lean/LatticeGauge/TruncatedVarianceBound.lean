@@ -1,0 +1,96 @@
+import Mathlib
+
+/-!
+# Conditional Truncated-Variance Mean-Bias Bound
+
+Additive Lean 4 module addressing heavy-tailed channels such as `e2pp` (`B / sd = 17.1–19.4`,
+~2× Gaussian at `N = 13,000`). A range-based empirical-Bernstein bound pays for rare outliers
+that `sd` never sees. Clamping samples at `±τ` (`0 ≤ τ ≤ M`) replaces the effective width `2M`
+with `2τ` at the cost of an explicit deterministic bias bounded by `M * (exceedance fraction)`.
+
+Zero `sorry`, zero custom axioms.
+-/
+
+namespace LatticeGauge.TruncatedVarianceBound
+
+open scoped BigOperators
+
+/-- Symmetric truncation operator clamping `x` to `[-τ, τ]`. -/
+def trunc (τ x : ℝ) : ℝ :=
+  max (-τ) (min τ x)
+
+/-- `trunc τ x` lies in `[-τ, τ]` whenever `0 ≤ τ`. -/
+theorem abs_trunc_le {τ : ℝ} (hτ : 0 ≤ τ) (x : ℝ) : |trunc τ x| ≤ τ := by
+  unfold trunc
+  rw [abs_le]
+  constructor
+  · exact le_max_left _ _
+  · exact max_le (by linarith) (min_le_left _ _)
+
+/-- Truncation is the identity on `[-τ, τ]`. -/
+theorem trunc_eq_self_of_abs_le {τ x : ℝ} (hx : |x| ≤ τ) : trunc τ x = x := by
+  unfold trunc
+  have ⟨hlo, hhi⟩ := abs_le.mp hx
+  rw [min_eq_right hhi, max_eq_right hlo]
+
+/-- Pointwise truncation error vanishes when `|x| ≤ τ` and is at most `|x|` otherwise. -/
+theorem abs_sub_trunc_le {τ x : ℝ} (hτ : 0 ≤ τ) : |x - trunc τ x| ≤ |x| := by
+  by_cases h : |x| ≤ τ
+  · rw [trunc_eq_self_of_abs_le h]
+    simp
+  · unfold trunc
+    have hgt : τ < |x| := lt_of_not_ge h
+    rw [abs_le]
+    rcases le_or_gt 0 x with hx | hx
+    · have hxτ : τ < x := by rwa [abs_of_nonneg hx] at hgt
+      rw [min_eq_left hxτ.le, max_eq_right (by linarith), abs_of_nonneg hx]
+      constructor <;> linarith
+    · have hxτ : x < -τ := by
+        rw [abs_of_neg hx] at hgt
+        linarith
+      rw [min_eq_right (by linarith), max_eq_left hxτ.le, abs_of_neg hx]
+      constructor <;> linarith
+
+/-- **Truncated-mean bias bound:** for any finite sample `X : Fin N → ℝ` with `|X i| ≤ M`
+    and truncation threshold `0 ≤ τ`, the difference between the raw sample mean and the
+    truncated sample mean is bounded by `M * ((#{i | τ < |X i|} : ℝ) / N)`. -/
+theorem abs_mean_sub_trunc_mean_le {N : ℕ} (hN : 0 < N)
+    {M τ : ℝ} (hM : 0 ≤ M) (hτ : 0 ≤ τ)
+    (X : Fin N → ℝ) (hX : ∀ i : Fin N, |X i| ≤ M) :
+    |(∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)| ≤
+      M * (((Finset.univ.filter (fun i : Fin N => τ < |X i|)).card : ℝ) / (N : ℝ)) := by
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hrew : (∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ) =
+      (∑ i : Fin N, (X i - trunc τ (X i))) / (N : ℝ) := by
+    rw [← sub_div, ← Finset.sum_sub_distrib]
+  rw [hrew, abs_div, abs_of_pos hNpos]
+  rw [show M * (((Finset.univ.filter (fun i : Fin N => τ < |X i|)).card : ℝ) / (N : ℝ)) =
+      (M * ((Finset.univ.filter (fun i : Fin N => τ < |X i|)).card : ℝ)) / (N : ℝ) by ring]
+  refine div_le_div_of_nonneg_right ?_ hNpos.le
+  calc
+    |∑ i : Fin N, (X i - trunc τ (X i))|
+        ≤ ∑ i : Fin N, |X i - trunc τ (X i)| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i : Fin N, (if τ < |X i| then M else 0) := by
+          refine Finset.sum_le_sum ?_
+          intro i _
+          by_cases hi : τ < |X i|
+          · simp only [hi, ↓reduceIte]
+            exact (abs_sub_trunc_le hτ).trans (hX i)
+          · simp only [hi, ↓reduceIte]
+            have hle : |X i| ≤ τ := le_of_not_gt hi
+            rw [trunc_eq_self_of_abs_le hle]
+            simp
+    _ = M * ((Finset.univ.filter (fun i : Fin N => τ < |X i|)).card : ℝ) := by
+          rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
+          ring
+
+/-- Corollary: if at most a `δ_tail` fraction of samples exceed `τ`, the bias is at most
+    `M * δ_tail`. -/
+theorem abs_mean_sub_trunc_mean_le_of_frac {N : ℕ} (hN : 0 < N)
+    {M τ δ_tail : ℝ} (hM : 0 ≤ M) (hτ : 0 ≤ τ)
+    (X : Fin N → ℝ) (hX : ∀ i : Fin N, |X i| ≤ M)
+    (hfrac : ((Finset.univ.filter (fun i : Fin N => τ < |X i|)).card : ℝ) / (N : ℝ) ≤ δ_tail) :
+    |(∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)| ≤ M * δ_tail :=
+  (abs_mean_sub_trunc_mean_le hN hM hτ X hX).trans (mul_le_mul_of_nonneg_left hfrac hM)
+
+end LatticeGauge.TruncatedVarianceBound
