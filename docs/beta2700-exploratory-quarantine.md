@@ -71,3 +71,8 @@ Contrary to our pre-registered expectation (Outcome 2 or 3), `40x64^3` dropped b
 - **`40x36^3` (`div8 = false`) vs `40^4` (`div8 = true`):** `diff = 0.00062 ± 0.00114` (**`0.55σ`**).
   **`div8` is acquitted at `0.73%` precision**; the `+1.6%` to `+2.2%` offset is present on both
   `div8 = false` (`36^3`) and `div8 = true` (`40^4`, `64^3`).
+
+### Combined Weighted Mean Across All Four `β = 2.700` Volumes
+- **Weighted mean:** `a√σ_NG = 0.099838 ± 0.000420` (**`+5.15σ`**, **`+2.53%`** above `0.09737 ± 0.00023`)
+- **Internal consistency:** `χ² / dof = 1.41` against the common mean (`40x64^3` carries only `5.8%` of the weight due to its `0.001749` SE).
+- **Headline:** `div8` acquitted, finite volume ruled out as the sole cause, and a **`+2.53%` (`+5.15σ`) systematic offset** remains unexplained — pointing at the extraction rather than more volumes.
