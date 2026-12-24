@@ -26,12 +26,14 @@
     "build/su2_poly_chi4_run": {
       "bytes": 51496,
       "sha256": "0a7658d315d61757b6591e6c4bceba3ea0b4d150506bf4d67dd10250fba6a431",
-      "mtime_utc": "2026-12-19T20:26:22.456257+00:00"
+      "mtime_utc": "2026-12-19T20:26:22.456257+00:00",
+      "preserved_copy": "runs/bin/su2_poly_chi4_run-0a7658d"
     },
     "build/su2_run": {
       "bytes": 109616,
       "sha256": "271095477fc1f298bafe4273966c0146051d41d195728584459637b4fbcca6e5",
-      "mtime_utc": "2026-12-22T08:56:10.795368+00:00"
+      "mtime_utc": "2026-12-22T08:56:10.795368+00:00",
+      "preserved_copy": "runs/bin/su2_run-2710954"
     }
   }
 }
