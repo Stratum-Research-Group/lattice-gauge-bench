@@ -137,3 +137,14 @@ on `a√σ(L) = A + B / L²` (`dof = 2`, reference `0.09737 ± 0.00023`). Per-vo
 - **Scope:** the sweep clears `t = 1` contamination at `L = 40` and `L = 48` and leaves `L = 36`
   and `L = 64` open. Mutual consistency worsens at `t_min = 2` (`χ²/dof: 1.41 → 3.53` on the 3 good
   volumes), while the `+2.5%` offset above `0.09737 ± 0.00023` persists.
+
+## Pre-Registered Known-Answer Test: `40x28^3` at `β = 2.700` (`task-1656`, before completion)
+- **Reference:** Athenodorou & Teper Table 12 (`28³×40`, `β = 2.700`): `aE_f = 0.2228 ± 0.0013`
+  (with `a√σ_NG = 0.096975` determined uniquely from `aE_f`, so `aE_f` is the sole test).
+- **Locked pass condition:** `PASS` if `|aE_f − 0.2228| ≤ 3.0σ` on the combined error (using the
+  same pinned `t = 1..8`, 2-state cosh, full `8×8` jackknife covariance, `40` blocks).
+- **Outcomes:**
+  - `aE_f ≈ 0.2228` (`PASS`): extraction is sound at `β = 2.700`; the four `L = 36..64` runs are
+    the anomaly.
+  - `aE_f ≈ 0.2284` (`+2.5%` high, `FAIL`): systematic is in the extraction across all `L` (and
+    since `β = 2.600` closed at `-0.55σ`, it would be a `β`- / `a`-dependent bias).
