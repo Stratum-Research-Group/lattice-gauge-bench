@@ -87,3 +87,13 @@ Under the exact same locked blind `1.0σ` flatness criterion, `L = 28` also sele
   original stories (pure span-2 bug vs pure statistical noise) was right — the `3.51σ` `gate06`
   failure is a `~1–2%` finite-volume systematic at `L = 28–30`, and `30x36^3` is the proper
   reference box for `2.600` $a\sqrt{\sigma}$.
+
+### 5-Point Finite-Volume Curve (`β = 2.600`, adding `30x24^3`, `seed = 0x002600302401`, `plaq = 0.6700138`)
+`30x24^3` selects **`t = 4`** (`0.21σ` flat) under the same blind `1.0σ` criterion:
+`a√σ = 0.135071 ± 0.000868` (`+2.44σ` vs `0.13283 ± 0.00030`).
+
+| Ansatz (`L = 24, 28, 30, 30, 36`; `dof = 3`) | `a√σ(∞)` | `z` vs `0.13283 ± 0.00030` | Slope `B` (`z`) | `χ² / dof` |
+| :--- | :---: | :---: | :---: | :---: |
+| `A + B / L` | `0.129467 ± 0.003447` | `-0.97σ` | `0.143 ± 0.098` (`+1.46σ`) | `1.596 / 3 = 0.532` |
+| `A + B / L²` | `0.132110 ± 0.001750` | `-0.41σ` | `1.907 ± 1.373` (`+1.39σ`) | `1.807 / 3 = 0.602` |
+| `A + B / L³` | `0.132992 ± 0.001198` | `+0.13σ` | `33.27 ± 25.28` (`+1.32σ`) | `2.005 / 3 = 0.668` |
