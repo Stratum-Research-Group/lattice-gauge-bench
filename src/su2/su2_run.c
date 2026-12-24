@@ -1,4 +1,5 @@
 #include "su2_measure.h"
+#include "su2_provenance.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -96,6 +97,15 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    SU2Provenance prov;
+    su2_init_provenance(&prov);
+    double t_run0 = omp_get_wtime();
+    double t_last_meta = t_run0;
+    if (!su2_write_chunk_meta_atomic(&prov, "SU2MV002", out_path, "running", 0, n_meas,
+                                     0.0, argc, argv, Lt, L, beta, stride, burn_in, n_or, seed)) {
+        fprintf(stderr, "Warning: failed writing initial %s.meta sidecar\n", out_path);
+    }
+
     uint64_t sw_idx = 0;
     double t_burn0 = omp_get_wtime();
     for (int b = 0; b < burn_in; ++b) {
@@ -141,6 +151,13 @@ int main(int argc, char **argv) {
             fclose(fp);
             return 1;
         }
+        fflush(fp);
+        double t_now = omp_get_wtime();
+        if ((t_now - t_last_meta) >= 30.0 || (m + 1) % 500 == 0 || m == n_meas - 1) {
+            su2_write_chunk_meta_atomic(&prov, "SU2MV002", out_path, "running", m + 1, n_meas,
+                                        t_now - t_run0, argc, argv, Lt, L, beta, stride, burn_in, n_or, seed);
+            t_last_meta = t_now;
+        }
 
         if ((m + 1) % 500 == 0 || m == n_meas - 1) {
             printf("[su2_run] %dx%d^3 meas %d/%d: plaq=%.7f sw=%.2fms meas=%.2fms\n",
@@ -150,6 +167,10 @@ int main(int argc, char **argv) {
     }
 
     fclose(fp);
+    if (!su2_write_chunk_meta_atomic(&prov, "SU2MV002", out_path, "completed", n_meas, n_meas,
+                                     omp_get_wtime() - t_run0, argc, argv, Lt, L, beta, stride, burn_in, n_or, seed)) {
+        fprintf(stderr, "Warning: failed updating final %s.meta sidecar\n", out_path);
+    }
     su2_slice_ops_free(&ops);
     su2_smear_workspace_free(&ws);
     su2_field32_free(&f);

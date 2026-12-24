@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <omp.h>
 #include "su2_chi4.h"
+#include "su2_provenance.h"
 
 /* CH41 writer. Usage:
  *   su2_chi4_run <Lt> <L> <beta> <n_or> <burn_in> <n_config> <stride> <Lsub> <seed> <out.bin> [R]
@@ -53,6 +54,15 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    SU2Provenance prov;
+    su2_init_provenance(&prov);
+    double t_run0 = omp_get_wtime();
+    double t_last_meta = t_run0;
+    if (!su2_write_chunk_meta_atomic(&prov, "CH41v2", out_path, "running", 0, n_config,
+                                     0.0, argc, argv, Lt, L, beta, stride, burn_in, n_or, seed)) {
+        fprintf(stderr, "Warning: failed writing initial %s.meta sidecar\n", out_path);
+    }
+
     uint64_t sw = 0;
     for (int b = 0; b < burn_in; ++b) su2_field32_sweep(&f, beta, n_or, seed, sw++);
     printf("[su2_chi4_run] %dx%d^3 beta=%.4f Lsub=%d Nsub=%d R=%d: burn-in %d done\n", Lt, L, beta, Lsub, nsub, R, burn_in);
@@ -70,12 +80,23 @@ int main(int argc, char **argv) {
             fprintf(stderr, "record write failed\n");
             return 1;
         }
+        fflush(fp);
+        double t_now = omp_get_wtime();
+        if ((t_now - t_last_meta) >= 30.0 || (m + 1) % 500 == 0 || m == n_config - 1) {
+            su2_write_chunk_meta_atomic(&prov, "CH41v2", out_path, "running", m + 1, n_config,
+                                        t_now - t_run0, argc, argv, Lt, L, beta, stride, burn_in, n_or, seed);
+            t_last_meta = t_now;
+        }
         if ((m + 1) % 500 == 0) {
             printf("[su2_chi4_run] config %d/%d plaq=%.6f\n", m + 1, n_config, su2_field32_mean_plaquette(&f));
             fflush(stdout);
         }
     }
     fclose(fp);
+    if (!su2_write_chunk_meta_atomic(&prov, "CH41v2", out_path, "completed", n_config, n_config,
+                                     omp_get_wtime() - t_run0, argc, argv, Lt, L, beta, stride, burn_in, n_or, seed)) {
+        fprintf(stderr, "Warning: failed updating final %s.meta sidecar\n", out_path);
+    }
     free(q);
     su2_field32_free(&f);
     return 0;

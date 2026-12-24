@@ -37,17 +37,21 @@ build/su2_gate03: src/su2/su2_gate03.c $(SRCS_SU2) src/su2/su2_quat.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) -march=native -o $@ src/su2/su2_gate03.c $(SRCS_SU2) $(LDFLAGS)
 
-build/su2_run: src/su2/su2_run.c $(SRCS_SU2_MEAS) src/su2/su2_quat.h src/su2/su2_measure.h
-	@mkdir -p build
-	$(CC) $(CFLAGS) -march=native -o $@ src/su2/su2_run.c $(SRCS_SU2_MEAS) $(LDFLAGS)
+GIT_HEAD := $(shell git rev-parse HEAD 2>/dev/null || echo unestablished)
+GIT_DIRTY := $(shell git status --porcelain 2>/dev/null | grep -q . && echo true || echo false)
+PROV_FLAGS := -D_POSIX_C_SOURCE=200809L -DSU2_GIT_HEAD='"$(GIT_HEAD)"' -DSU2_GIT_DIRTY='"$(GIT_DIRTY)"'
 
-build/su2_chi4_run: src/su2/su2_chi4_run.c src/su2/su2_chi4.c src/su2/su2_chi4.h $(SRCS_SU2)
+build/su2_run: src/su2/su2_run.c $(SRCS_SU2_MEAS) src/su2/su2_quat.h src/su2/su2_measure.h src/su2/su2_provenance.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) -march=native -o $@ src/su2/su2_chi4_run.c src/su2/su2_chi4.c $(SRCS_SU2) $(LDFLAGS)
+	$(CC) $(CFLAGS) $(PROV_FLAGS) -march=native -o $@ src/su2/su2_run.c $(SRCS_SU2_MEAS) $(LDFLAGS)
 
-build/su2_poly_chi4_run: src/su2/su2_poly_chi4_run.c src/su2/su2_chi4.c src/su2/su2_chi4.h $(SRCS_SU2)
+build/su2_chi4_run: src/su2/su2_chi4_run.c src/su2/su2_chi4.c src/su2/su2_chi4.h src/su2/su2_provenance.h $(SRCS_SU2)
 	@mkdir -p build
-	$(CC) $(CFLAGS) -march=native -o $@ src/su2/su2_poly_chi4_run.c src/su2/su2_chi4.c $(SRCS_SU2) $(LDFLAGS)
+	$(CC) $(CFLAGS) $(PROV_FLAGS) -march=native -o $@ src/su2/su2_chi4_run.c src/su2/su2_chi4.c $(SRCS_SU2) $(LDFLAGS)
+
+build/su2_poly_chi4_run: src/su2/su2_poly_chi4_run.c src/su2/su2_chi4.c src/su2/su2_chi4.h src/su2/su2_provenance.h $(SRCS_SU2)
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(PROV_FLAGS) -march=native -o $@ src/su2/su2_poly_chi4_run.c src/su2/su2_chi4.c $(SRCS_SU2) $(LDFLAGS)
 
 build/test_chi4_gauge: tests/test_chi4_gauge.c src/su2/su2_chi4.c src/su2/su2_chi4.h $(SRCS_SU2)
 	@mkdir -p build

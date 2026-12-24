@@ -121,6 +121,56 @@ DEFAULT_DELTA = 0.05
 
 # ----------------------------------------------------------------------------- input
 
+def load_chunk_meta_sidecars(paths: list[str]) -> dict:
+    """Read `<chunk>.meta` sidecars written by su2_run/su2_chi4_run/su2_poly_chi4_run."""
+    entries = []
+    missing = []
+    incomplete = []
+    git_heads: set[str] = set()
+    git_dirties: set[str] = set()
+    binary_shas: set[str] = set()
+    for p in paths:
+        mp = Path(f"{p}.meta")
+        if not mp.exists():
+            missing.append(p)
+            entries.append({"chunk": p, "meta_path": str(mp), "status": "missing"})
+            continue
+        meta = json.loads(mp.read_text())
+        st = meta.get("status", "unestablished")
+        if st != "completed":
+            incomplete.append((p, st))
+        gh = meta.get("git_head", "unestablished")
+        gd = meta.get("git_dirty", "unestablished")
+        bs = meta.get("binary_sha256", "unestablished")
+        git_heads.add(str(gh))
+        git_dirties.add(str(gd))
+        binary_shas.add(str(bs))
+        entries.append({
+            "chunk": p,
+            "meta_path": str(mp),
+            "status": st,
+            "n_meas_completed": meta.get("n_meas_completed"),
+            "git_head": gh,
+            "git_dirty": gd,
+            "binary_sha256": bs,
+        })
+    if missing:
+        print(f"WARNING: {len(missing)}/{len(paths)} chunks are missing .meta provenance sidecars "
+              f"(first: {Path(missing[0]).name})", file=sys.stderr)
+    if incomplete:
+        print(f"WARNING: {len(incomplete)}/{len(paths)} chunks have non-completed .meta status "
+              f"(first: {Path(incomplete[0][0]).name} status={incomplete[0][1]!r})", file=sys.stderr)
+    return {
+        "n_chunks": len(paths),
+        "n_missing": len(missing),
+        "n_incomplete": len(incomplete),
+        "git_head": sorted(git_heads) if len(git_heads) != 1 else next(iter(git_heads)),
+        "git_dirty": sorted(git_dirties) if len(git_dirties) != 1 else next(iter(git_dirties)),
+        "binary_sha256": sorted(binary_shas) if len(binary_shas) != 1 else next(iter(binary_shas)),
+        "chunks": entries,
+    }
+
+
 def load_input(args) -> dict:
     """Return a data dict with Lt, n_meas, beta and the operator arrays, from a sidecar or .bin files."""
     if args.npz:
@@ -147,6 +197,7 @@ def load_input(args) -> dict:
     data = load_su2_meas_bins([Path(p) for p in paths])
     data["channel"] = None
     data["_source"] = f"{len(paths)} chunks: {Path(paths[0]).name} .. {Path(paths[-1]).name}"
+    data["_chunk_provenance"] = load_chunk_meta_sidecars(paths)
     return data
 
 
@@ -810,6 +861,7 @@ def main():
             "rows": rows, "bounds": bounds, "bounds_certified": bounds_cert,
             "bounds_cosh_certified": bounds_cosh_cert,
             "bounds_illustrative": bounds_illus,
+            "chunk_provenance": data.get("_chunk_provenance"),
         }, indent=2))
     return 0
 
