@@ -347,6 +347,21 @@ direct replication check, and **December `SU2MV001`** as the historical column.
   `Lt=30`): `a1pp_15op` (`20` ops, `B=36`) is `38.0×–71.7×` loose and `e2pp` (`24` ops, `B=64`) is
   `1,496.5×–4,997.1×` loose.
 
+#### Spatial scaling of `sd(t=1)` and `B_sample / sd` (`β = 2.600`, `L = 24, 28, 30, 36, 40`)
+This does not change the certificate (which correctly uses the deterministic pointwise `B` required
+by empirical Bernstein); it documents the target rates for a future spatial concentration theorem:
+
+- **`e2pp` (`⟨O_i⟩ = 0`):** `sd(t=1)` scales with full slope **`-3.12 ± 0.04`** (`L=24..30`:
+  `-3.23` → `L=30..40`: **`-3.04`**, matching the CLT quadratic target **`L^(-3)`**). The steeper
+  `-3.31` on `B_sample` is an extreme-value range shift (`B/sd`: `18.63, 19.39, 19.18, 17.12, 17.65`).
+  Crucially, for `N = 13,000` Gaussian samples the expected range is `~8.7 · sd`; `e2pp` sits at
+  **`17.1–19.4 · sd` (~2× Gaussian)**, showing genuine heavy-tail outliers. A range-based bound pays
+  for those tails regardless of smearing or statistics; tightening `e2pp` requires a variance-based
+  bound with a separately justified truncation.
+- **`a1pp_15op` (`⟨O_i⟩ ≠ 0`):** `sd(t=1)` crosses over from **`-2.46`** (`L=24..30`) to
+  **`-1.54`** (`L=30..40`), landing on the CLT linear-cross-term asymptote **`L^(-3/2)`**, with
+  **`B/sd = 7.27–8.80`** (consistent with Gaussian).
+
 Full JSON outputs: `runs/effective_mass_bound_cuda_{2509_20x22,2509_20x26,2600_30x30}_{torelon,a1pp_15op,e2pp}.json`.
 
 **Synthetic validation** (`--synthetic`, seed 20261221, 400 configurations, 2% relative noise per
