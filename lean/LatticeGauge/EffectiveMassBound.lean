@@ -592,4 +592,107 @@ theorem mixing_certificate {N : ℕ} {B γ t₀ δ δ' varMean : ℝ} (hN : 0 < 
     varMean / (B * Real.sqrt (mixFactor γ t₀ / ((N : ℝ) * δ))) ^ 2 ≤ δ :=
   chebyshev_ratio_le hN hB (mixFactor_pos hγt) hδ hVar
 
+/-! ## Multi-state periodic-time cosh bound (closes A3 for `m_cosh`)
+
+For a periodic lattice of temporal extent `Lt`, the symmetric correlator is
+
+    symCorr s w m Lt t = ∑ i ∈ s, w i * (exp (-m i * t) + exp (-m i * (Lt - t)))
+                       = ∑ i ∈ s, (2 * w i * exp (-m i * (Lt / 2))) * cosh (m i * (Lt / 2 - t)).
+
+Under the three hypotheses `w i ≥ 0`, `m i ≥ mmin` (for `w i > 0`), and `d = Lt / 2 - t ≥ 1`
+(i.e. `t ≤ Lt / 2 - 1`, the first half of the lattice), the ratio `symCorr t / symCorr (t + 1)`
+is bounded below by `cosh (mmin * d) / cosh (mmin * (d - 1))`, so any `m_cosh` solving
+`cosh (m_cosh * d) / cosh (m_cosh * (d - 1)) = symCorr t / symCorr (t + 1)` satisfies
+`m_cosh ≥ mmin` for **any** finite multi-state spectrum.
+-/
+
+/-- The symmetric (periodic-time) multi-state correlator on a lattice of extent `Lt`. -/
+noncomputable def symCorr {ι : Type*} (s : Finset ι) (w m : ι → ℝ) (Lt t : ℝ) : ℝ :=
+  ∑ i ∈ s, w i * (Real.exp (-(m i * t)) + Real.exp (-(m i * (Lt - t))))
+
+/-- Exact rewriting in terms of `cosh` centered at `Lt / 2`. -/
+theorem symCorr_eq_cosh {ι : Type*} (s : Finset ι) (w m : ι → ℝ) (Lt t : ℝ) :
+    symCorr s w m Lt t =
+      ∑ i ∈ s, (2 * w i * Real.exp (-(m i * (Lt / 2)))) * Real.cosh (m i * (Lt / 2 - t)) := by
+  unfold symCorr
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Real.cosh_eq]
+  have h1 : -(m i * (Lt / 2)) + m i * (Lt / 2 - t) = -(m i * t) := by ring
+  have h2 : -(m i * (Lt / 2)) + -(m i * (Lt / 2 - t)) = -(m i * (Lt - t)) := by ring
+  calc w i * (Real.exp (-(m i * t)) + Real.exp (-(m i * (Lt - t))))
+      = w i * (Real.exp (-(m i * (Lt / 2))) * Real.exp (m i * (Lt / 2 - t)) +
+               Real.exp (-(m i * (Lt / 2))) * Real.exp (-(m i * (Lt / 2 - t)))) := by
+        rw [← Real.exp_add, ← Real.exp_add, h1, h2]
+    _ = (2 * w i * Real.exp (-(m i * (Lt / 2)))) *
+          ((Real.exp (m i * (Lt / 2 - t)) + Real.exp (-(m i * (Lt / 2 - t)))) / 2) := by
+        ring
+
+/-- Monotonicity of `m ↦ cosh (m * d) / cosh (m * (d - 1))` (cross-multiplied, calculus-free)
+for `0 ≤ m₀ ≤ m` and `d ≥ 1`. -/
+theorem cosh_ratio_cross_le {m₀ m d : ℝ} (hm₀ : 0 ≤ m₀) (hle : m₀ ≤ m) (hd : 1 ≤ d) :
+    Real.cosh (m₀ * d) * Real.cosh (m * (d - 1)) ≤
+      Real.cosh (m * d) * Real.cosh (m₀ * (d - 1)) := by
+  have hprod : ∀ a b : ℝ, 2 * (Real.cosh a * Real.cosh b) = Real.cosh (a + b) + Real.cosh (a - b) := by
+    intro a b
+    rw [Real.cosh_eq, Real.cosh_eq, Real.cosh_eq, Real.cosh_eq]
+    have e1 : Real.exp (a + b) = Real.exp a * Real.exp b := Real.exp_add a b
+    have e2 : Real.exp (-(a + b)) = Real.exp (-a) * Real.exp (-b) := by
+      rw [show -(a + b) = -a + -b by ring, Real.exp_add]
+    have e3 : Real.exp (a - b) = Real.exp a * Real.exp (-b) := by
+      rw [sub_eq_add_neg, Real.exp_add]
+    have e4 : Real.exp (-(a - b)) = Real.exp (-a) * Real.exp b := by
+      rw [show -(a - b) = -a + b by ring, Real.exp_add]
+    rw [e1, e2, e3, e4]
+    ring
+  have h1 : Real.cosh (m₀ * d + m * (d - 1)) ≤ Real.cosh (m * d + m₀ * (d - 1)) := by
+    apply Real.cosh_le_cosh.mpr
+    have hnn1 : 0 ≤ m₀ * d + m * (d - 1) := by nlinarith
+    have hdiff1 : m₀ * d + m * (d - 1) ≤ m * d + m₀ * (d - 1) := by linarith
+    rw [abs_of_nonneg hnn1, abs_of_nonneg (hnn1.trans hdiff1)]
+    exact hdiff1
+  have h2 : Real.cosh (m₀ * d - m * (d - 1)) ≤ Real.cosh (m * d - m₀ * (d - 1)) := by
+    apply Real.cosh_le_cosh.mpr
+    have hp_ge_q : m₀ * d - m * (d - 1) ≤ m * d - m₀ * (d - 1) := by nlinarith
+    have hsum_nn : 0 ≤ (m₀ * d - m * (d - 1)) + (m * d - m₀ * (d - 1)) := by linarith
+    have hp_nn : 0 ≤ m * d - m₀ * (d - 1) := by linarith
+    rw [abs_of_nonneg hp_nn, abs_le]
+    exact ⟨by linarith, hp_ge_q⟩
+  linarith [hprod (m₀ * d) (m * (d - 1)), hprod (m * d) (m₀ * (d - 1))]
+
+/-- **Multi-state periodic-time cosh ratio bound (closes A3 for `m_cosh`).**
+Hypotheses:
+- `hw`: `w i ≥ 0` for all `i ∈ s`,
+- `hm`: `m i ≥ mmin` for all `i ∈ s` with `w i > 0` (with `0 ≤ mmin`),
+- `hd`: `d = Lt / 2 - t ≥ 1` (i.e. `t ≤ Lt / 2 - 1`, first half of the lattice).
+
+Conclusion:
+`cosh (mmin * d) / cosh (mmin * (d - 1)) ≤ symCorr s w m Lt t / symCorr s w m Lt (t + 1)`. -/
+theorem symCorr_ratio_ge_cosh_ratio {ι : Type*} (s : Finset ι) (w m : ι → ℝ)
+    (Lt t mmin : ℝ)
+    (hw : ∀ i ∈ s, 0 ≤ w i) (hpos : ∃ i ∈ s, 0 < w i)
+    (hm₀ : 0 ≤ mmin) (hm : ∀ i ∈ s, 0 < w i → mmin ≤ m i)
+    (hd : 1 ≤ Lt / 2 - t) :
+    Real.cosh (mmin * (Lt / 2 - t)) / Real.cosh (mmin * (Lt / 2 - t - 1)) ≤
+      symCorr s w m Lt t / symCorr s w m Lt (t + 1) := by
+  have hd_pos : 0 < Real.cosh (mmin * (Lt / 2 - t - 1)) := Real.cosh_pos _
+  have hden_pos : 0 < symCorr s w m Lt (t + 1) := by
+    rw [symCorr_eq_cosh]
+    obtain ⟨i, hi, hwi⟩ := hpos
+    refine Finset.sum_pos' (fun j hj => ?_) ⟨i, hi, ?_⟩
+    · exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (hw j hj)) (Real.exp_pos _).le)
+        (Real.cosh_pos _).le
+    · exact mul_pos (mul_pos (mul_pos (by norm_num) hwi) (Real.exp_pos _)) (Real.cosh_pos _)
+  rw [div_le_div_iff₀ hd_pos hden_pos, symCorr_eq_cosh, symCorr_eq_cosh,
+    Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_le_sum fun i hi => ?_
+  by_cases hwi : w i = 0
+  · simp [hwi]
+  · have hwi_pos : 0 < w i := lt_of_le_of_ne (hw i hi) (Ne.symm hwi)
+    have hcoeff_nn : 0 ≤ 2 * w i * Real.exp (-(m i * (Lt / 2))) := by
+      exact mul_nonneg (mul_nonneg (by norm_num) hwi_pos.le) (Real.exp_pos _).le
+    have hcross := cosh_ratio_cross_le hm₀ (hm i hi hwi_pos) hd
+    have harg : Lt / 2 - (t + 1) = Lt / 2 - t - 1 := by ring
+    rw [harg]
+    nlinarith [mul_le_mul_of_nonneg_left hcross hcoeff_nn]
+
 end LatticeGauge.EffectiveMassBound
