@@ -67,9 +67,18 @@ Under the exact same locked blind `1.0σ` flatness criterion, every box selects 
 | `30^4` (`run2`) | span-2 (`L%4 != 0`) | `0.6700108` | `t = 3` | `0.134088 ± 0.000848` (**`+1.40σ`**) | `0.135333 ± 0.000866` (**`+2.73σ`**) |
 | `30x36^3` | span-4 (`L%4 == 0`) | `0.6700116` | `t = 3` (`0.74σ` / `0.64σ` flat) | `0.132569 ± 0.001188` (**`-0.21σ`**) | `0.132653 ± 0.001134` (**`-0.15σ`**) |
 
-- **What this establishes:** a **strong correlation** — at identical plaquette and under the exact
-  same blind selector, the span-4-clean `30x36^3` box lands dead on the published value
-  (`-0.21σ` / `-0.15σ`), while both independent span-2 `30^4` runs sit high (`+1.40σ`–`+3.29σ`).
-- **What this does not yet establish:** **causation**, because `L = 30` and `L = 36` differ in
-  volume as well as in span. Convicting the fallback requires changing the `L = 30` span-2 path
-  itself and re-running `30^4`.
+### Volume-vs-Path Decisive Control: `30x28^3` (`div4 = true`, `div8 = false`, `n_meas = 13,000`, `stride = 3`, `seed = 0x002600302801`)
+`L = 28` takes the **exact same span-4 path as `L = 36`**, while sitting **below** `L = 30`.
+Under the exact same locked blind `1.0σ` flatness criterion, `L = 28` also selects **`t = 3`**:
+
+| `L` | Path | Plaquette | Selector | 4-level `a√σ` (`z` vs `0.13283`) | 3-level `a√σ` (`z` vs `0.13283`) |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| **`28`** | span-4 (`div4=true`) | `0.6700110` | `t = 3` (`0.24σ` / `0.21σ` flat) | `0.134773 ± 0.000900` (**`+2.05σ`**) | `0.134323 ± 0.000808` (**`+1.73σ`**) |
+| `30` (`run1`) | span-2 (`div4=false`) | `0.6700121` | `t = 3` (`0.66σ` flat) | `0.134982 ± 0.000829` (`+2.44σ`) | `0.135756 ± 0.000837` (`+3.29σ`) |
+| `30` (`run2`) | span-2 (`div4=false`) | `0.6700108` | `t = 3` | `0.134088 ± 0.000848` (`+1.40σ`) | `0.135333 ± 0.000866` (`+2.73σ`) |
+| `36` | span-4 (`div4=true`) | `0.6700116` | `t = 3` (`0.74σ` / `0.64σ` flat) | `0.132569 ± 0.001188` (`-0.21σ`) | `0.132653 ± 0.001134` (`-0.15σ`) |
+
+- **Conclusion:** **the span-2 fallback hypothesis is ruled out.** `L = 28` shares the span-4 path
+  with `L = 36` yet sits high beside `L = 30` (`+2.05σ` 4-level, `+1.73σ` 3-level). All four runs
+  have identical plaquette (`0.670011`). The excess on the smaller boxes is a **finite-volume
+  trend**, not the span-2 fallback.
