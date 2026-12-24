@@ -369,7 +369,20 @@
       "diff_stat_vs_6de58c8": "src/su2/su2_measure.c | 379 +++++++++++++++++++++++++++++++++++++++++++-------\n 1 file changed, 329 insertions(+), 50 deletions(-)",
       "saved_diff_path": "runs/effective_mass_bound_su2_measure_6de58c8.diff",
       "saved_diff_sha256": "ccea9d31585d511ebba66d0e58d01a849e9deba9df78c9d9edd514d3f6706ae8",
-      "note": "Chunks were generated from a dirty tree (su2_measure.c modified vs 6de58c8); do not attribute chunk generation to a clean commit hash."
+      "note": "UNESTABLISHED: saved diff is git diff 6de58c8 -- src/su2/su2_measure.c captured at a0bce7c (+329/-50 histogram, +327/-48 myers). Seven commits modified src/su2/su2_measure.c between 2026-12-18 and 2026-12-22, after the 2026-12-13/14 chunk timestamps, so this diff is NOT verified to match the exact working tree that generated the chunks.",
+      "diff_algorithm": "histogram",
+      "diff_stat_vs_6de58c8_myers": "src/su2/su2_measure.c | 375 +++++++++++++++++++++++++++++++++++++++++++------- (327 insertions(+), 48 deletions(-))",
+      "diff_captured_at_commit": "a0bce7caea9f722226b1630dcba1cc15cd65600",
+      "matches_dec13_14_generator_state": "unestablished",
+      "commits_touching_su2_measure_c_since_6de58c8": [
+        "530a1f1 (2026-12-18)",
+        "a227bc1 (2026-12-18)",
+        "6c1ce81 (2026-12-18)",
+        "5337bcf (2026-12-21)",
+        "4ae9779 (2026-12-22)",
+        "2ab80b4 (2026-12-22)",
+        "5addaf4 (2026-12-22)"
+      ]
     },
     "current_su2_run_binary": {
       "path": "build/su2_run",

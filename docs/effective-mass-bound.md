@@ -260,9 +260,13 @@ configuration-by-configuration bound must cover the aligned cold configuration w
 **Provenance.** Full per-run JSON outputs with per-chunk SHA-256 hashes are saved under
 `runs/effective_mass_bound_<ensemble>_<channel>.json`. The raw `meas_v2_*` chunks in
 `build/su2_gate06_runs/` were generated from a **dirty working tree** (`src/su2/su2_measure.c`
-`+329/-50` against `6de58c8`); that exact diff is saved at
-`runs/effective_mass_bound_su2_measure_6de58c8.diff` and referenced by SHA-256 in every JSON record
-rather than attributing chunk generation to a clean commit hash.
+modified against `6de58c8`). The saved diff (`runs/effective_mass_bound_su2_measure_6de58c8.diff`)
+is `git diff 6de58c8 -- src/su2/su2_measure.c` captured at `a0bce7c` (`+329/-50` with
+`--diff-algorithm=histogram`, `+327/-48` with `--diff-algorithm=myers` / `patience` — same trees,
+different diff algorithm). **Whether that diff matches the exact Dec 13–14 generator tree is
+unestablished**: seven commits touched `src/su2/su2_measure.c` between 2026-12-18 and 2026-12-22
+(`530a1f1`, `a227bc1`, `6c1ce81`, `5337bcf`, `4ae9779`, `2ab80b4`, `5addaf4`), so the saved diff
+is recorded as the current delta against `6de58c8` rather than claimed as the Dec 13–14 snapshot.
 
 | Ensemble | Chunks | Combined input SHA-256 |
 | --- | ---: | --- |
