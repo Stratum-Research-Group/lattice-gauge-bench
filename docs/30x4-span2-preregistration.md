@@ -97,3 +97,9 @@ Under the exact same locked blind `1.0σ` flatness criterion, `L = 28` also sele
 | `A + B / L` | `0.129467 ± 0.003447` | `-0.97σ` | `0.143 ± 0.098` (`+1.46σ`) | `1.596 / 3 = 0.532` |
 | `A + B / L²` | `0.132110 ± 0.001750` | `-0.41σ` | `1.907 ± 1.373` (`+1.39σ`) | `1.807 / 3 = 0.602` |
 | `A + B / L³` | `0.132992 ± 0.001198` | `+0.13σ` | `33.27 ± 25.28` (`+1.32σ`) | `2.005 / 3 = 0.668` |
+
+### Locked Primary Ansatz (Before `30x40^3` Lands)
+Because `a E_w(L) / L ≈ a²σ - π / (3 L²) + O(1/L⁴)`, a `1/L` correction in the torelon mass
+maps to **`1/L²`** in `a√σ(L)`. Therefore, for the 6-point fit (`L = 24, 28, 30, 30, 36, 40`,
+`dof = 4`), **`a√σ(L) = A + B / L²`** is fixed as the **primary fit** prior to `30x40^3`
+completing, with `A + B / L` and `A + B / L³` reported strictly as **robustness checks**.
