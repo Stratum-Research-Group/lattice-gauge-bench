@@ -16,3 +16,33 @@ With the span-2 path still active on `30^4`:
 - Backend: CUDA (`build/su2_cuda_run`, `SU2MV002` + `.meta`)
 - Lattice: `Lt = 30`, `L = 30`, `β = 2.600`, `n_or = 4`, `stride = 3`, `n_meas = 13,000` (matching `gate06` `26 × 500 = 13,000`)
 - Commit lock: this file is committed **prior to** executing the run.
+
+## Results (2026-12-24, `published_a_sqrt_sigma = 0.13283 ± 0.00030`)
+
+Both `30^4` CUDA runs (`run1`: `0x002600303001`, `run2`: `0x002600303002`, `backend=cuda`,
+`git_dirty=false`, `n_meas=13,000`, `stride=3`) use the **identical** span-2 divisibility branch
+as `src/su2/su2_measure.c` (`L % 4 != 0` ⇒ `div4 = false`).
+
+### 1. Control (`run1` vs `run2`)
+- `plaquette`: `0.6700121 ± 0.0000016` vs `0.6700108 ± 0.0000016` (`+0.60σ`)
+- `a1_ops`: `0.7263357 ± 0.0000207` vs `0.7263514 ± 0.0000207` (`-0.54σ`)
+- `e1_ops`: `-0.0000074 ± 0.0000175` vs `+0.0000078 ± 0.0000174` (`-0.62σ`)
+- Torelon plateau (`t = 3..5`): `m_tor` and Nambu–Goto `a√σ` agree to **`0.10σ`–`0.96σ`**.
+- **Control verdict: PASS.**
+
+### 2. Test vs published `0.13283 ± 0.00030` (`configs/su2.json:101-102`)
+
+| Basis | `t` | `run1` `a√σ` (`z`) | `run2` `a√σ` (`z`) |
+| :--- | :---: | :---: | :---: |
+| 3-level (`9` ops, matches `SU2MV001`) | `3` | `0.135756 ± 0.000837` (**`+3.29σ`**) | `0.135333 ± 0.000866` (**`+2.73σ`**) |
+| 3-level (`9` ops) | `4` | `0.134767 ± 0.001531` (`+1.24σ`) | `0.132633 ± 0.001315` (`-0.15σ`) |
+| 3-level (`9` ops) | `5` | `0.134524 ± 0.002174` (`+0.77σ`) | `0.133631 ± 0.002369` (`+0.34σ`) |
+| 4-level (`12` ops, `SU2MV002`) | `3` | `0.134982 ± 0.000829` (`+2.44σ`) | `0.134088 ± 0.000848` (`+1.40σ`) |
+| 4-level (`12` ops) | `4` | `0.133935 ± 0.001354` (`+0.80σ`) | `0.132208 ± 0.001188` (`-0.51σ`) |
+| 4-level (`12` ops) | `5` | `0.134005 ± 0.001981` (`+0.59σ`) | `0.133707 ± 0.002149` (`+0.40σ`) |
+
+### Verdict (in the pre-registered terms)
+**Intermediate outcome (`1σ`–`3σ`): Inconclusive without comparing against the span-4-clean
+`30x36^3` box at matched statistics.** Both independent runs sit at `+3.29σ` / `+2.73σ` on the
+3-level `t = 3` slice (close to `gate06`'s `3.51σ`) and drop to `-0.51σ` through `+0.80σ` on
+4-level `t = 4..5`.
