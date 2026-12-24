@@ -72,7 +72,19 @@ Contrary to our pre-registered expectation (Outcome 2 or 3), `40x64^3` dropped b
   **`div8` is acquitted at `0.73%` precision**; the `+1.6%` to `+2.2%` offset is present on both
   `div8 = false` (`36^3`) and `div8 = true` (`40^4`, `64^3`).
 
-### Combined Weighted Mean Across All Four `β = 2.700` Volumes
-- **Weighted mean:** `a√σ_NG = 0.099838 ± 0.000420` (**`+5.15σ`**, **`+2.53%`** above `0.09737 ± 0.00023`)
-- **Internal consistency:** `χ² / dof = 1.41` against the common mean (`40x64^3` carries only `5.8%` of the weight due to its `0.001749` SE).
-- **Headline:** `div8` acquitted, finite volume ruled out as the sole cause, and a **`+2.53%` (`+5.15σ`) systematic offset** remains unexplained — pointing at the extraction rather than more volumes.
+## The four volumes as one ensemble
+
+Read one at a time, the four quarantined volumes look like a scatter that the largest one partly
+resolves. Weighted together they are one number.
+
+- Weighted mean `a√σ_NG = 0.099838 ± 0.000420`, which is `+5.15σ` and `+2.53%` above
+  `0.09737 ± 0.00023`.
+- `χ² / dof` of the four against their own mean is `4.22 / 3 = 1.41`, so the four are mutually
+  consistent with each other.
+
+The offset is therefore systematic rather than a finite-volume effect, and it is not the `div8`
+branch, which is acquitted separately above. `40x64^3` carries only 5.8% of the weight in that mean
+because its error is two to two and a half times the other three (`0.001749` against `0.0007` to
+`0.0009`), so "consistent with `0.09737`" is true of that one point and says almost nothing about
+the ensemble, since a wide enough error bar is consistent with anything. The live question is the
+extraction itself, not more volumes.
