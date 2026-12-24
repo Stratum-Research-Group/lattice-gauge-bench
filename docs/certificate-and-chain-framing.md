@@ -75,10 +75,13 @@ This note pairs the three completed, independently verifiable pillars of
   for the six-stage Lean 4 argument establishing infinite-volume exponential decay of $S_2$ at
   deep strong coupling ($0 < \beta < 1/(20 e^a)$, $a > 0$; $a \to 0^+$ giving
   $\beta_0^{\mathrm{OS}}(0) = 0.05$ and $\Delta_{\mathrm{OS}}(0.025, 0) \ge \log 2 \approx 0.693$).
-- **Exact formal status:** As it stands, this is an **abstract polymer-system decay theorem
-  instantiated with SU(2) plaquette bounds**, not yet a statement about the 4D SU(2) Wilson
-  measure, because the Haar product measure and the factorised partition function $Z_\Lambda$ are
-  not constructed in one instantiation.
+- **Exact formal status (`9090779`, `lean/LatticeGauge/SU2HaarWilson.lean`):** The chain now starts
+  from the **finite-volume `SU(2)` Wilson measure** (`Measure.pi`), derives the exact Mayer
+  expansion of $Z_\Lambda$ and the connected-component polymer factorization
+  ($Z_\Lambda = \sum_{S \subseteq P} \prod_{C \in \operatorname{componentsOf}(S)} z(C)$), and
+  reaches both $\beta_0(0) = \log(81/80) = 0.01242$ (crude Mayer) and $\beta_0^{\mathrm{OS}}(0) = 0.05$
+  (Osterwalder–Seiler). The remaining open piece is the crossover to finite $\beta$, not the
+  finite-volume construction itself.
 - **Not a bridge to Section 1:** Section 3 operates at $\beta < 0.05$ (deep strong coupling), while
   Section 1 operates at $\beta = 2.509$–$2.600$. No claim connects the two, and no claim is made
   for the continuum limit or the scaling window.
