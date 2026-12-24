@@ -292,6 +292,58 @@ __global__ void su2_plaq_kernel(
     atomicAdd(out_sum, acc);
 }
 
+/* ==================== Clover-free Plaquette Topological Charge Q ==================== */
+/* Q = -(1 / 4 pi^2) * sum_x [ (q_01 . q_23) - (q_02 . q_13) + (q_03 . q_12) ]
+ * where q_{mu,nu} = (q1, q2, q3) is the vector (anti-Hermitian) part of the oriented plaquette U_{mu,nu}. */
+__device__ __forceinline__ void plaq_vec(
+    const float * __restrict__ q0, const float * __restrict__ q1,
+    const float * __restrict__ q2, const float * __restrict__ q3,
+    int Lt, int L, size_t vol, int t, int x, int y, int z, int mu, int nu,
+    float *vx, float *vy, float *vz) {
+    int c[4] = {t, x, y, z};
+    int dim[4] = {Lt, L, L, L};
+    size_t s = site4_idx(t, x, y, z, L);
+    int cm[4] = {t, x, y, z}; cm[mu] = (c[mu] + 1 == dim[mu]) ? 0 : c[mu] + 1;
+    int cn[4] = {t, x, y, z}; cn[nu] = (c[nu] + 1 == dim[nu]) ? 0 : c[nu] + 1;
+    size_t xpm = site4_idx(cm[0], cm[1], cm[2], cm[3], L);
+    size_t xpn = site4_idx(cn[0], cn[1], cn[2], cn[3], L);
+    size_t im = (size_t)mu * vol + s;
+    size_t in_xpm = (size_t)nu * vol + xpm;
+    size_t in_s = (size_t)nu * vol + s;
+    size_t im_xpn = (size_t)mu * vol + xpn;
+    float t0, t1, t2, t3, b0, b1, b2, b3, p0, p1, p2, p3;
+    q32_mul_f(q0[im], q1[im], q2[im], q3[im], q0[in_xpm], q1[in_xpm], q2[in_xpm], q3[in_xpm], &t0, &t1, &t2, &t3);
+    q32_mul_f(q0[in_s], q1[in_s], q2[in_s], q3[in_s], q0[im_xpn], q1[im_xpn], q2[im_xpn], q3[im_xpn], &b0, &b1, &b2, &b3);
+    /* P = top * conj(bot) */
+    q32_mul_f(t0, t1, t2, t3, b0, -b1, -b2, -b3, &p0, &p1, &p2, &p3);
+    *vx = p1; *vy = p2; *vz = p3;
+}
+
+__global__ void su2_topo_q_kernel(
+    const float * __restrict__ q0, const float * __restrict__ q1,
+    const float * __restrict__ q2, const float * __restrict__ q3,
+    int Lt, int L, size_t vol, double * __restrict__ out_q) {
+    size_t s = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (s >= vol) return;
+    size_t tmp = s;
+    int z = (int)(tmp % (size_t)L); tmp /= (size_t)L;
+    int y = (int)(tmp % (size_t)L); tmp /= (size_t)L;
+    int x = (int)(tmp % (size_t)L);
+    int t = (int)(tmp / (size_t)L);
+    float a[3], b[3];
+    double acc = 0.0;
+    plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 0, 1, &a[0], &a[1], &a[2]);
+    plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 2, 3, &b[0], &b[1], &b[2]);
+    acc += (double)a[0] * b[0] + (double)a[1] * b[1] + (double)a[2] * b[2];
+    plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 0, 2, &a[0], &a[1], &a[2]);
+    plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 1, 3, &b[0], &b[1], &b[2]);
+    acc -= (double)a[0] * b[0] + (double)a[1] * b[1] + (double)a[2] * b[2];
+    plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 0, 3, &a[0], &a[1], &a[2]);
+    plaq_vec(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, 1, 2, &b[0], &b[1], &b[2]);
+    acc += (double)a[0] * b[0] + (double)a[1] * b[1] + (double)a[2] * b[2];
+    atomicAdd(out_q, -acc / (4.0 * 3.14159265358979323846 * 3.14159265358979323846));
+}
+
 /* ==================== 3D Spatial Extract / APE / Teper / Operators ==================== */
 
 __global__ void extract_spatial_kernel(
@@ -719,6 +771,10 @@ int main(int argc, char **argv) {
                             Lt, L, vol, vol3, alpha_ape);
         double hsum = 0.0;
         CUDA_CHECK(cudaMemcpy(&hsum, dsum, sizeof(double), cudaMemcpyDeviceToHost));
+        CUDA_CHECK(cudaMemset(dsum, 0, sizeof(double)));
+        su2_topo_q_kernel<<<blocks, 256>>>(dq0, dq1, dq2, dq3, Lt, L, vol, dsum);
+        double hq = 0.0;
+        CUDA_CHECK(cudaMemcpy(&hq, dsum, sizeof(double), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(ha1, da1, sz_a1 * sizeof(double), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(he1, de1, sz_e * sizeof(double), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(he2, de2, sz_e * sizeof(double), cudaMemcpyDeviceToHost));
@@ -747,8 +803,8 @@ int main(int argc, char **argv) {
             t_last_meta = t_now;
         }
         if ((m + 1) % 500 == 0 || m == n_meas - 1) {
-            printf("[su2_cuda_run] %dx%d^3 meas %d/%d: plaq=%.7f sw=%.2fms meas=%.2fms\n",
-                   Lt, L, m + 1, n_meas, plaq, meta[2], meta[3]);
+            printf("[su2_cuda_run] %dx%d^3 meas %d/%d: plaq=%.7f Q=%.3f sw=%.2fms meas=%.2fms\n",
+                   Lt, L, m + 1, n_meas, plaq, hq, meta[2], meta[3]);
             fflush(stdout);
         }
     }
