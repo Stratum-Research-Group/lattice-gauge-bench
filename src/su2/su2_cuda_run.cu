@@ -258,6 +258,27 @@ __global__ void su2_or_kernel(
     q0[l] = r0 * inv_r; q1[l] = r1 * inv_r; q2[l] = r2 * inv_r; q3[l] = r3 * inv_r;
 }
 
+__global__ void su2_cool_kernel(
+    float * __restrict__ q0, float * __restrict__ q1,
+    float * __restrict__ q2, float * __restrict__ q3,
+    int Lt, int L, size_t vol, int mu, int par) {
+    size_t s = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (s >= vol) return;
+    int z = (int)(s % (size_t)L); size_t tmp = s / (size_t)L;
+    int y = (int)(tmp % (size_t)L); tmp /= (size_t)L;
+    int x = (int)(tmp % (size_t)L);
+    int t = (int)(tmp / (size_t)L);
+    if (((t + x + y + z) & 1) != par) return;
+
+    float s0, s1, s2, s3;
+    load_staple_reg(q0, q1, q2, q3, Lt, L, vol, t, x, y, z, mu, &s0, &s1, &s2, &s3);
+    float k2 = s0 * s0 + s1 * s1 + s2 * s2 + s3 * s3;
+    if (k2 <= 1e-20f) return;
+    float inv_k = rsqrtf(k2);
+    size_t l = (size_t)mu * vol + s;
+    q0[l] = s0 * inv_k; q1[l] = s1 * inv_k; q2[l] = s2 * inv_k; q3[l] = s3 * inv_k;
+}
+
 __global__ void su2_plaq_kernel(
     const float * __restrict__ q0, const float * __restrict__ q1,
     const float * __restrict__ q2, const float * __restrict__ q3,
@@ -771,10 +792,30 @@ int main(int argc, char **argv) {
                             Lt, L, vol, vol3, alpha_ape);
         double hsum = 0.0;
         CUDA_CHECK(cudaMemcpy(&hsum, dsum, sizeof(double), cudaMemcpyDeviceToHost));
-        CUDA_CHECK(cudaMemset(dsum, 0, sizeof(double)));
-        su2_topo_q_kernel<<<blocks, 256>>>(dq0, dq1, dq2, dq3, Lt, L, vol, dsum);
-        double hq = 0.0;
-        CUDA_CHECK(cudaMemcpy(&hq, dsum, sizeof(double), cudaMemcpyDeviceToHost));
+        double hq5 = 0.0, hq10 = 0.0;
+        if ((m + 1) % 500 == 0 || m == n_meas - 1) {
+            float *cq0, *cq1, *cq2, *cq3;
+            size_t nb4 = 4 * vol * sizeof(float);
+            CUDA_CHECK(cudaMalloc(&cq0, nb4)); CUDA_CHECK(cudaMalloc(&cq1, nb4));
+            CUDA_CHECK(cudaMalloc(&cq2, nb4)); CUDA_CHECK(cudaMalloc(&cq3, nb4));
+            CUDA_CHECK(cudaMemcpy(cq0, dq0, nb4, cudaMemcpyDeviceToDevice));
+            CUDA_CHECK(cudaMemcpy(cq1, dq1, nb4, cudaMemcpyDeviceToDevice));
+            CUDA_CHECK(cudaMemcpy(cq2, dq2, nb4, cudaMemcpyDeviceToDevice));
+            CUDA_CHECK(cudaMemcpy(cq3, dq3, nb4, cudaMemcpyDeviceToDevice));
+            for (int cs = 0; cs < 10; ++cs) {
+                for (int mu = 0; mu < 4; ++mu)
+                    for (int par = 0; par < 2; ++par)
+                        su2_cool_kernel<<<blocks, 256>>>(cq0, cq1, cq2, cq3, Lt, L, vol, mu, par);
+                if (cs == 4 || cs == 9) {
+                    CUDA_CHECK(cudaMemset(dsum, 0, sizeof(double)));
+                    su2_topo_q_kernel<<<blocks, 256>>>(cq0, cq1, cq2, cq3, Lt, L, vol, dsum);
+                    double tmpq = 0.0;
+                    CUDA_CHECK(cudaMemcpy(&tmpq, dsum, sizeof(double), cudaMemcpyDeviceToHost));
+                    if (cs == 4) hq5 = tmpq; else hq10 = tmpq;
+                }
+            }
+            cudaFree(cq0); cudaFree(cq1); cudaFree(cq2); cudaFree(cq3);
+        }
         CUDA_CHECK(cudaMemcpy(ha1, da1, sz_a1 * sizeof(double), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(he1, de1, sz_e * sizeof(double), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(he2, de2, sz_e * sizeof(double), cudaMemcpyDeviceToHost));
@@ -803,8 +844,8 @@ int main(int argc, char **argv) {
             t_last_meta = t_now;
         }
         if ((m + 1) % 500 == 0 || m == n_meas - 1) {
-            printf("[su2_cuda_run] %dx%d^3 meas %d/%d: plaq=%.7f Q=%.3f sw=%.2fms meas=%.2fms\n",
-                   Lt, L, m + 1, n_meas, plaq, hq, meta[2], meta[3]);
+            printf("[su2_cuda_run] %dx%d^3 meas %d/%d: plaq=%.7f Q5=%.3f Q10=%.3f sw=%.2fms meas=%.2fms\n",
+                   Lt, L, m + 1, n_meas, plaq, hq5, hq10, meta[2], meta[3]);
             fflush(stdout);
         }
     }
