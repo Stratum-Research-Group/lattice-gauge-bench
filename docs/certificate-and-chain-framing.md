@@ -10,17 +10,18 @@ This note pairs the three completed, independently verifiable pillars of
   Maurer–Pontil empirical-Bernstein tail (`eps = B L / (3N) + sqrt((B L / (3N))^2 + 2 V L / N)`),
   exact pointwise operator width `B` (`27` for `a1pp_15op`, `48` for `e2pp`, `18` for `torelon`),
   and a mixing layer (`mixing_certificate`).
-- **What the data actually gives (`docs/effective-mass-bound.md`, `c38502a`):** Both the certified upper
-  bounds (`0.895`, `1.330`, `0.907`) and the jackknife minima printed beside them (`0.606 ± 0.070`,
-  `0.637 ± 0.082`, `0.508 ± 0.013`) come from the **same `trace_correlator` estimator** in
-  `analysis/effective_mass_bound.py` — not from a GEVP plateau fit. (Attaching these bounds to a
-  GEVP-projected plateau mass is still invalid; that distinction is a scope boundary, not a mismatch
-  in the reported table.) At two couplings and three volumes (`δ = 0.05`, `t ∈ [1, 6]`, `m = 6`,
-  `40` jackknife blocks):
+- **What the data actually gives (`docs/effective-mass-bound.md`):** Both the certified upper
+  bounds (`0.888`, `1.279`, `0.886`, exact multi-state periodic-time cosh inversion
+  `r⁻¹((C(t) + eps_t) / (C(t+1) - eps_{t+1}))` over `union m = 7` distinct slices `C(1)..C(7)`)
+  and the jackknife minima printed beside them (`0.606 ± 0.070`, `0.637 ± 0.082`, `0.508 ± 0.013`)
+  come from the **same `trace_correlator` estimator** in `analysis/effective_mass_bound.py` — not
+  from a GEVP plateau fit. (Attaching these bounds to a GEVP-projected plateau mass is still
+  invalid; that distinction is a scope boundary, not a mismatch in the reported table.) At two
+  couplings and three volumes (`δ = 0.05`, `t ∈ [1, 6]`, `d = Lt/2 - t ≥ 4`, `40` jackknife blocks):
   - **`torelon` certifies** (conditional on `EmpBernsteinTail` / unproved mixing gap `γ`):
-    - `2509_20x22` (`N = 16,000`): `m_min ≤ 0.895` (`4/6` usable) vs jackknife `0.606 ± 0.070` (`1.48×`).
-    - `2509_20x26` (`N = 16,000`): `m_min ≤ 1.330` (`2/6` usable) vs jackknife `0.637 ± 0.082` (`2.09×`).
-    - `2600_30x30` (`N = 13,000`): `m_min ≤ 0.907` (`4/6` usable) vs jackknife `0.508 ± 0.013` (`1.79×`).
+    - `2509_20x22` (`N = 16,000`): `m_min ≤ 0.888` (`4/6` usable) vs jackknife `0.606 ± 0.070` (`1.47×`).
+    - `2509_20x26` (`N = 16,000`): `m_min ≤ 1.279` (`2/6` usable) vs jackknife `0.637 ± 0.082` (`2.01×`).
+    - `2600_30x30` (`N = 13,000`): `m_min ≤ 0.886` (`4/6` usable) vs jackknife `0.508 ± 0.013` (`1.74×`).
   - **`a1pp_15op` and `e2pp` are vacuous (`0/6` usable)** on all three ensembles even after the
     exact pointwise `B` tightenings (`30 → 27`, `84 → 48`). Because every operator is a spatial
     average over $L^3$ sites, a deterministic configuration-by-configuration bound must cover the

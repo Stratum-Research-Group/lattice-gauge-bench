@@ -221,6 +221,30 @@
       "amplification": 62.2822142066243
     }
   ],
+  "bounds_cosh_certified": [
+    {
+      "t_min": 1,
+      "t_max": 6,
+      "n_pairs": 6,
+      "n_correlator_slices": 7,
+      "B": 18.0,
+      "delta": 0.05,
+      "bound": 0.8862721600618644,
+      "m_cosh": 0.5657828006058698,
+      "t_at_min": 1,
+      "d_at_min": 14.0,
+      "eps_t": 0.005622909881121815,
+      "eps_t1": 0.005614373077089079,
+      "R_hi": 2.426068776761002,
+      "n_usable": 4,
+      "vacuous_slices": [
+        5,
+        6
+      ],
+      "eps_min": 0.0056041336977191575,
+      "eps_max": 0.005622909881121815
+    }
+  ],
   "bounds_illustrative": [
     {
       "t_min": 1,
@@ -242,7 +266,7 @@
   ],
   "provenance": {
     "analysis_script": "analysis/effective_mass_bound.py",
-    "analysis_git_head": "a0bce7caea9f7222226b1630dcba1cc15cd65600",
+    "analysis_git_head": "e043262a73ae84a616cd17e45e40359ceb33832e",
     "analysis_git_status": [
       "M analysis/effective_mass_bound.py",
       " M tests/test_effective_mass_bound_columns.py"

@@ -27,7 +27,9 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 from effective_mass_bound import (  # noqa: E402
     certified_width_for,
+    cosh_ratio,
     eps_empirical_bernstein,
+    invert_cosh_ratio,
     per_configuration_trace,
     trace_correlator,
 )
@@ -154,14 +156,34 @@ def test_tightened_certified_bounds():
     assert abs(mx - 8.0 / 3.0) < 1e-12, mx
 
 
+def test_multistate_cosh_upper_bound():
+    """Exact bisection inverse of cosh ratio must upper-bound m_min on multi-state symmetric C(t)."""
+    import math
+    Lt = 20
+    m1, m2 = 0.5, 1.5
+    w1, w2 = 1.0, 0.4
+    C = [w1 * (math.exp(-m1 * t) + math.exp(-m1 * (Lt - t))) +
+         w2 * (math.exp(-m2 * t) + math.exp(-m2 * (Lt - t))) for t in range(Lt)]
+    for t in range(0, Lt // 2):
+        d = 0.5 * Lt - t
+        m_c = invert_cosh_ratio(C[t] / C[t + 1], d)
+        assert abs(cosh_ratio(m_c, d) - C[t] / C[t + 1]) < 1e-12, (t, m_c)
+        assert m_c >= m1 - 1e-12, (t, m_c, m1)
+        # Upper bound with perturbation eps must stay strictly above m_c >= m1.
+        eps = 1e-4
+        m_hi = invert_cosh_ratio((C[t] + eps) / (C[t + 1] - eps), d)
+        assert m_hi > m_c >= m1 - 1e-12, (t, m_hi, m_c)
+
+
 def main() -> int:
     test_columns_are_distinct()
     test_no_certified_column_without_a_bound()
     test_per_configuration_trace_averages_to_the_trace_correlator()
     test_exact_inversion_identity()
     test_tightened_certified_bounds()
+    test_multistate_cosh_upper_bound()
     print("effective_mass_bound columns: PASS (cert and illus separated, per-config trace averages to "
-          "the trace correlator, exact inversion identity holds, tightened B = 27/48/18)")
+          "the trace correlator, exact inversion identity holds, tightened B = 27/48/18, cosh bound exact)")
     return 0
 
 

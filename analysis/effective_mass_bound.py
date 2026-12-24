@@ -396,6 +396,94 @@ def window_bounds(m: np.ndarray, err: np.ndarray, windows: list[tuple[int, int]]
     return out
 
 
+def cosh_ratio(m: float, d: float) -> float:
+    """r(m) = cosh(m * d) / cosh(m * (d - 1)), strictly increasing in m >= 0 for d >= 1."""
+    if m <= 0.0:
+        return 1.0
+    if m * d > 700.0:
+        return math.exp(m)
+    return math.cosh(m * d) / math.cosh(m * (d - 1.0))
+
+
+def invert_cosh_ratio(R: float, d: float) -> float:
+    """Exact bisection inverse of r(m) = cosh(m * d) / cosh(m * (d - 1)) = R for d >= 1.
+
+    Since r(m) is strictly increasing on [0, inf) with r(0) = 1 and r(m) -> inf,
+    every R >= 1 has a unique non-negative root. No m_lo hypothesis or dr/dm is needed.
+    """
+    if not (math.isfinite(R) and d >= 1.0):
+        return float("nan")
+    if R <= 1.0:
+        return 0.0
+    lo, hi = 0.0, max(2.0, math.log(R) + 2.0)
+    while cosh_ratio(hi, d) < R:
+        hi *= 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if cosh_ratio(mid, d) < R:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def cosh_corrected_window_bounds(C: np.ndarray, Lt: int, windows: list[tuple[int, int]],
+                                 V: list[float], B: float, n_meas: int, delta: float) -> list[dict]:
+    """Exact multi-state periodic-time upper bound via `symCorr_ratio_ge_cosh_ratio`.
+
+    Restricts strictly to `d = Lt/2 - t >= 1` (`t <= Lt/2 - 1`) and takes the union bound
+    over every distinct correlator slice `{t, t+1 for t in window}` using per-slice `V[t]`
+    and `V[t+1]`:
+
+        R_hi = (C(t) + eps_t) / (C(t+1) - eps_{t+1}),   m_hi = r^{-1}(R_hi).
+    """
+    out = []
+    for lo, hi in windows:
+        idx = [t for t in range(lo, min(hi, len(C) - 2) + 1)
+               if 0.5 * Lt - float(t) >= 1.0 and math.isfinite(float(C[t])) and math.isfinite(float(C[t + 1]))]
+        entry: dict = {"t_min": lo, "t_max": hi, "n_pairs": len(idx), "n_correlator_slices": 0,
+                       "B": float(B), "delta": float(delta), "bound": float("nan"),
+                       "m_cosh": float("nan"), "t_at_min": None, "d_at_min": None,
+                       "eps_t": float("nan"), "eps_t1": float("nan"), "R_hi": float("nan"),
+                       "n_usable": 0, "vacuous_slices": []}
+        if not idx:
+            out.append(entry)
+            continue
+        distinct_slices = sorted({t for t in idx} | {t + 1 for t in idx})
+        n_u = len(distinct_slices)
+        entry["n_correlator_slices"] = n_u
+        eps_at = {s: eps_empirical_bernstein(V[s], B, n_meas, delta, n_slices=n_u)
+                  for s in distinct_slices}
+        usable = []
+        for t in idx:
+            c0, c1 = float(C[t]), float(C[t + 1])
+            e0, e1 = eps_at[t], eps_at[t + 1]
+            d = 0.5 * Lt - float(t)
+            if not (math.isfinite(e0) and math.isfinite(e1)) or c0 <= 0.0 or c1 <= e1 or c0 + e0 <= 0.0:
+                entry["vacuous_slices"].append(int(t))
+                continue
+            r_hi = (c0 + e0) / (c1 - e1)
+            m_hi = invert_cosh_ratio(r_hi, d)
+            m_c = invert_cosh_ratio(c0 / c1, d) if c1 > 0.0 else float("nan")
+            if math.isfinite(m_hi):
+                usable.append((m_hi, m_c, t, d, e0, e1, r_hi))
+            else:
+                entry["vacuous_slices"].append(int(t))
+        entry["n_usable"] = len(usable)
+        entry["eps_min"] = min(eps_at.values())
+        entry["eps_max"] = max(eps_at.values())
+        if usable:
+            best = min(usable, key=lambda u: u[0])
+            entry.update({
+                "bound": float(best[0]), "m_cosh": float(best[1]),
+                "t_at_min": int(best[2]), "d_at_min": float(best[3]),
+                "eps_t": float(best[4]), "eps_t1": float(best[5]),
+                "R_hi": float(best[6]),
+            })
+        out.append(entry)
+    return out
+
+
 def corrected_window_bounds(m: np.ndarray, C: np.ndarray, windows: list[tuple[int, int]],
                             V: list[float], B: float, n_meas: int, delta: float) -> list[dict]:
     """Layer 1 applied per window: `m_min <= m_eff(t) + eps/C(t) + eps/(C(t+1) - eps)`.
@@ -669,6 +757,8 @@ def main():
     bounds = window_bounds(m, err, windows)
     bounds_cert = corrected_window_bounds(m, C_full, windows, tb["V_n"], b_cert, n_meas, args.delta) \
         if has_cert else []
+    bounds_cosh_cert = cosh_corrected_window_bounds(C_full, Lt, windows, tb["V_n"], b_cert, n_meas, args.delta) \
+        if has_cert else []
     bounds_illus = corrected_window_bounds(m, C_full, windows, tb["V_n"], tb["b_empirical"], n_meas, args.delta)
     m_cosh = [solve_cosh_meff(float(C_full[t] / C_full[t + 1]), t, Lt) for t in range(len(m))]
     eps_cert = [eps_empirical_bernstein(tb["V_n"][t], b_cert, n_meas, args.delta)
@@ -696,6 +786,15 @@ def main():
               f"+- {b['error']:.6f} at t = {b['t_at_min']}  ({b['n_slices']} slices)")
     if has_cert:
         print_bound_lines(bounds_cert, certified=True)
+        for bc in bounds_cosh_cert:
+            if math.isfinite(bc["bound"]):
+                print(f"bound [CERTIFIED COSH] t in [{bc['t_min']}, {bc['t_max']}]: "
+                      f"m_min <= {bc['bound']:.6f} (m_cosh = {bc['m_cosh']:.6f}, t = {bc['t_at_min']}, "
+                      f"d = {bc['d_at_min']:.0f}, eps_t = {bc['eps_t']:.4g}, eps_t1 = {bc['eps_t1']:.4g}, "
+                      f"union m = {bc['n_correlator_slices']}, {bc['n_usable']}/{bc['n_pairs']} usable)")
+            else:
+                print(f"bound [CERTIFIED COSH] t in [{bc['t_min']}, {bc['t_max']}]: vacuous "
+                      f"(0/{bc['n_pairs']} usable, union m = {bc['n_correlator_slices']})")
     print_bound_lines(bounds_illus, certified=False)
     print_eps_legend(C_full, has_cert, args.delta, n_meas, tb)
     print("m_eff >= m_min is exact for the one-sided correlator; the mirror column estimates how far "
@@ -709,6 +808,7 @@ def main():
             "b_empirical": tb["b_empirical"], "n_operators": tb["n_operators"],
             "operator_bounds": tb["operator_bounds"], "M": tb["M"],
             "rows": rows, "bounds": bounds, "bounds_certified": bounds_cert,
+            "bounds_cosh_certified": bounds_cosh_cert,
             "bounds_illustrative": bounds_illus,
         }, indent=2))
     return 0
