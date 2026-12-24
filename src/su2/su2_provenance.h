@@ -18,6 +18,9 @@
 #ifndef SU2_GIT_DIRTY
 #define SU2_GIT_DIRTY ""
 #endif
+#ifndef SU2_BACKEND
+#define SU2_BACKEND "cpu"
+#endif
 
 typedef struct {
     char exe_sha[65];
@@ -129,6 +132,7 @@ static inline int su2_write_chunk_meta_atomic(
     fprintf(mf, "  \"git_head\": "); su2_fprint_json_str(mf, prov->git_head); fprintf(mf, ",\n");
     fprintf(mf, "  \"git_dirty\": "); su2_fprint_json_str(mf, prov->git_dirty); fprintf(mf, ",\n");
     fprintf(mf, "  \"binary_sha256\": "); su2_fprint_json_str(mf, prov->exe_sha); fprintf(mf, ",\n");
+    fprintf(mf, "  \"backend\": "); su2_fprint_json_str(mf, SU2_BACKEND); fprintf(mf, ",\n");
     fprintf(mf, "  \"Lt\": %d, \"L\": %d, \"beta\": %.17g,\n", Lt, L, beta);
     fprintf(mf, "  \"meas_stride\": %d, \"burn_in\": %d, \"n_or\": %d,\n", stride, burn_in, n_or);
     fprintf(mf, "  \"seed\": \"0x%016llx\",\n", (unsigned long long)seed);

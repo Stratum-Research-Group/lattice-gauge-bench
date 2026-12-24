@@ -129,6 +129,7 @@ def load_chunk_meta_sidecars(paths: list[str]) -> dict:
     git_heads: set[str] = set()
     git_dirties: set[str] = set()
     binary_shas: set[str] = set()
+    backends: set[str] = set()
     for p in paths:
         mp = Path(f"{p}.meta")
         if not mp.exists():
@@ -142,9 +143,11 @@ def load_chunk_meta_sidecars(paths: list[str]) -> dict:
         gh = meta.get("git_head", "unestablished")
         gd = meta.get("git_dirty", "unestablished")
         bs = meta.get("binary_sha256", "unestablished")
+        be = meta.get("backend", "unestablished")
         git_heads.add(str(gh))
         git_dirties.add(str(gd))
         binary_shas.add(str(bs))
+        backends.add(str(be))
         entries.append({
             "chunk": p,
             "meta_path": str(mp),
@@ -153,6 +156,7 @@ def load_chunk_meta_sidecars(paths: list[str]) -> dict:
             "git_head": gh,
             "git_dirty": gd,
             "binary_sha256": bs,
+            "backend": be,
         })
     if missing:
         print(f"WARNING: {len(missing)}/{len(paths)} chunks are missing .meta provenance sidecars "
@@ -167,6 +171,7 @@ def load_chunk_meta_sidecars(paths: list[str]) -> dict:
         "git_head": sorted(git_heads) if len(git_heads) != 1 else next(iter(git_heads)),
         "git_dirty": sorted(git_dirties) if len(git_dirties) != 1 else next(iter(git_dirties)),
         "binary_sha256": sorted(binary_shas) if len(binary_shas) != 1 else next(iter(binary_shas)),
+        "backend": sorted(backends) if len(backends) != 1 else next(iter(backends)),
         "chunks": entries,
     }
 

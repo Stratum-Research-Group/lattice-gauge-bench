@@ -48,7 +48,7 @@ cuda: build/su2_cuda_run
 
 build/su2_cuda_run: src/su2/su2_cuda_run.cu src/su2/su2_provenance.h
 	@mkdir -p build
-	$(NVCC) -O3 -arch=$(CUDA_ARCH) $(PROV_FLAGS) -o $@ src/su2/su2_cuda_run.cu
+	$(NVCC) -O3 -arch=$(CUDA_ARCH) $(PROV_FLAGS) -DSU2_BACKEND='"cuda"' -o $@ src/su2/su2_cuda_run.cu
 
 build/su2_run: src/su2/su2_run.c $(SRCS_SU2_MEAS) src/su2/su2_quat.h src/su2/su2_measure.h src/su2/su2_provenance.h
 	@mkdir -p build
