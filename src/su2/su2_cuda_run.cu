@@ -279,6 +279,35 @@ __global__ void su2_cool_kernel(
     q0[l] = s0 * inv_k; q1[l] = s1 * inv_k; q2[l] = s2 * inv_k; q3[l] = s3 * inv_k;
 }
 
+/* One synchronous Wilson gradient-flow step (dt = eps) projected onto S^3.
+ * Uses src -> dst so all sites update simultaneously (gauge-covariant Euler flow). */
+__global__ void su2_flow_step_kernel(
+    const float * __restrict__ sq0, const float * __restrict__ sq1,
+    const float * __restrict__ sq2, const float * __restrict__ sq3,
+    float * __restrict__ dq0, float * __restrict__ dq1,
+    float * __restrict__ dq2, float * __restrict__ dq3,
+    int Lt, int L, size_t vol, int mu, float eps) {
+    size_t s = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (s >= vol) return;
+    int z = (int)(s % (size_t)L); size_t tmp = s / (size_t)L;
+    int y = (int)(tmp % (size_t)L); tmp /= (size_t)L;
+    int x = (int)(tmp % (size_t)L);
+    int t = (int)(tmp / (size_t)L);
+
+    float s0, s1, s2, s3;
+    load_staple_reg(sq0, sq1, sq2, sq3, Lt, L, vol, t, x, y, z, mu, &s0, &s1, &s2, &s3);
+    size_t l = (size_t)mu * vol + s;
+    float u0 = sq0[l], u1 = sq1[l], u2 = sq2[l], u3 = sq3[l];
+    /* Tangent component of the staple sum: s - (u.s) u */
+    float dot = u0 * s0 + u1 * s1 + u2 * s2 + u3 * s3;
+    float r0 = u0 + eps * (s0 - dot * u0);
+    float r1 = u1 + eps * (s1 - dot * u1);
+    float r2 = u2 + eps * (s2 - dot * u2);
+    float r3 = u3 + eps * (s3 - dot * u3);
+    float inv_r = rsqrtf(r0 * r0 + r1 * r1 + r2 * r2 + r3 * r3);
+    dq0[l] = r0 * inv_r; dq1[l] = r1 * inv_r; dq2[l] = r2 * inv_r; dq3[l] = r3 * inv_r;
+}
+
 __global__ void su2_plaq_kernel(
     const float * __restrict__ q0, const float * __restrict__ q1,
     const float * __restrict__ q2, const float * __restrict__ q3,
@@ -792,29 +821,33 @@ int main(int argc, char **argv) {
                             Lt, L, vol, vol3, alpha_ape);
         double hsum = 0.0;
         CUDA_CHECK(cudaMemcpy(&hsum, dsum, sizeof(double), cudaMemcpyDeviceToHost));
-        double hq5 = 0.0, hq10 = 0.0;
-        if ((m + 1) % 500 == 0 || m == n_meas - 1) {
-            float *cq0, *cq1, *cq2, *cq3;
+        double hq_t[4] = {0.0, 0.0, 0.0, 0.0};
+        {
+            /* Synchronous Wilson flow (eps = 0.025) to t = 0.5, 1.0, 1.5, 2.0 (20, 40, 60, 80 steps). */
+            float *aq0, *aq1, *aq2, *aq3, *bq0, *bq1, *bq2, *bq3;
             size_t nb4 = 4 * vol * sizeof(float);
-            CUDA_CHECK(cudaMalloc(&cq0, nb4)); CUDA_CHECK(cudaMalloc(&cq1, nb4));
-            CUDA_CHECK(cudaMalloc(&cq2, nb4)); CUDA_CHECK(cudaMalloc(&cq3, nb4));
-            CUDA_CHECK(cudaMemcpy(cq0, dq0, nb4, cudaMemcpyDeviceToDevice));
-            CUDA_CHECK(cudaMemcpy(cq1, dq1, nb4, cudaMemcpyDeviceToDevice));
-            CUDA_CHECK(cudaMemcpy(cq2, dq2, nb4, cudaMemcpyDeviceToDevice));
-            CUDA_CHECK(cudaMemcpy(cq3, dq3, nb4, cudaMemcpyDeviceToDevice));
-            for (int cs = 0; cs < 10; ++cs) {
+            CUDA_CHECK(cudaMalloc(&aq0, nb4)); CUDA_CHECK(cudaMalloc(&aq1, nb4));
+            CUDA_CHECK(cudaMalloc(&aq2, nb4)); CUDA_CHECK(cudaMalloc(&aq3, nb4));
+            CUDA_CHECK(cudaMalloc(&bq0, nb4)); CUDA_CHECK(cudaMalloc(&bq1, nb4));
+            CUDA_CHECK(cudaMalloc(&bq2, nb4)); CUDA_CHECK(cudaMalloc(&bq3, nb4));
+            CUDA_CHECK(cudaMemcpy(aq0, dq0, nb4, cudaMemcpyDeviceToDevice));
+            CUDA_CHECK(cudaMemcpy(aq1, dq1, nb4, cudaMemcpyDeviceToDevice));
+            CUDA_CHECK(cudaMemcpy(aq2, dq2, nb4, cudaMemcpyDeviceToDevice));
+            CUDA_CHECK(cudaMemcpy(aq3, dq3, nb4, cudaMemcpyDeviceToDevice));
+            float *sq0 = aq0, *sq1 = aq1, *sq2 = aq2, *sq3 = aq3;
+            float *tq0 = bq0, *tq1 = bq1, *tq2 = bq2, *tq3 = bq3;
+            for (int fs = 1; fs <= 80; ++fs) {
                 for (int mu = 0; mu < 4; ++mu)
-                    for (int par = 0; par < 2; ++par)
-                        su2_cool_kernel<<<blocks, 256>>>(cq0, cq1, cq2, cq3, Lt, L, vol, mu, par);
-                if (cs == 4 || cs == 9) {
+                    su2_flow_step_kernel<<<blocks, 256>>>(sq0, sq1, sq2, sq3, tq0, tq1, tq2, tq3, Lt, L, vol, mu, 0.025f);
+                std::swap(sq0, tq0); std::swap(sq1, tq1); std::swap(sq2, tq2); std::swap(sq3, tq3);
+                if (fs % 20 == 0) {
                     CUDA_CHECK(cudaMemset(dsum, 0, sizeof(double)));
-                    su2_topo_q_kernel<<<blocks, 256>>>(cq0, cq1, cq2, cq3, Lt, L, vol, dsum);
-                    double tmpq = 0.0;
-                    CUDA_CHECK(cudaMemcpy(&tmpq, dsum, sizeof(double), cudaMemcpyDeviceToHost));
-                    if (cs == 4) hq5 = tmpq; else hq10 = tmpq;
+                    su2_topo_q_kernel<<<blocks, 256>>>(sq0, sq1, sq2, sq3, Lt, L, vol, dsum);
+                    CUDA_CHECK(cudaMemcpy(&hq_t[fs / 20 - 1], dsum, sizeof(double), cudaMemcpyDeviceToHost));
                 }
             }
-            cudaFree(cq0); cudaFree(cq1); cudaFree(cq2); cudaFree(cq3);
+            cudaFree(aq0); cudaFree(aq1); cudaFree(aq2); cudaFree(aq3);
+            cudaFree(bq0); cudaFree(bq1); cudaFree(bq2); cudaFree(bq3);
         }
         CUDA_CHECK(cudaMemcpy(ha1, da1, sz_a1 * sizeof(double), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(he1, de1, sz_e * sizeof(double), cudaMemcpyDeviceToHost));
@@ -837,6 +870,16 @@ int main(int argc, char **argv) {
             return 1;
         }
         fflush(fp);
+        {
+            char qpath[4096];
+            snprintf(qpath, sizeof(qpath), "%s.q", out_path);
+            FILE *fq = fopen(qpath, m == 0 ? "wb" : "ab");
+            if (fq) {
+                double qrec[4] = {hq_t[0], hq_t[1], hq_t[2], hq_t[3]};
+                fwrite(qrec, sizeof(double), 4, fq);
+                fclose(fq);
+            }
+        }
         double t_now = now_sec();
         if ((t_now - t_last_meta) >= 30.0 || (m + 1) % 500 == 0 || m == n_meas - 1) {
             su2_write_chunk_meta_atomic(&prov, "SU2MV002", out_path, "running", m + 1, n_meas,
@@ -844,8 +887,8 @@ int main(int argc, char **argv) {
             t_last_meta = t_now;
         }
         if ((m + 1) % 500 == 0 || m == n_meas - 1) {
-            printf("[su2_cuda_run] %dx%d^3 meas %d/%d: plaq=%.7f Q5=%.3f Q10=%.3f sw=%.2fms meas=%.2fms\n",
-                   Lt, L, m + 1, n_meas, plaq, hq5, hq10, meta[2], meta[3]);
+            printf("[su2_cuda_run] %dx%d^3 meas %d/%d: plaq=%.7f Qf=[%.3f,%.3f,%.3f,%.3f] sw=%.2fms meas=%.2fms\n",
+                   Lt, L, m + 1, n_meas, plaq, hq_t[0], hq_t[1], hq_t[2], hq_t[3], meta[2], meta[3]);
             fflush(stdout);
         }
     }
