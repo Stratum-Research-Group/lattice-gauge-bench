@@ -20,6 +20,12 @@ import LatticeGauge.AutocorrelationStats
 import LatticeGauge.JackknifeError
 import LatticeGauge.MultilevelVariance
 import LatticeGauge.EffectiveMassBound
+import LatticeGauge.KoteckyPreiss
+import LatticeGauge.LatticeAnimal
+import LatticeGauge.SU2MayerBound
+import LatticeGauge.ClusterCorrelatorDecay
+import LatticeGauge.OsterwalderSeilerBound
+import LatticeGauge.InfiniteVolumeLimit
 
 
 

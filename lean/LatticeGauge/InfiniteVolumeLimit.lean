@@ -24,8 +24,8 @@ Together with the preceding modules, the argument runs as one unbroken chain:
    `0 < I₂(β) / I₁(β) ≤ β / 4`, `β₀_OS(a) = 1 / (20 * exp a)` (`β₀_OS(0) = 0.05`),
    consistent gap `osGap β a = -log (80 * osRatio β * exp a)` computed from the actual
    ratio `I₂ / I₁` (strictly better than `-log (20 * β * exp a)` whenever `I₂/I₁ < β/4`),
-   limiting midpoint bound `osGap (0.025) 0 ≥ log 2 ≈ 0.693` (correlation length `≤ 1.44`
-   lattice spacings). For non-trivial polymer systems (`|w x| > 0`), `KPCriterion` forces
+   limiting midpoint bound `osGap (0.025) 0 ≥ log 2 ≈ 0.693` (correlation length `≤ 1.45`
+   lattice spacings; `1 / log 2 ≈ 1.4427`). For non-trivial polymer systems (`|w x| > 0`), `KPCriterion` forces
    `a x > 0` strictly, so `a = 0` is the `a → 0⁺` limit.
 5. **`log Z → S₂` Decay** (`ClusterCorrelatorDecay.lean`): inclusion–exclusion cancellation
    + exponential tilting gives `|S₂(R)| ≤ a(x) * exp (-m * R)`.

@@ -40,7 +40,7 @@ reads `P.a x * Real.exp (-m * R)`.
 - **Worked midpoint value ($a \to 0^+$, $\beta = \beta_0^{\mathrm{OS}}(0)/2 = 0.025$):**
   $\Delta_{\mathrm{OS}}(0.025, 0) \ge \log 2 \approx 0.69315$ (numerical quadrature gives
   $80\,u_1(0.025) \approx 0.49999$ and $\Delta_{\mathrm{OS}}(0.025, 0) \approx 0.69317$),
-  corresponding to a correlation length $\xi = 1/\Delta_{\mathrm{OS}} \le 1/\log 2 \approx 1.4427$ lattice spacings.
+  corresponding to a correlation length $\xi = 1/\Delta_{\mathrm{OS}} \le 1/\log 2 \approx 1.4427 \le 1.45$ lattice spacings.
 - **No claim is made at or above $\beta_0^{\mathrm{OS}}(a)$, in the continuum limit, or near
   the SU(2) scaling window.** Both the elementary Mayer threshold
   $\beta_0(0) = \log(81/80) \approx 0.01242$ and the Osterwalder–Seiler threshold

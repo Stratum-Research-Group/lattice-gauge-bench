@@ -58,6 +58,7 @@ noncomputable def corr (s : Finset ι) (w m : ι → ℝ) (t : ℕ) : ℝ :=
 noncomputable def mEff (s : Finset ι) (w m : ι → ℝ) (t : ℕ) : ℝ :=
   Real.log (corr s w m t / corr s w m (t + 1))
 
+omit [DecidableEq ι] in
 /-- The correlator is strictly positive when some state carries positive weight. -/
 theorem corr_pos {s : Finset ι} {w m : ι → ℝ}
     (hw : ∀ i ∈ s, 0 ≤ w i) (hpos : ∃ i ∈ s, 0 < w i) (t : ℕ) :
@@ -67,6 +68,7 @@ theorem corr_pos {s : Finset ι} {w m : ι → ℝ}
   exact Finset.sum_pos' (fun j hj => mul_nonneg (hw j hj) (Real.exp_pos _).le)
     ⟨i, hi, mul_pos hwi (Real.exp_pos _)⟩
 
+omit [DecidableEq ι] in
 /-- **Step down by at least the lightest mass**: `C (t+1) ≤ exp (-mmin) * C t`.
 
 Every state decays by the factor `exp (-(m i)) ≤ exp (-mmin)` per unit of `t`. -/
@@ -119,6 +121,7 @@ theorem mmin_le_mEff {s : Finset ι} {w m : ι → ℝ} {mmin : ℝ}
   rw [hinv, Real.log_inv]
   linarith
 
+omit [DecidableEq ι] in
 /-- **Log-convexity of the correlator**: `C (t+1)^2 ≤ C t * C (t+2)`.
 
 Cauchy–Schwarz on `C (t+1) = ∑ i, sqrt (w i e^{-m i t}) * sqrt (w i e^{-m i (t+2)})`. -/
@@ -193,6 +196,7 @@ noncomputable def minWeight (s : Finset ι) (w m : ι → ℝ) (mmin : ℝ) : �
 noncomputable def peel (s : Finset ι) (w m : ι → ℝ) (mmin : ℝ) (t : ℕ) : ℝ :=
   ∑ i ∈ s, w i * Real.exp (-((m i - mmin) * (t : ℝ)))
 
+omit [DecidableEq ι] in
 /-- `C t = exp (-(mmin t)) * S t`. -/
 theorem corr_eq_peel {s : Finset ι} {w m : ι → ℝ} {mmin : ℝ} (t : ℕ) :
     corr s w m t = Real.exp (-(mmin * (t : ℝ))) * peel s w m mmin t := by
@@ -203,9 +207,10 @@ theorem corr_eq_peel {s : Finset ι} {w m : ι → ℝ} {mmin : ℝ} (t : ℕ) :
     Real.exp_add]
   ring
 
+omit [DecidableEq ι] in
 /-- `S t ≥ W` when every mass carrying weight is at least `mmin`. -/
 theorem minWeight_le_peel {s : Finset ι} {w m : ι → ℝ} {mmin : ℝ}
-    (hw : ∀ i ∈ s, 0 ≤ w i) (hm : ∀ i ∈ s, 0 < w i → mmin ≤ m i) (t : ℕ) :
+    (hw : ∀ i ∈ s, 0 ≤ w i) (_hm : ∀ i ∈ s, 0 < w i → mmin ≤ m i) (t : ℕ) :
     minWeight s w m mmin ≤ peel s w m mmin t := by
   unfold minWeight peel
   rw [← Finset.sum_filter_add_sum_filter_not s (fun i => m i = mmin)]
@@ -337,6 +342,7 @@ Nothing in this section is probabilistic and no sampling assumption enters.
 noncomputable def mEffOf (C : ℕ → ℝ) (t : ℕ) : ℝ :=
   Real.log (C t / C (t + 1))
 
+omit [DecidableEq ι] in
 /-- `mEff` is the effective mass of the correlator. -/
 theorem mEff_eq_mEffOf (s : Finset ι) (w m : ι → ℝ) (t : ℕ) :
     mEff s w m t = mEffOf (corr s w m) t := rfl
@@ -581,7 +587,7 @@ the deviation `eps = B sqrt (mixFactor gamma t0 / (N delta))` is exceeded with p
 `delta` (Chebyshev). This is the statement a proved mixing bound would discharge; nothing here
 supplies `gamma`. -/
 theorem mixing_certificate {N : ℕ} {B γ t₀ δ δ' varMean : ℝ} (hN : 0 < N) (hB : 0 < B)
-    (hδ : 0 < δ) (hγt : 0 < γ * t₀) (hdec : Real.exp (-(γ * t₀)) ≤ δ') (hδ' : δ' < 1)
+    (hδ : 0 < δ) (hγt : 0 < γ * t₀) (_hdec : Real.exp (-(γ * t₀)) ≤ δ') (_hδ' : δ' < 1)
     (hVar : varMean ≤ B ^ 2 / (N : ℝ) * mixFactor γ t₀) :
     varMean / (B * Real.sqrt (mixFactor γ t₀ / ((N : ℝ) * δ))) ^ 2 ≤ δ :=
   chebyshev_ratio_le hN hB (mixFactor_pos hγt) hδ hVar
