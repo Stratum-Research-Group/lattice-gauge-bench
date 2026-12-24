@@ -63,3 +63,11 @@ Note: `L = 64` is divisible by `8` (`div8 = true`), so it enters the `div8` Poly
 Contrary to our pre-registered expectation (Outcome 2 or 3), `40x64^3` dropped below `40x48^3`'s
 `+3.64%` (`+4.89σ`) to **`+2.05%` (`+1.13σ`)** — consistent with `0.09737` — while `40x36^3`
 (`div8 = false`, `task-1547`) runs to test the `div8` branch at high precision.
+
+### `40x36^3` High-Precision Cross-Branch Test (`task-1547`, `33m32s`, `div8 = false`, still quarantined)
+- **`plaq = 0.6855734 ± 0.0000010`**, **`χ² / dof = 9.065 / 4 = 2.266`** (`cond = 7.32e+03`)
+- `m₀ = 0.321942 ± 0.005132` (`m₁ = 1.141867`)
+- **`a√σ_NG = 0.098931 ± 0.000718`** (**`+2.07σ`** vs `0.09737 ± 0.00023`, **`+1.60%`**)
+- **`40x36^3` (`div8 = false`) vs `40^4` (`div8 = true`):** `diff = 0.00062 ± 0.00114` (**`0.55σ`**).
+  **`div8` is acquitted at `0.73%` precision**; the `+1.6%` to `+2.2%` offset is present on both
+  `div8 = false` (`36^3`) and `div8 = true` (`40^4`, `64^3`).
