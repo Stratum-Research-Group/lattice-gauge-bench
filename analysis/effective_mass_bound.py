@@ -206,7 +206,16 @@ def load_input(args) -> dict:
     return data
 
 
-def channel_ops(data: dict, channel: str) -> tuple[np.ndarray, str, list[str]]:
+OPS_PER_LEVEL = {
+    "a1_ops": 5,
+    "e1_ops": 3,
+    "e2_ops": 3,
+    "poly_odd": 3,
+}
+
+
+def channel_ops(data: dict, channel: str,
+                max_smear_levels: int | None = None) -> tuple[np.ndarray, str, list[str], list[int]]:
     """Operator time series (N, K, Lt) for one channel, a report label, and the arrays it used."""
     if channel == "auto":
         channel = data.get("channel") or "a1pp"
@@ -216,9 +225,18 @@ def channel_ops(data: dict, channel: str) -> tuple[np.ndarray, str, list[str]]:
     if not names:
         have = sorted(k for k in ("a1_ops", "e1_ops", "e2_ops", "poly_odd") if k in data)
         raise SystemExit(f"channel {channel!r} needs {CHANNEL_ARRAYS[channel]}; the input has {have}")
-    ops = np.concatenate([np.asarray(data[n], dtype=np.float64) for n in names], axis=1)
+    parts = []
+    counts = []
+    for n in names:
+        arr = np.asarray(data[n], dtype=np.float64)
+        if max_smear_levels is not None:
+            keep = max_smear_levels * OPS_PER_LEVEL[n]
+            arr = arr[:, :keep, :]
+        parts.append(arr)
+        counts.append(int(arr.shape[1]))
+    ops = np.concatenate(parts, axis=1)
     label = channel if len(names) == 1 else "+".join(names)
-    return ops, label, names
+    return ops, label, names, counts
 
 
 # ----------------------------------------------------------------------------- correlator and m_eff
@@ -338,14 +356,14 @@ def certified_width_for(names: list[str], counts: list[int]) -> tuple[float, flo
         n_levels = count_map["a1_ops"] // 5
         # Each level's 5th operator (P_x^2 + P_y^2 + P_z^2)/3 is in [0, 1], saving width 1 per level.
         width -= float(n_levels) * 1.0
-        notes.append(f"a1_ops Polyakov^2 in [0,1]: -{n_levels:d} (width 27 for 15 ops)")
+        notes.append(f"a1_ops Polyakov^2 in [0,1]: -{n_levels:d} (width {width:g} for {count_map['a1_ops']} ops)")
 
     if (count_map.get("e1_ops", 0) > 0
             and count_map.get("e1_ops", 0) == count_map.get("e2_ops", 0)):
         n_pairs = count_map["e1_ops"]
         # Replace per-pair width 2*(2 + 16/6) = 28/3 with exact Parseval corner width 2*(8/3) = 16/3.
         width -= float(n_pairs) * (28.0 / 3.0 - 16.0 / 3.0)
-        notes.append(f"e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -{4 * n_pairs:d} (width 48 for 18 ops)")
+        notes.append(f"e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -{4 * n_pairs:d} (width {width:g} for {2 * n_pairs} ops)")
 
     base_desc = (
         "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1"
@@ -743,6 +761,8 @@ def main():
     src.add_argument("--synthetic", action="store_true", help="run the known-spectrum validation only")
     ap.add_argument("--channel", default="auto",
                     help="a1pp_15op | a1pp | e2pp | torelon | auto (sidecar meta channel)")
+    ap.add_argument("--max-smear-levels", type=int, default=None,
+                    help="keep only the first N smear levels per operator array (e.g. 3 for SU2MV001 parity)")
     ap.add_argument("--n-blocks", type=int, default=40, help="jackknife blocks (default 40)")
     ap.add_argument("--windows", default=None,
                     help="comma-separated t ranges for the bound, e.g. '1-4,2-6'; default '1-<Lt/2-1>'")
@@ -790,8 +810,7 @@ def main():
         ap.error("give --npz, --bin-glob or --synthetic")
 
     data = load_input(args)
-    ops, label, names = channel_ops(data, args.channel)
-    counts = [int(np.asarray(data[n]).shape[1]) for n in names]
+    ops, label, names, counts = channel_ops(data, args.channel, max_smear_levels=args.max_smear_levels)
     Lt = int(data["Lt"])
     n_meas = int(data["n_meas"])
     blocks = make_jackknife_blocks(n_meas, n_blocks=args.n_blocks)
