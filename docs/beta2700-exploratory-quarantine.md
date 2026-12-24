@@ -54,3 +54,12 @@ Note: `L = 64` is divisible by `8` (`div8 = true`), so it enters the `div8` Poly
 - **Expected outcome:** **Outcome 2 (keeps rising)** or **Outcome 3 (flattens near `+3.5%`)**,
   because `m₀ = L · a√σ ≈ 6.2 × 0.0974 ≈ 0.60` at `L = 64` is heavier than at `40^4` (`0.369`) and
   `40x48^3` (`0.466`), so the fixed `t = 1..8` 2-state trace fit becomes harder to saturate.
+
+### `40x64^3` Result (`task-1511`, `3h34m53s`, `plaq = 0.6855741 ± 0.0000004`, still quarantined)
+- **`χ² / dof = 1.898 / 4 = 0.475`** (`cond = 1.71e+02`)
+- `m₀ = 0.615366 ± 0.022254` (`m₁ = 1.487655`)
+- **`a√σ_NG = 0.099369 ± 0.001749`** (**`+1.13σ`** vs `0.09737 ± 0.00023`, **`+2.05%`**)
+
+Contrary to our pre-registered expectation (Outcome 2 or 3), `40x64^3` dropped below `40x48^3`'s
+`+3.64%` (`+4.89σ`) to **`+2.05%` (`+1.13σ`)** — consistent with `0.09737` — while `40x36^3`
+(`div8 = false`, `task-1547`) runs to test the `div8` branch at high precision.
