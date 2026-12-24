@@ -88,3 +88,13 @@ because its error is two to two and a half times the other three (`0.001749` aga
 `0.0009`), so "consistent with `0.09737`" is true of that one point and says almost nothing about
 the ensemble, since a wide enough error bar is consistent with anything. The live question is the
 extraction itself, not more volumes.
+
+- **Published anchor provenance:** `a√σ = 0.09737(23)` is Athenodorou & Teper, *JHEP* **12**
+  (2021) 082 (`arXiv:2106.00364`), **Table 1** (`SU(2)`, `β = 2.700`, `40³×40`, fundamental flux
+  tube ground state inverted via their eqn (8), matching our `nambu_goto_a_sqrt_sigma` — verified
+  against Table 12 `28³×40`: `aE_f = 0.2228(13) → 0.096975` vs published `0.09698(24)`). Their
+  `0.40%` shift from `L = 28` to `L = 40` rules out residual `L`-dependence carrying `+2.53%`.
+  (`0.3652` is `a·m_G` of the `0++` glueball, same table.)
+- **Citation erratum (hash-locked file left untouched):** `configs/su2.json` line 6 cites
+  `Tables 1, 22, 29`; `Table 22` is `SU(8)` and `Table 29` is `SU(10)`. The `SU(2)` continuum
+  `m_G/√σ = 3.781(23)` is in **Table 23** (page 73).

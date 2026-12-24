@@ -367,7 +367,7 @@ Lattice Gauge Bench validates its analysis code against adversarial synthetic fa
 - **M. Lüscher**, *"Volume dependence of the energy spectrum in massive quantum field theories. I. Stable particle states"*, Commun. Math. Phys. **104**, 177 (1986).
 - **M. Teper**, *"An improved method for lattice glueball calculations"*, Phys. Lett. B **183**, 345 (1987).
 - **N. Madras and A. D. Sokal**, *"The pivot algorithm: A highly efficient Monte Carlo method for the self-avoiding walk"*, J. Stat. Phys. **50**, 109 (1988) — automatic windowing estimator for $\tau_{\text{int}}$.
-- **A. Athenodorou and M. Teper**, *"SU(N) gauge theories in 3+1 dimensions: glueball spectrum, string tensions and topology"*, JHEP **12** (2021) 082 ([arXiv:2106.00364](https://arxiv.org/abs/2106.00364)) — Tables 1, 22, and 29 anchor values for pure 4D $SU(2)$.
+- **A. Athenodorou and M. Teper**, *"SU(N) gauge theories in 3+1 dimensions: glueball spectrum, string tensions and topology"*, JHEP **12** (2021) 082 ([arXiv:2106.00364](https://arxiv.org/abs/2106.00364)) — Tables 1 and 23 anchor values for pure 4D $SU(2)$.
 
 ---
 
