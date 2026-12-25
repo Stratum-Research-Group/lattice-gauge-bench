@@ -155,3 +155,27 @@ on `a√σ(L) = A + B / L²` (`dof = 2`, reference `0.09737 ± 0.00023`). Per-vo
 - Confirming only: `a√σ_NG = 0.097416 ± 0.000738` vs `0.09698 ± 0.00024` (`+0.45%`).
 - **Verdict (`bcead99`): `PASS` (`|z| = 0.57 ≤ 3.0`).** The extraction is sound at `β = 2.700`,
   and the four larger runs (`L = 36, 40, 48, 64`) are the anomaly.
+
+## Per-level `poly_odd` check and `lev 1` full-covariance slope fits (2026-12-25)
+
+Extracting `m_eff(t)` per smearing level (`lev 0..3`, 40-block jackknife) across all five `β = 2.700` volumes showed that `lev 1`, `lev 2`, and `lev 3` converge by `t = 4→5` on `L = 28, 36, 40`, whereas `lev 3` sits **`+0.03` high** through `t = 5→6` on `L = 48` (`0.485–0.486` vs `lev 1` `0.449–0.455`) and `L = 64` has no clean plateau at any level. Using `lev 3` therefore inflated the linear-slope discrepancy to `+12.8%`.
+
+Full-covariance 1-state cosh fits on **`lev 1`** (`40` jackknife blocks):
+
+| `L` | Fit window | `aE_w` | `SE` | `%` | `χ²/dof` |
+|---:|:---:|---:|---:|---:|---:|
+| `28` | `t = 3..7` | `0.22506` | `0.00246` | `1.09%` | `5.33 / 3` |
+| `36` | `t = 3..6` | `0.31766` | `0.00336` | `1.06%` | `0.06 / 2` |
+| `40` | `t = 3..7` | `0.36354` | `0.00323` | `0.89%` | `2.89 / 3` |
+| `48` | `t = 3..6` | `0.44671` | `0.00465` | `1.04%` | `0.56 / 2` |
+| `64` | `t = 3..6` | `0.62538` | `0.01168` | `1.87%` | `3.88 / 2` (no plateau) |
+
+### Slope fits against reference `0.09737`
+
+- **Pure linear (`aE = σ_a L + c`, `L = 28..48`):** `√σ_a = 0.10603 ± 0.00110` (**`+8.90%`**, **`+7.88σ`**), `c = -0.0887 ± 0.0083`, `χ²/dof = 1.85 / 2` (`0.93`).
+- **Lüscher with additive constant (`aE = σ_a L + c − π/(6L)`, `L = 28..48`):** `√σ_a = 0.10404 ± 0.00112` (**`+6.85%`**), `c = -0.0585 ± 0.0083`, `χ²/dof = 1.20 / 2` (`0.60`); on `L = 28..64`, `χ²/dof = 1.20 / 3`.
+- **Constant-free Lüscher (`aE = σ_a L − π/(6L)`):** rejected (`χ²/dof = 50.56 / 3` on `L = 28..48`, `63.81 / 4` on `L = 28..64`).
+
+**Corrected Lüscher statement:** the **constant-free** Lüscher form is excluded, not the `−π/(6L)` term itself. With an additive constant `c`, both pure linear (`+8.90%`) and Lüscher (`+6.85%`) fit cleanly, so the working discrepancy sits in **`+6.8%` to `+8.9%`** and is not a fit-form artefact.
+
+**Open question:** both forms require a large negative additive constant (`-0.0887 ± 0.0083` pure linear, `-0.0585 ± 0.0083` with Lüscher; `~11σ` and `~7σ` from zero) that a fundamental torelon mass should not carry. Resolving whether that constant is a subtraction/operator artefact or residual contamination — and breaking the `corr(L, 1/L) = -0.985` degeneracy — requires higher statistics at **`L = 64`**.
