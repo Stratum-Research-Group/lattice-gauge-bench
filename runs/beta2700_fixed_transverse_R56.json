@@ -1,0 +1,95 @@
+{
+  "beta": 2.7,
+  "Lt": 64,
+  "R_transverse": 56,
+  "axis": "z (dir=2)",
+  "operator": "poly_odd lev 1",
+  "reference_a_sqrt_sigma": 0.09737,
+  "per_volume": [
+    {
+      "L_w": 20,
+      "t_window": [
+        4,
+        10
+      ],
+      "aE": 0.12426,
+      "se": 0.00245,
+      "chi2": 8.42,
+      "dof": 5
+    },
+    {
+      "L_w": 28,
+      "t_window": [
+        4,
+        8
+      ],
+      "aE": 0.22619,
+      "se": 0.0035,
+      "chi2": 3.84,
+      "dof": 3
+    },
+    {
+      "L_w": 36,
+      "t_window": [
+        3,
+        7
+      ],
+      "aE": 0.31026,
+      "se": 0.00333,
+      "chi2": 1.64,
+      "dof": 3
+    },
+    {
+      "L_w": 40,
+      "t_window": [
+        3,
+        7
+      ],
+      "aE": 0.36162,
+      "se": 0.00529,
+      "chi2": 2.93,
+      "dof": 3
+    }
+  ],
+  "fits": {
+    "linear_sigmaL_plus_c": {
+      "a_sqrt_sigma": 0.10836,
+      "se": 0.001,
+      "c": -0.1091,
+      "chi2": 4.88,
+      "dof": 2
+    },
+    "free_1_over_L": {
+      "a_sqrt_sigma": 0.09784,
+      "se": 0.00702,
+      "c": 0.0141,
+      "c_se": 0.0773,
+      "d": -1.622,
+      "d_se": 1.014,
+      "chi2": 2.32,
+      "dof": 1
+    },
+    "no_const_sigmaL_plus_d_over_L": {
+      "a_sqrt_sigma": 0.09911,
+      "se": 0.00058,
+      "d": -1.438,
+      "d_se": 0.081,
+      "chi2": 2.36,
+      "dof": 2
+    },
+    "fixed_luescher_plus_c": {
+      "a_sqrt_sigma": 0.10508,
+      "se": 0.00103,
+      "c": -0.0693,
+      "c_se": 0.0062,
+      "chi2": 3.5,
+      "dof": 2
+    },
+    "fixed_luescher_no_const": {
+      "a_sqrt_sigma": 0.09328,
+      "se": 0.00031,
+      "chi2": 130.04,
+      "dof": 3
+    }
+  }
+}

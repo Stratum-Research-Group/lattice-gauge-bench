@@ -179,3 +179,29 @@ Full-covariance 1-state cosh fits on **`lev 1`** (`40` jackknife blocks):
 **Corrected Lüscher statement:** the **constant-free** Lüscher form is excluded, not the `−π/(6L)` term itself. With an additive constant `c`, both pure linear (`+8.90%`) and Lüscher (`+6.85%`) fit cleanly, so the working discrepancy sits in **`+6.8%` to `+8.9%`** and is not a fit-form artefact.
 
 **Open question:** both forms require a large negative additive constant (`-0.0887 ± 0.0083` pure linear, `-0.0585 ± 0.0083` with Lüscher; `~11σ` and `~7σ` from zero) that a fundamental torelon mass should not carry. Resolving whether that constant is a subtraction/operator artefact or residual contamination — and breaking the `corr(L, 1/L) = -0.985` degeneracy — requires higher statistics at **`L = 64`**.
+
+## Fixed-transverse scan (`64 × 56 × 56 × L_w`, `z`-only, `--no-flow`, 2026-12-27)
+
+To separate transverse squeezing (`R = L` shrinking with `L`) from the intrinsic `1/L` term, we added [su2_cuda_run_aniso.cu](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/src/su2/su2_cuda_run_aniso.cu) (with `--torelon-axis z --div8 off --no-flow`, where `--no-flow` skips the non-mutating Wilson-flow copy and omits `.q`) and ran four `n_meas = 13,000` points at fixed `R = 56`, `Lt = 64`, `L_w = 20, 28, 36, 40` ([beta2700_fixed_transverse_R56.json](file:///home/akarta/Projects/0.WiP/lattice-gauge-bench/runs/beta2700_fixed_transverse_R56.json)).
+
+### All-`lev 1` 6-point cubic baseline (`40 × L³`, `L = 20..48`)
+- `aE = 0.011278·L − 0.0903`, `√σ = 0.10620 ± 0.00071` (`+9.06 ± 0.67%`), `χ²/dof = 5.10 / 4`.
+- Free `1/L`: `d = +0.167 ± 0.560` (`Δχ² = 0.09`), no measurable `1/L` term.
+
+### 4-point fixed-transverse results (`64 × 56 × 56 × L_w`, `lev 1`, `dir = 2`, 40 blocks)
+
+| `L_w` | Fit window | `aE_w` | `SE` | `%` | `χ²/dof` |
+|---:|:---:|---:|---:|---:|---:|
+| `20` | `t = 4..10` | `0.12426` | `0.00245` | `1.97%` | `8.42 / 5` |
+| `28` | `t = 4..8` | `0.22619` | `0.00350` | `1.55%` | `3.84 / 3` |
+| `36` | `t = 3..7` | `0.31026` | `0.00333` | `1.07%` | `1.64 / 3` |
+| `40` | `t = 3..7` | `0.36162` | `0.00529` | `1.46%` | `2.93 / 3` |
+
+### Fits against reference `0.09737`
+- **Free `1/L` with constant (`σL + c + d/L`):** `d = -1.622 ± 1.014` (`3.10 × Lüscher`), `c = +0.0141 ± 0.0773` (consistent with **zero**), `√σ = 0.09784 ± 0.00702` (`+0.49%`), `χ²/dof = 2.32 / 1`.
+- **Constant-free free `1/L` (`σL + d/L`):** `d = -1.438 ± 0.081` (`2.75 × Lüscher`, **`-17.79σ`** from zero), `√σ = 0.09911 ± 0.00058` (`+1.79%`), `χ²/dof = 2.36 / 2` (`1.18`).
+- **Linear (`σL + c`):** `√σ = 0.10836 ± 0.00100` (`+11.29%`), `c = -0.1091`, `χ²/dof = 4.88 / 2`.
+- **Fixed Lüscher with constant (`σL + c − π/(6L)`):** `√σ = 0.10508 ± 0.00103` (`+7.92%`), `c = -0.0693 ± 0.0062`, `χ²/dof = 3.50 / 2`.
+- **Fixed Lüscher, constant-free (`σL − π/(6L)`):** rejected (`χ²/dof = 130.04 / 3`).
+
+`64 × 56 × 56 × 24` (`n_meas = 13,000`, `--no-flow`) is running (`task-2013`) to add `dof = 1` directly where the `1/L` curvature is strongest.
