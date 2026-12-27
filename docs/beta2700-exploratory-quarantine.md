@@ -211,4 +211,12 @@ Uniform blind plateau rule applied identically to all five volumes: inverse-vari
 - `28–36`: predicted `0.01146`, observed `0.01062 ± 0.00085` (`-0.98σ`)
 - `36–40`: predicted `0.01102`, observed `0.01388 ± 0.00172` (`+1.66σ`)
 
-**Verdict:** pure linear is rejected (`p = 0.007`); `1/L` passes (`p = 0.123`, `d = -1.460 ± 0.079`, `√σ = 0.10004 ± 0.00064`); `1/L²` passes (`p = 0.156`) and the data cannot separate the two (`Δχ² = 0.55`). The slope table is consistent with the `1/L` fit within `1.7σ` in every interval. `d` is unidentified and is not the Lüscher coefficient under either convention (`-π/6` or `-π/12`). `64 × 48 × 48 × 20` (`n_meas = 13,000`, `--no-flow`) is running (`task-2058`) to probe `d(R)`.
+**Verdict:** pure linear is rejected (`p = 0.007`); `1/L` passes (`p = 0.123`, `d = -1.460 ± 0.079`, `√σ = 0.10004 ± 0.00064`); `1/L²` passes (`p = 0.156`) and the data cannot separate the two (`Δχ² = 0.55`). The slope table is consistent with the `1/L` fit within `1.7σ` in every interval. `d` is unidentified and is not the Lüscher coefficient under either convention (`-π/6` or `-π/12`).
+
+### Transverse convergence check at `L_w = 20` (`64 × 48 × 48 × 20`, 2026-12-27)
+Ran `64 × 48 × 48 × 20` (`n_meas = 13,000`, `--torelon-axis z --div8 off --no-flow`, `49m48s`) under the identical blind plateau rule (`n_pass = 11`):
+
+- `R = 20` (cubic `40 × 20³`): `0.13874 ± 0.00314`
+- `R = 48` (`64 × 48 × 48 × 20`): `0.12628 ± 0.00116 (stat) ± 0.00389 (sys) = 0.00406 (tot)`
+- `R = 56` (`64 × 56 × 56 × 20`): `0.12505 ± 0.00240`
+- **`R = 48 − R = 56 = +0.00123 ± 0.00471` (`+0.26σ`)** — converged in `R` by `R = 48` at `L_w = 20`.
