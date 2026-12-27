@@ -202,8 +202,8 @@ Uniform blind plateau rule applied identically to all five volumes: inverse-vari
 
 ### Fits with total (stat + window sys) errors
 - **`σL + c`:** `√σ = 0.10888 ± 0.00103`, `c = -0.1072 ± 0.0059`, `χ²/dof = 12.02 / 3` (`p = 0.007`) — **rejected**.
-- **`σL + d/L` (`c = 0`):** `√σ = 0.10004 ± 0.00064`, `d = -1.460 ± 0.079`, `χ²/dof = 5.78 / 3` (`p = 0.123`) — **passes**.
-- **`σL + d/L²` (`c = 0`):** `√σ = 0.09693 ± 0.00051`, `d = -25.23 ± 1.36`, `χ²/dof = 5.23 / 3` (`p = 0.156`) — **passes; indistinguishable from `1/L` (`Δχ² = 0.55`)**.
+- **`σL + d/L` (`c = 0`):** `√σ = 0.10004 ± 0.00064`, `d = -1.460 ± 0.079`, `χ²/dof = 5.78 / 3` (`p = 0.123`) — **not rejected**.
+- **`σL + d/L²` (`c = 0`):** `√σ = 0.09693 ± 0.00051`, `d = -25.23 ± 1.36`, `χ²/dof = 5.23 / 3` (`p = 0.156`) — **not rejected; indistinguishable from `1/L` (`Δχ² = 0.55`)**.
 
 ### Secant slopes vs `1/L` fit (`d = -1.460`)
 - `20–24`: predicted `0.01305`, observed `0.01429 ± 0.00080` (`+1.55σ`)
@@ -211,7 +211,7 @@ Uniform blind plateau rule applied identically to all five volumes: inverse-vari
 - `28–36`: predicted `0.01146`, observed `0.01062 ± 0.00085` (`-0.98σ`)
 - `36–40`: predicted `0.01102`, observed `0.01388 ± 0.00172` (`+1.66σ`)
 
-**Verdict:** pure linear is rejected (`p = 0.007`); `1/L` passes (`p = 0.123`, `d = -1.460 ± 0.079`, `√σ = 0.10004 ± 0.00064`); `1/L²` passes (`p = 0.156`) and the data cannot separate the two (`Δχ² = 0.55`). The slope table is consistent with the `1/L` fit within `1.7σ` in every interval. `d` is unidentified and is not the Lüscher coefficient under either convention (`-π/6` or `-π/12`).
+**Verdict:** pure linear is rejected (`p = 0.007`); `1/L` is not rejected (`p = 0.123`, `d = -1.460 ± 0.079`, `√σ = 0.10004 ± 0.00064`); `1/L²` is not rejected (`p = 0.156`) and the data cannot separate the two (`Δχ² = 0.55`). The slope table is consistent with the `1/L` fit within `1.7σ` in every interval. `d` is unidentified and is not the Lüscher coefficient under either convention (`-π/6` or `-π/12`).
 
 ### Transverse convergence check at `L_w = 20` (`64 × 48 × 48 × 20`, 2026-12-27)
 Ran `64 × 48 × 48 × 20` (`n_meas = 13,000`, `--torelon-axis z --div8 off --no-flow`, `49m48s`) under the identical blind plateau rule (`n_pass = 11`):
@@ -226,6 +226,6 @@ Ran `64 × 48 × 48 × 40` (`n_meas = 13,000`, `--torelon-axis z --div8 off --no
 
 - `R = 48, L_w = 40`: `0.36029 ± 0.00384 (stat) ± 0.00029 (sys) = 0.00385 (tot)` (plateau is three points wide, `t = 4, 5, 6`; `t = 7` at `0.35596 ± 0.01658` is not excluded. `sys = 0.00029` uses the same `(max − min)/2` rule over passing windows as `0.00389` at `L_w = 20`; it is smaller simply because only `n_pass = 3` overlapping windows passed.)
 - `R = 48 − R = 56` at `L_w = 40`: `-0.00687 ± 0.00610` (`-1.13σ`)
-- **`L_w = 20 → 40` slope at `R = 48`:** `0.01170 ± 0.00028` (`√ = 0.10817`)
-- **`L_w = 20 → 40` slope at `R = 56`:** `0.01211 ± 0.00027` (`√ = 0.11002`)
+- **`L_w = 20 → 40` secant slope at `R = 48`:** `0.01170 ± 0.00028` (`√secant = 0.10817`, not `√σ`)
+- **`L_w = 20 → 40` secant slope at `R = 56`:** `0.01211 ± 0.00027` (`√secant = 0.11002`, not `√σ`; under `σL + d/L` with `d = -1.460`, the predicted secant is `σ + |d|/(20·40) = 0.01184`, `√ = 0.1088`)
 - **Slope difference (`R = 48 − R = 56`):** **`-0.00041 ± 0.00039` (`-1.05σ`)** — no `R`-dependence detected between `48` and `56` in either endpoint values or the `L_w = 20 → 40` slope.
