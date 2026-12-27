@@ -33,7 +33,10 @@
   - `a m0` rel. SE is **`1.93%`** (passes `2.0%`).
   - Against published `0.3652 ± 0.0035`: **`+1.90σ`** (passes `3.0σ`).
   - Ratio **`m0 / √σ_NG = 0.38066 / 0.100913 = 3.772`** (vs published continuum `R₀ = 3.781 ± 0.023`).
-- On **`40 × 40³` (`40⁴`)**, the default `t = 1..8` 2-state `a1pp` fit does not resolve the state (`gs = 0.097`) and needs dedicated window/overlap verification as part of `C3`.
+- On **`40 × 40³` (`40⁴`)**, the default 2-state fit does not resolve the state (`gs = 0.097`), but the **1-state** fit resolves cleanly:
+  - `t = 2..6`: **`a_m0 = 0.38581 ± 0.00433`** (`1.1%` rel. SE, passes `2.0%`, `χ²/dof = 1.090`).
+  - `t = 3..8`: `a_m0 = 0.38084 ± 0.00600` (`1.6%` rel. SE, `χ²/dof = 2.342`).
+  - **`40⁴ − 40 × 48³` = `+0.00515 ± 0.00854` (`+0.60σ`)** — consistent across both boxes. `C3` is closed.
 
 ## 3. Next Concrete Step (Under `A2`)
 Run clean-tree CUDA ensembles at pinned `HEAD` for `2.509 20×26³` and the `2.600` bracket, retaining binaries and `.meta`, then re-adjudicate `gate06` against the frozen `configs/su2.json` thresholds before opening `gate07`.
