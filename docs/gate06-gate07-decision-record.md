@@ -43,7 +43,7 @@
 To prevent per-box tuning after seeing `χ²`, every `A2` ensemble uses one identical rule; any exception is logged explicitly as a deviation:
 
 - **`a1pp` (`0++`):** `blocked_covariance_fit.py --channel a1pp --states 1 --t-min-scan 2 --t-max 6 --n-blocks 40`.
-- **`torelon`:** exact symmetric-cosh `m_eff(t)` (`lev 1`, `40` jackknife blocks) using the blind plateau rule (`len ≥ 3`, `t_min ≥ 3`, consecutive `|Δm_eff| / √(se_t² + se_{t+1}²) ≤ 1.5`, `se / m_eff ≤ 5%`; central = inverse-variance weighted mean over all passing windows; `stat = min(se_win)`; `sys = (max − min)/2` in quadrature).
+- **`torelon`:** exact symmetric-cosh `m_eff(t)` (`lev 1`, `40` jackknife blocks) using the blind plateau rule (`len ≥ 3`, `t_min ≥ 3`, consecutive `|Δm_eff| / √(se_t² + se_{t+1}²) ≤ 1.5`, `se / m_eff ≤ 5%`; central = inverse-variance weighted mean over all passing windows; `stat = min(se_win)`; `sys = (max − min)/2` across the passing window means `m_w` in quadrature).
 - **Deviation policy:** if a box fails to produce a passing window or fails `χ²`, report the failure as a deviation rather than changing `states`, `t_min`, or `t_max` for that box.
 
 ## 4. Next Concrete Step (Under `A2`)
