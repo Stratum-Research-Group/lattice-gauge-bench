@@ -190,38 +190,25 @@ To separate transverse squeezing (`R = L` shrinking with `L`) from the intrinsic
 
 ### 5-point fixed-transverse results (`64 × 56 × 56 × L_w`, `lev 1`, `dir = 2`, 40 blocks)
 
-`L_w = 20` adopts `t = 6..10` (`0.12188 ± 0.00349`, `p = 0.862`), retiring `t = 4..10` (`0.12426 ± 0.00245`, `p = 0.004`) where `t = 4, 5` were excited-state contaminated. `t_min` scans on `L_w = 36` (`t = 2..7` to `5..8`, `p = 0.37–0.90`) and `L_w = 40` (`p = 0.16–0.52`) are stable.
+Uniform blind plateau rule applied identically to all five volumes: inverse-variance weighted mean over **all** passing symmetric-cosh windows (`len ≥ 3`, `t_min ≥ 3`, every consecutive pair `|Δm_eff| / √(se_t² + se_{t+1}²) ≤ 1.5`, every point `se / m_eff ≤ 5%`); `stat = min(se_win)` (avoids double-counting overlapping windows); `sys = (max − min)/2` added in quadrature.
 
-| `L_w` | Fit window | `aE_w` | `SE` | `χ²/dof` | `p` |
-|---:|:---:|---:|---:|---:|---:|
-| `20` | `t = 6..10` | `0.12188` | `0.00349` | `0.75 / 3` | `0.862` |
-| `24` | `t = 4..10` | `0.18418` | `0.00403` | `3.80 / 5` | `0.579` |
-| `28` | `t = 4..8` | `0.22619` | `0.00350` | `3.84 / 3` | `0.279` |
-| `36` | `t = 3..7` | `0.31026` | `0.00333` | `1.64 / 3` | `0.650` |
-| `40` | `t = 3..7` | `0.36162` | `0.00529` | `2.93 / 3` | `0.403` |
+| `L_w` | `n_pass` | `aE_w` | `stat` | `sys` | `tot` |
+|---:|---:|---:|---:|---:|---:|
+| `20` | `11` | `0.12505` | `0.00143` | `0.00193` | `0.00240` |
+| `24` | `21` | `0.18221` | `0.00156` | `0.00146` | `0.00214` |
+| `28` | `15` | `0.22666` | `0.00181` | `0.00423` | `0.00460` |
+| `36` | `6` | `0.31162` | `0.00229` | `0.00443` | `0.00499` |
+| `40` | `6` | `0.36716` | `0.00285` | `0.00378` | `0.00473` |
 
-### Consecutive slopes (`R = 56`, `Lt = 64`)
-- `20 → 24`: `0.01558 ± 0.00133` (`√ = 0.1248`) — `L_w = 20` sits `5.1σ` below the line through `24..40`
-- `24 → 28`: `0.01050 ± 0.00133` (`√ = 0.1025`)
-- `28 → 36`: `0.01051 ± 0.00060` (`√ = 0.1025`)
-- `36 → 40`: `0.01284 ± 0.00156` (`√ = 0.1133`)
+### Fits with total (stat + window sys) errors
+- **`σL + c`:** `√σ = 0.10888 ± 0.00103`, `c = -0.1072 ± 0.0059`, `χ²/dof = 12.02 / 3` (`p = 0.007`) — **rejected**.
+- **`σL + d/L` (`c = 0`):** `√σ = 0.10004 ± 0.00064`, `d = -1.460 ± 0.079`, `χ²/dof = 5.78 / 3` (`p = 0.123`) — **passes**.
+- **`σL + d/L²` (`c = 0`):** `√σ = 0.09693 ± 0.00051`, `d = -25.23 ± 1.36`, `χ²/dof = 5.23 / 3` (`p = 0.156`) — **passes; indistinguishable from `1/L` (`Δχ² = 0.55`)**.
 
-### Fits on all 5 points (`L_w = 20, 24, 28, 36, 40`)
-- **`σL + c`:** `√σ = 0.10762 ± 0.00113`, `c = -0.1026 ± 0.0072`, `χ²/dof = 12.18 / 3` (`p = 0.00679`) — **rejected**.
-- **`σL + c + d/L`:** `√σ = 0.09113 ± 0.00707`, `c = +0.0872 ± 0.0736`, `d = -2.591 ± 1.000`, `χ²/dof = 5.47 / 2` (`p = 0.0649`).
-- **`σL + d/L` (`c = 0`):** `√σ = 0.09911 ± 0.00063`, `d = -1.412 ± 0.097`, `χ²/dof = 6.87 / 3` (`p = 0.0761`).
-- **`σL + c + d/L²`:** `√σ = 0.09650 ± 0.00453`, `c = -0.0027 ± 0.0376`, `d = -24.05 ± 8.89`, `χ²/dof = 4.87 / 2` (`p = 0.0877`).
-- **`σL + d/L²` (`c = 0`):** `√σ = 0.09618 ± 0.00048`, `d = -24.67 ± 1.69`, `χ²/dof = 4.87 / 3` (`p = 0.181`).
-- **1-param Nambu-Goto:** `√σ = 0.09398`, `χ²/dof = 79.79 / 4` (`p = 1.93e-16`) — **decisively rejected**.
+### Secant slopes vs `1/L` fit (`d = -1.460`)
+- `20–24`: predicted `0.01305`, observed `0.01429 ± 0.00080` (`+1.55σ`)
+- `24–28`: predicted `0.01218`, observed `0.01111 ± 0.00127` (`-0.84σ`)
+- `28–36`: predicted `0.01146`, observed `0.01062 ± 0.00085` (`-0.98σ`)
+- `36–40`: predicted `0.01102`, observed `0.01388 ± 0.00172` (`+1.66σ`)
 
-### Fits on 4 points (`L_w = 24, 28, 36, 40`, `L_w = 20` dropped)
-- **`σL + c`:** `√σ = 0.10408 ± 0.00161`, `c = -0.0770 ± 0.0107`, `χ²/dof = 1.76 / 2` (`p = 0.414`) — *not a physical closed-string description* (a closed flux tube has no endpoint self-energy, `c ≠ 0`).
-- **`σL + d/L` (`c = 0`):** `√σ = 0.09793 ± 0.00087`, `d = -1.152 ± 0.162`, `χ²/dof = 2.83 / 2` (`p = 0.243`) — *uninterpreted `R = 56` coefficient; `R`-dependent*.
-- **`σL + d/L²` (`c = 0`):** `√σ = 0.09584 ± 0.00063`, `d = -22.44 ± 3.20`, `χ²/dof = 4.19 / 2` (`p = 0.123`).
-- **1-param Nambu-Goto:** `√σ = 0.09482`, `χ²/dof = 16.13 / 3` (`p = 0.00107`) — **rejected**.
-
-**Notes:**
-- `1/L` and `1/L²` have the same number of parameters with `Δχ² = 2.00` (`p = 0.076` vs `0.181`); the data **cannot separate them**.
-- All `"times Lüscher"` ratios are omitted until the convention is pinned and the transverse size `R` is extrapolated.
-- `d` is `R`-dependent (cubic `R = L` gave `+0.167 ± 0.560`; fixed `R = 56` gave `-1.152 ± 0.162` on `L_w = 24..40` and `-1.412 ± 0.097` on `L_w = 20..40`).
-- Do not run another `L_w` point until a second fixed-transverse size (e.g. `64 × 48 × 48 × 20`) establishes `d(R)`.
+**Verdict:** pure linear is rejected (`p = 0.007`); `1/L` passes (`p = 0.123`, `d = -1.460 ± 0.079`, `√σ = 0.10004 ± 0.00064`); `1/L²` passes (`p = 0.156`) and the data cannot separate the two (`Δχ² = 0.55`). The slope table is consistent with the `1/L` fit within `1.7σ` in every interval. `d` is unidentified and is not the Lüscher coefficient under either convention (`-π/6` or `-π/12`). `64 × 48 × 48 × 20` (`n_meas = 13,000`, `--no-flow`) is running (`task-2058`) to probe `d(R)`.
