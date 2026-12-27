@@ -224,8 +224,8 @@ Ran `64 × 48 × 48 × 20` (`n_meas = 13,000`, `--torelon-axis z --div8 off --no
 ### Transverse slope check (`64 × 48 × 48 × 40`, 2026-12-27)
 Ran `64 × 48 × 48 × 40` (`n_meas = 13,000`, `--torelon-axis z --div8 off --no-flow`, `1h41m0s`) under the identical blind plateau rule (`n_pass = 3`):
 
-- `R = 48, L_w = 40`: `0.36029 ± 0.00384 (stat) ± 0.00029 (sys) = 0.00385 (tot)`
+- `R = 48, L_w = 40`: `0.36029 ± 0.00384 (stat) ± 0.00029 (sys) = 0.00385 (tot)` (plateau is three points wide, `t = 4, 5, 6`; `t = 7` at `0.35596 ± 0.01658` is not excluded. `sys = 0.00029` uses the same `(max − min)/2` rule over passing windows as `0.00389` at `L_w = 20`; it is smaller simply because only `n_pass = 3` overlapping windows passed.)
 - `R = 48 − R = 56` at `L_w = 40`: `-0.00687 ± 0.00610` (`-1.13σ`)
 - **`L_w = 20 → 40` slope at `R = 48`:** `0.01170 ± 0.00028` (`√ = 0.10817`)
 - **`L_w = 20 → 40` slope at `R = 56`:** `0.01211 ± 0.00027` (`√ = 0.11002`)
-- **Slope difference (`R = 48 − R = 56`):** **`-0.00041 ± 0.00039` (`-1.05σ`)** — no residual `R`-dependence in either endpoint values or the `L_w = 20 → 40` slope across `R = 48..56`.
+- **Slope difference (`R = 48 − R = 56`):** **`-0.00041 ± 0.00039` (`-1.05σ`)** — no `R`-dependence detected between `48` and `56` in either endpoint values or the `L_w = 20 → 40` slope.
