@@ -4,18 +4,32 @@
   "R_transverse": 56,
   "axis": "z (dir=2)",
   "operator": "poly_odd lev 1",
-  "reference_a_sqrt_sigma": 0.09737,
+  "reference_a_sqrt_sigma_note": "0.09737 from AT2021 Table 1 (40^4); unpinned against pure linear 0.10408 (+6.9%) on L_w=24..40",
   "per_volume": [
     {
       "L_w": 20,
       "t_window": [
+        6,
+        10
+      ],
+      "aE": 0.12188,
+      "se": 0.00349,
+      "chi2": 0.75,
+      "dof": 3,
+      "p": 0.862,
+      "note": "retired t=4..10 (0.12426, p=0.004); t=4,5 excited-state contaminated; 5.1sigma below 4-pt line"
+    },
+    {
+      "L_w": 24,
+      "t_window": [
         4,
         10
       ],
-      "aE": 0.12426,
-      "se": 0.00245,
-      "chi2": 8.42,
-      "dof": 5
+      "aE": 0.18418,
+      "se": 0.00403,
+      "chi2": 3.8,
+      "dof": 5,
+      "p": 0.579
     },
     {
       "L_w": 28,
@@ -26,7 +40,8 @@
       "aE": 0.22619,
       "se": 0.0035,
       "chi2": 3.84,
-      "dof": 3
+      "dof": 3,
+      "p": 0.279
     },
     {
       "L_w": 36,
@@ -37,7 +52,8 @@
       "aE": 0.31026,
       "se": 0.00333,
       "chi2": 1.64,
-      "dof": 3
+      "dof": 3,
+      "p": 0.65
     },
     {
       "L_w": 40,
@@ -48,48 +64,133 @@
       "aE": 0.36162,
       "se": 0.00529,
       "chi2": 2.93,
-      "dof": 3
+      "dof": 3,
+      "p": 0.403
     }
   ],
-  "fits": {
-    "linear_sigmaL_plus_c": {
-      "a_sqrt_sigma": 0.10836,
-      "se": 0.001,
-      "c": -0.1091,
-      "chi2": 4.88,
-      "dof": 2
+  "consecutive_slopes": [
+    {
+      "pair": "20->24",
+      "slope": 0.01558,
+      "se": 0.00133,
+      "sqrt_slope": 0.1248
     },
-    "free_1_over_L": {
-      "a_sqrt_sigma": 0.09784,
-      "se": 0.00702,
-      "c": 0.0141,
-      "c_se": 0.0773,
-      "d": -1.622,
-      "d_se": 1.014,
-      "chi2": 2.32,
-      "dof": 1
+    {
+      "pair": "24->28",
+      "slope": 0.0105,
+      "se": 0.00133,
+      "sqrt_slope": 0.1025
     },
-    "no_const_sigmaL_plus_d_over_L": {
-      "a_sqrt_sigma": 0.09911,
-      "se": 0.00058,
-      "d": -1.438,
-      "d_se": 0.081,
-      "chi2": 2.36,
-      "dof": 2
+    {
+      "pair": "28->36",
+      "slope": 0.01051,
+      "se": 0.0006,
+      "sqrt_slope": 0.1025
     },
-    "fixed_luescher_plus_c": {
-      "a_sqrt_sigma": 0.10508,
-      "se": 0.00103,
-      "c": -0.0693,
-      "c_se": 0.0062,
-      "chi2": 3.5,
-      "dof": 2
-    },
-    "fixed_luescher_no_const": {
-      "a_sqrt_sigma": 0.09328,
-      "se": 0.00031,
-      "chi2": 130.04,
-      "dof": 3
+    {
+      "pair": "36->40",
+      "slope": 0.01284,
+      "se": 0.00156,
+      "sqrt_slope": 0.1133
     }
-  }
+  ],
+  "fits_all5_Lw20_to_40": {
+    "sigmaL_plus_c": {
+      "sqrt_sigma": 0.10762,
+      "se": 0.00113,
+      "c": -0.1026,
+      "c_se": 0.0072,
+      "chi2": 12.18,
+      "dof": 3,
+      "p": 0.00679
+    },
+    "sigmaL_plus_c_plus_d_over_L": {
+      "sqrt_sigma": 0.09113,
+      "se": 0.00707,
+      "c": 0.0872,
+      "c_se": 0.0736,
+      "d": -2.591,
+      "d_se": 1.0,
+      "chi2": 5.47,
+      "dof": 2,
+      "p": 0.0649
+    },
+    "sigmaL_plus_d_over_L_c0": {
+      "sqrt_sigma": 0.09911,
+      "se": 0.00063,
+      "d": -1.412,
+      "d_se": 0.097,
+      "chi2": 6.87,
+      "dof": 3,
+      "p": 0.0761
+    },
+    "sigmaL_plus_c_plus_d_over_L2": {
+      "sqrt_sigma": 0.0965,
+      "se": 0.00453,
+      "c": -0.0027,
+      "c_se": 0.0376,
+      "d": -24.05,
+      "d_se": 8.89,
+      "chi2": 4.87,
+      "dof": 2,
+      "p": 0.0877
+    },
+    "sigmaL_plus_d_over_L2_c0": {
+      "sqrt_sigma": 0.09618,
+      "se": 0.00048,
+      "d": -24.67,
+      "d_se": 1.69,
+      "chi2": 4.87,
+      "dof": 3,
+      "p": 0.181
+    },
+    "nambu_goto_1param": {
+      "sqrt_sigma": 0.09398,
+      "chi2": 79.79,
+      "dof": 4,
+      "p": 1.93e-16
+    }
+  },
+  "fits_4pt_Lw24_to_40": {
+    "sigmaL_plus_c": {
+      "sqrt_sigma": 0.10408,
+      "se": 0.00161,
+      "c": -0.077,
+      "c_se": 0.0107,
+      "chi2": 1.76,
+      "dof": 2,
+      "p": 0.414,
+      "note": "not a physical closed-string description (c != 0)"
+    },
+    "sigmaL_plus_d_over_L_c0": {
+      "sqrt_sigma": 0.09793,
+      "se": 0.00087,
+      "d": -1.152,
+      "d_se": 0.162,
+      "chi2": 2.83,
+      "dof": 2,
+      "p": 0.243,
+      "note": "uninterpreted R=56 coefficient; R-dependent"
+    },
+    "sigmaL_plus_d_over_L2_c0": {
+      "sqrt_sigma": 0.09584,
+      "se": 0.00063,
+      "d": -22.44,
+      "d_se": 3.2,
+      "chi2": 4.19,
+      "dof": 2,
+      "p": 0.123
+    },
+    "nambu_goto_1param": {
+      "sqrt_sigma": 0.09482,
+      "chi2": 16.13,
+      "dof": 3,
+      "p": 0.00107
+    }
+  },
+  "notes": [
+    "1/L and 1/L^2 have the same number of parameters with delta_chi2 = 2.00 (p=0.076 vs 0.181); data cannot separate them.",
+    "All ratios to Luescher omitted until convention is pinned and transverse size R is extrapolated.",
+    "d is R-dependent (cubic scan R=L gave +0.167 +/- 0.560; fixed R=56 gave -1.152 +/- 0.162 without L_w=20 and -1.412 +/- 0.097 with it)."
+  ]
 }

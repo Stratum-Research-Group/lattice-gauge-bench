@@ -188,20 +188,40 @@ To separate transverse squeezing (`R = L` shrinking with `L`) from the intrinsic
 - `aE = 0.011278·L − 0.0903`, `√σ = 0.10620 ± 0.00071` (`+9.06 ± 0.67%`), `χ²/dof = 5.10 / 4`.
 - Free `1/L`: `d = +0.167 ± 0.560` (`Δχ² = 0.09`), no measurable `1/L` term.
 
-### 4-point fixed-transverse results (`64 × 56 × 56 × L_w`, `lev 1`, `dir = 2`, 40 blocks)
+### 5-point fixed-transverse results (`64 × 56 × 56 × L_w`, `lev 1`, `dir = 2`, 40 blocks)
 
-| `L_w` | Fit window | `aE_w` | `SE` | `%` | `χ²/dof` |
+`L_w = 20` adopts `t = 6..10` (`0.12188 ± 0.00349`, `p = 0.862`), retiring `t = 4..10` (`0.12426 ± 0.00245`, `p = 0.004`) where `t = 4, 5` were excited-state contaminated. `t_min` scans on `L_w = 36` (`t = 2..7` to `5..8`, `p = 0.37–0.90`) and `L_w = 40` (`p = 0.16–0.52`) are stable.
+
+| `L_w` | Fit window | `aE_w` | `SE` | `χ²/dof` | `p` |
 |---:|:---:|---:|---:|---:|---:|
-| `20` | `t = 4..10` | `0.12426` | `0.00245` | `1.97%` | `8.42 / 5` |
-| `28` | `t = 4..8` | `0.22619` | `0.00350` | `1.55%` | `3.84 / 3` |
-| `36` | `t = 3..7` | `0.31026` | `0.00333` | `1.07%` | `1.64 / 3` |
-| `40` | `t = 3..7` | `0.36162` | `0.00529` | `1.46%` | `2.93 / 3` |
+| `20` | `t = 6..10` | `0.12188` | `0.00349` | `0.75 / 3` | `0.862` |
+| `24` | `t = 4..10` | `0.18418` | `0.00403` | `3.80 / 5` | `0.579` |
+| `28` | `t = 4..8` | `0.22619` | `0.00350` | `3.84 / 3` | `0.279` |
+| `36` | `t = 3..7` | `0.31026` | `0.00333` | `1.64 / 3` | `0.650` |
+| `40` | `t = 3..7` | `0.36162` | `0.00529` | `2.93 / 3` | `0.403` |
 
-### Fits against reference `0.09737`
-- **Free `1/L` with constant (`σL + c + d/L`):** `d = -1.622 ± 1.014` (`3.10 × Lüscher`), `c = +0.0141 ± 0.0773` (consistent with **zero**), `√σ = 0.09784 ± 0.00702` (`+0.49%`), `χ²/dof = 2.32 / 1`.
-- **Constant-free free `1/L` (`σL + d/L`):** `d = -1.438 ± 0.081` (`2.75 × Lüscher`, **`-17.79σ`** from zero), `√σ = 0.09911 ± 0.00058` (`+1.79%`), `χ²/dof = 2.36 / 2` (`1.18`).
-- **Linear (`σL + c`):** `√σ = 0.10836 ± 0.00100` (`+11.29%`), `c = -0.1091`, `χ²/dof = 4.88 / 2`.
-- **Fixed Lüscher with constant (`σL + c − π/(6L)`):** `√σ = 0.10508 ± 0.00103` (`+7.92%`), `c = -0.0693 ± 0.0062`, `χ²/dof = 3.50 / 2`.
-- **Fixed Lüscher, constant-free (`σL − π/(6L)`):** rejected (`χ²/dof = 130.04 / 3`).
+### Consecutive slopes (`R = 56`, `Lt = 64`)
+- `20 → 24`: `0.01558 ± 0.00133` (`√ = 0.1248`) — `L_w = 20` sits `5.1σ` below the line through `24..40`
+- `24 → 28`: `0.01050 ± 0.00133` (`√ = 0.1025`)
+- `28 → 36`: `0.01051 ± 0.00060` (`√ = 0.1025`)
+- `36 → 40`: `0.01284 ± 0.00156` (`√ = 0.1133`)
 
-`64 × 56 × 56 × 24` (`n_meas = 13,000`, `--no-flow`) is running (`task-2013`) to add `dof = 1` directly where the `1/L` curvature is strongest.
+### Fits on all 5 points (`L_w = 20, 24, 28, 36, 40`)
+- **`σL + c`:** `√σ = 0.10762 ± 0.00113`, `c = -0.1026 ± 0.0072`, `χ²/dof = 12.18 / 3` (`p = 0.00679`) — **rejected**.
+- **`σL + c + d/L`:** `√σ = 0.09113 ± 0.00707`, `c = +0.0872 ± 0.0736`, `d = -2.591 ± 1.000`, `χ²/dof = 5.47 / 2` (`p = 0.0649`).
+- **`σL + d/L` (`c = 0`):** `√σ = 0.09911 ± 0.00063`, `d = -1.412 ± 0.097`, `χ²/dof = 6.87 / 3` (`p = 0.0761`).
+- **`σL + c + d/L²`:** `√σ = 0.09650 ± 0.00453`, `c = -0.0027 ± 0.0376`, `d = -24.05 ± 8.89`, `χ²/dof = 4.87 / 2` (`p = 0.0877`).
+- **`σL + d/L²` (`c = 0`):** `√σ = 0.09618 ± 0.00048`, `d = -24.67 ± 1.69`, `χ²/dof = 4.87 / 3` (`p = 0.181`).
+- **1-param Nambu-Goto:** `√σ = 0.09398`, `χ²/dof = 79.79 / 4` (`p = 1.93e-16`) — **decisively rejected**.
+
+### Fits on 4 points (`L_w = 24, 28, 36, 40`, `L_w = 20` dropped)
+- **`σL + c`:** `√σ = 0.10408 ± 0.00161`, `c = -0.0770 ± 0.0107`, `χ²/dof = 1.76 / 2` (`p = 0.414`) — *not a physical closed-string description* (a closed flux tube has no endpoint self-energy, `c ≠ 0`).
+- **`σL + d/L` (`c = 0`):** `√σ = 0.09793 ± 0.00087`, `d = -1.152 ± 0.162`, `χ²/dof = 2.83 / 2` (`p = 0.243`) — *uninterpreted `R = 56` coefficient; `R`-dependent*.
+- **`σL + d/L²` (`c = 0`):** `√σ = 0.09584 ± 0.00063`, `d = -22.44 ± 3.20`, `χ²/dof = 4.19 / 2` (`p = 0.123`).
+- **1-param Nambu-Goto:** `√σ = 0.09482`, `χ²/dof = 16.13 / 3` (`p = 0.00107`) — **rejected**.
+
+**Notes:**
+- `1/L` and `1/L²` have the same number of parameters with `Δχ² = 2.00` (`p = 0.076` vs `0.181`); the data **cannot separate them**.
+- All `"times Lüscher"` ratios are omitted until the convention is pinned and the transverse size `R` is extrapolated.
+- `d` is `R`-dependent (cubic `R = L` gave `+0.167 ± 0.560`; fixed `R = 56` gave `-1.152 ± 0.162` on `L_w = 24..40` and `-1.412 ± 0.097` on `L_w = 20..40`).
+- Do not run another `L_w` point until a second fixed-transverse size (e.g. `64 × 48 × 48 × 20`) establishes `d(R)`.
