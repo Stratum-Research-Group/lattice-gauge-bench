@@ -38,5 +38,13 @@
   - `t = 3..8`: `a_m0 = 0.38084 ± 0.00600` (`1.6%` rel. SE, `χ²/dof = 2.342`).
   - **`40⁴ − 40 × 48³` = `+0.00515 ± 0.00854` (`+0.60σ`)** — consistent across both boxes. `C3` is closed.
 
-## 3. Next Concrete Step (Under `A2`)
+## 3. Pre-Registered Uniform Fit Rule for `A2` (Locked Before Runs)
+
+To prevent per-box tuning after seeing `χ²`, every `A2` ensemble uses one identical rule; any exception is logged explicitly as a deviation:
+
+- **`a1pp` (`0++`):** `blocked_covariance_fit.py --channel a1pp --states 1 --t-min-scan 2 --t-max 6 --n-blocks 40`.
+- **`torelon`:** exact symmetric-cosh `m_eff(t)` (`lev 1`, `40` jackknife blocks) using the blind plateau rule (`len ≥ 3`, `t_min ≥ 3`, consecutive `|Δm_eff| / √(se_t² + se_{t+1}²) ≤ 1.5`, `se / m_eff ≤ 5%`; central = inverse-variance weighted mean over all passing windows; `stat = min(se_win)`; `sys = (max − min)/2` in quadrature).
+- **Deviation policy:** if a box fails to produce a passing window or fails `χ²`, report the failure as a deviation rather than changing `states`, `t_min`, or `t_max` for that box.
+
+## 4. Next Concrete Step (Under `A2`)
 Run clean-tree CUDA ensembles at pinned `HEAD` for `2.509 20×26³` and the `2.600` bracket, retaining binaries and `.meta`, then re-adjudicate `gate06` against the frozen `configs/su2.json` thresholds before opening `gate07`.
