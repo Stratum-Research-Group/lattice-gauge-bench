@@ -120,3 +120,14 @@ The torelon gate should require **convergence across smearing levels (`lev 1, 2,
 - **`40 × 28³` (`lev 1, 2`, `t = 4..8`):** `0.09678 ± 0.00048` (`-0.38σ`) and `0.09719 ± 0.00051` (`+0.37σ`) vs `0.09698(24)` — **clean**.
 - **`40⁴` (`lev 1, 2`, `t = 4..10`):** `0.09924 ± 0.00058` (**`+2.98σ`**, marginal by `0.02σ` against `3.0σ`) and `0.09888 ± 0.00071` (`+2.04σ`) vs `0.09737(23)` — **marginal, not clean agreement**.
 - **Like-for-like internal consistency:** inverting our own `R = 56` finite-volume fits through `nambu_goto_a_sqrt_sigma(aE(40), 40)` gives `0.09886` (`1/L` form, **`-0.45σ`** from `lev 1`, **`-0.02σ`** from `lev 2`) and `0.09839` (`1/L²` form, **`-1.47σ`** from `lev 1`, **`-0.69σ`** from `lev 2`). So the extraction and Nambu–Goto conversion are internally consistent; the difference is localized to the raw torelon mass at `40⁴` (`0.36670` measured / `0.36383` `R = 56` fit vs Teper's `40³ × 40` anchor). `gate07` carries this precisely: **our torelon mass at `40⁴` is `~1.5%` above Teper's at the same volume, while our own finite-volume fit agrees with our measurement.**
+
+## 8. `Gate07` Multi-Level Continuum Closure (`R₀ = m₀ / √σ_NG`)
+
+Evaluated under **multi-level convergence (`lev 1, 2, 3`)** using the clean-tree `A2` (`2.509 20×26³` `r2`, `2.600 30×36³`) and `β = 2.700` (`40 × 48³`, `40⁴`) ensembles:
+
+- **Primary closure (`2.700 40 × 48³`, as wired in `su2_gate07_runner.py`):**
+  - `2.509 20×26³`: `a²σ = 0.03241`, `R₀ = 3.735 ± 0.055`
+  - `2.600 30×36³`: `a²σ = 0.01790`, `R₀ = 3.867 ± 0.045`
+  - `2.700 40×48³`: `a²σ = 0.00980`, `R₀ = 3.845 ± 0.079`
+  - **Continuum `R₀ = 3.958 ± 0.088`** (`χ²/dof = 0.75 / 1`, `p = 0.386`, **`+1.94σ`** vs published `3.781 ± 0.023`) — **PASS**.
+- **Sensitivity check (`2.700 40⁴`):** `R₀ = 3.902 ± 0.052` → **Continuum `R₀ = 3.988 ± 0.070`** (`χ²/dof = 0.18 / 1`, `p = 0.672`, **`+2.80σ`** vs `3.781 ± 0.023`) — **PASS**.
