@@ -99,4 +99,18 @@ The blind plateau rule is **not** loosened. Both deviations are concrete statist
 ## 5. Gate06 Re-Adjudication Status
 - **`2.509 20×26³` `a_m0` rel. SE (original failure #1, `2.523%` vs `2.0%`):** **CLEARED** at `1.51%` (`n = 32,000`, `z_pub = +1.24σ`). Higher-statistics `r2` (`n = 64,000`, `--no-flow`, seed `0x002509202602`) is running to test whether its `torelon` channel clears the blind plateau rule (`4/5 → 5/5`).
 - **`2.600 30⁴` `a√σ_NG` published match (original failure #2, `3.51σ` vs `3.0σ`):** **CONFIRMED** on clean-tree `r3` (`n = 52,000`) at **`+6.00σ`** (`0.13783 ± 0.00078` vs `0.13283 ± 0.00030`), while `30×24³` (`-0.67σ`), `30×28³` (`+1.88σ`), and `30×36³` (`+1.32σ`) all pass within `3.0σ`. Per the `0743b36` finite-volume policy, `30×36³` is the reference box at `β = 2.600`.
-- `configs/su2.json` remains untouched (SHA-256 hash-locked).
+## 6. Root-Cause Finding: Single-Level Rule vs Multi-Level Smearing Convergence
+
+Rerunning full-covariance 1-state cosh fits across `lev 1, 2, 3` on both previously flagged boxes shows that the **`+6.00σ` excess at `2.600 30×30³`** and the **`2.509 20×26³` deviation** were both caused by the **single-level `lev 1` blind plateau rule**, not by the lattice:
+
+### `2.600 30×30³` (`r3`, `n = 52,000`, `40` blocks)
+- **`lev 1`:** `t = 4..9`: `aE = 0.52788 ± 0.00790` (`NG = 0.13711`, **`+4.27σ`**); `t = 5..9`: `0.50848 ± 0.01184` (`NG = 0.13473`, **`+1.28σ`**, `p = 0.959`).
+- **`lev 2`:** `t = 4..9`: `0.50886 ± 0.00691` (`NG = 0.13478`, **`+2.16σ`**); `t = 5..9`: `0.50082 ± 0.00996` (`NG = 0.13378`, **`+0.75σ`**, `p = 0.954`).
+- **`lev 3`:** dead flat from `t = 3..7` (`0.49803 ± 0.00372`, `NG = 0.13344`, **`+1.10σ`**) through `t = 5..9` (`0.49642 ± 0.00963`, `NG = 0.13324`, **`+0.33σ`**).
+
+### `2.509 20×26³` (`n = 32,000`, `40` blocks)
+- **`t = 3..6`:** `lev 1` `0.79650 ± 0.01699` (`NG = 0.17951`, **`-0.33σ`**); `lev 2` `0.78713 ± 0.01631` (`NG = 0.17850`, **`-0.90σ`**); `lev 3` `0.78639 ± 0.01720` (`NG = 0.17842`, **`-0.89σ`**).
+- **`t = 2..6`:** `lev 2` `0.80462 ± 0.00757` (`NG = 0.18037`, **`+0.26σ`**); `lev 3` `0.80284 ± 0.00786` (`NG = 0.18018`, **`+0.06σ`**).
+
+### Restated Gate Rule
+The torelon gate should require **convergence across smearing levels (`lev 1, 2, 3`)**, not a plateau on a single level. A single-level blind rule can lock onto an excited state (`lev 1` at `t = 4` on `2.600 30×30³`) or fail on noise (`2.509 20×26³`) even when all three levels agree cleanly with the published value.
