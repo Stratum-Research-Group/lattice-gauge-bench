@@ -84,7 +84,14 @@ The blind plateau rule is **not** loosened. Both deviations are concrete statist
 - **`a1pp` (`0++`, 1-state `t = 2..6`):** **`a_m0 = 0.49765 ± 0.00582` (`1.17%`, `χ²/dof = 0.886`, `z_pub = -0.34σ`)** — clears the `χ²/dof = 5.310` flagged pass and breaks the apparent monotone `β = 2.600` `z_pub` trend (`+0.33σ → +1.12σ → -0.34σ → +2.52σ`).
 - **`torelon` (`lev 1`, exact symmetric cosh, blind plateau rule):** **still `DEVIATION` (no passing window).** Doubling statistics dropped `t = 6` below the `5.0%` cap (`6.01% → 4.64%`), but sharpened the decay at `t = 3→4` (`1.94σ`) and **`t = 4→5` (`1.79σ`)**, leaving only two points (`t = 5..6`: `0.50964 ± 0.01369 → 0.48536 ± 0.02250`, `0.92σ`) before `t = 7` crosses the cap (`6.16%`).
 
+### `2.600 30×30³` third doubling (`n = 52,000`, fresh seed `0x002600303003`, `--no-flow`, `57m39s`)
+- **`a1pp` (`0++`, 1-state `t = 2..6`):** **`a_m0 = 0.50614 ± 0.00341` (`0.67%`, `χ²/dof = 1.325`, `z_pub = +1.13σ`)**.
+- **`torelon` (`lev 1`, exact symmetric cosh, blind plateau rule):** **PASS (`n_pass = 3`: `t = 4..6`, `t = 4..7`, `t = 5..7`).**
+  - `t = 7` dropped to `4.95%` (under the `5.0%` cap), unlocking three passing windows: `t = 4..6` (`0.53598 ± 0.00508`), `t = 4..7` (`0.53441 ± 0.00498`), `t = 5..7` (`0.52773 ± 0.00784`).
+  - Central value: **`aE_w = 0.53391 ± 0.00646`** (`stat = 0.00498`, `sys = 0.00412` across passing window means `m_w`).
+  - **`a√σ_NG = 0.13783 ± 0.00078` (`0.56%`)**, **`z_pub = +6.00σ`** vs `0.13283 ± 0.00030`.
+
 ### Summary of `A2`
-- **`a1pp`:** passes cleanly on **5 of 5** boxes (with the `2.600 30×30³` rescue run clearing the `χ²/dof = 5.310` flag).
-- **`torelon`:** passes on **3 of 5** boxes (`2.600 30×24³, 30×28³, 30×36³`), with **2 deviations** (`2.509 20×26³` and `2.600 30×30³`) and their exact causes recorded above. `a1pp` is solid; `torelon` is thin.
+- **`a1pp`:** passes cleanly on **5 of 5** boxes.
+- **`torelon`:** passes the blind plateau rule on **4 of 5** boxes (`2.600 30×24³, 30×28³, 30×30³, 30×36³`), with **1 remaining deviation** (`2.509 20×26³`). The `2.600 30×30³` clean-tree run reproduces the high `a√σ_NG` excess at `+6.00σ` vs published `0.13283 ± 0.00030`.
 - The blind plateau rule stays unchanged.
