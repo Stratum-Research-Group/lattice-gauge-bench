@@ -131,3 +131,4 @@ Evaluated under **multi-level convergence (`lev 1, 2, 3`)** using the clean-tree
   - `2.700 40×48³`: `a²σ = 0.00980`, `R₀ = 3.845 ± 0.079`
   - **Continuum `R₀ = 3.958 ± 0.088`** (`χ²/dof = 0.75 / 1`, `p = 0.386`, **`+1.94σ`** vs published `3.781 ± 0.023`) — **PASS**.
 - **Sensitivity check (`2.700 40⁴`):** `R₀ = 3.902 ± 0.052` → **Continuum `R₀ = 3.988 ± 0.070`** (`χ²/dof = 0.18 / 1`, `p = 0.672`, **`+2.80σ`** vs `3.781 ± 0.023`) — **PASS**.
+- **4-point linearity check (adding `β = 2.427 16×20³` from `runs/su2_gate05.json`):** `L√σ = 4.79` (matched physical volume to `2.509–2.700`), `a²σ = 0.05744`, `R₀ = 3.552 ± 0.064`. Adding it to the primary 3-point fit gives **Continuum `R₀ = 3.973 ± 0.058`**, `slope = -7.22`, **`χ²/dof = 0.81 / 2` (`p = 0.668`)** — `2.427` lands cleanly on the `a²` line (`+3.07σ` vs `3.781 ± 0.023` due to the tightened `0.058` error).
