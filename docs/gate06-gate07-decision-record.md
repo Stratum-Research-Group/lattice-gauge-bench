@@ -131,4 +131,8 @@ Evaluated under **multi-level convergence (`lev 1, 2, 3`)** using the clean-tree
   - `2.700 40×48³`: `a²σ = 0.00980`, `R₀ = 3.845 ± 0.079`
   - **Continuum `R₀ = 3.958 ± 0.088`** (`χ²/dof = 0.75 / 1`, `p = 0.386`, **`+1.94σ`** vs published `3.781 ± 0.023`) — **PASS**.
 - **Sensitivity check (`2.700 40⁴`):** `R₀ = 3.902 ± 0.052` → **Continuum `R₀ = 3.988 ± 0.070`** (`χ²/dof = 0.18 / 1`, `p = 0.672`, **`+2.80σ`** vs `3.781 ± 0.023`) — **PASS**.
-- **4-point linearity check (adding `β = 2.427 16×20³` from `runs/su2_gate05.json`):** `L√σ = 4.79` (matched physical volume to `2.509–2.700`), `a²σ = 0.05744`, `R₀ = 3.552 ± 0.064`. Adding it to the primary 3-point fit gives **Continuum `R₀ = 3.973 ± 0.058`**, `slope = -7.22`, **`χ²/dof = 0.81 / 2` (`p = 0.668`)** (`+3.07σ` vs `3.781 ± 0.023`). **Caveat:** `3.973` sits above all four measured points (`3.552, 3.735, 3.867, 3.845`), and `2.700` (`3.845`) sits below `2.600` (`3.867`); the `+3.07σ` tension is driven by assuming `a²` linearity across a `6×` range in `a²σ` (from `2.427` to `2.700`), not by a failure of the converged `a1pp` masses.
+- **4-point linearity check & fit-form systematic (`β = 2.427, 2.509, 2.600, 2.700`):**
+  - **Linear 4-pt (`2.427..2.700`):** `R₀(0) = 3.973 ± 0.058` (`slope = -7.22`, `χ²/dof = 0.81 / 2`, `p = 0.668`, `+3.07σ` vs `3.781 ± 0.023`).
+  - **Linear 3-pt (`2.509..2.700`):** `R₀(0) = 3.958 ± 0.088` (`χ²/dof = 0.76 / 1`, `p = 0.384`, `+1.93σ`).
+  - **Quadratic 4-pt (`2.427..2.700`):** `R₀(0) = 3.922 ± 0.137` (`χ²/dof = 0.64 / 1`, `p = 0.424`, `+1.01σ`).
+  - **Fit-form spread:** **`3.922` to `3.973`** (`spread = 0.051`, `half-spread = 0.025`). The three forms agree within `0.051` (smaller than the statistical error on any single fit), while `3.973` overshoots all four measured points (`3.552, 3.735, 3.867, 3.845`) because of the `6×` range in `a²σ`.
