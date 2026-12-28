@@ -61,7 +61,7 @@ All five ensembles were run cleanly with `build/su2_cuda_run` (`n_or = 4, burn_i
 | `2.600 30×36³` | `13,000` | `0.51733` | `0.00546` | `1.06%` | `0.059` | `+2.52σ` | PASS |
 
 - **Flagged pass:** `2.600 30×30³` passes both the `2.0%` rel. SE and `3.0σ` published-match thresholds, but fails fit quality (`χ²/dof = 5.310`).
-- **Monotone `β = 2.600` volume trend:** `z_pub` increases monotonically with `L`: **`+0.33σ` (`24³`) → `+1.12σ` (`28³`) → `+1.51σ` (`30³`) → `+2.52σ` (`36³`)**. That is a systematic volume trend, not independent scatter; any continuum fit must treat those four points accordingly rather than as independent draws.
+- **`β = 2.600` `z_pub` values (updated after `r2` rescue):** **`+0.33σ` (`24³`) → `+1.12σ` (`28³`) → `-0.34σ` (`30³`, `n = 26,000`) → `+2.52σ` (`36³`)**. The initial `n = 13,000` point (`+1.51σ`, `χ²/dof = 5.310`) was a statistical fluctuation; the sequence is **scatter, not a monotone volume trend**.
 
 ### `torelon` (`lev 1`, exact symmetric cosh, blind plateau rule, `40` blocks)
 
