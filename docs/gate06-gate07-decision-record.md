@@ -80,7 +80,11 @@ The blind plateau rule is **not** loosened. Both deviations are concrete statist
 - **`2.509 20×26³` (`n = 32,000`):** `t = 3: 0.83793 ± 0.01211 (1.45%)`, `t = 4: 0.78286 ± 0.02308 (2.95%, |Δm|/se = 2.11)`, `t = 5: 0.83787 ± 0.04327 (5.16%)`, `t = 6+: ≥ 20.9%` / `nan`. Both the `1.5σ` consecutive-step limit (`t = 3→4`) and the `5.0%` rel. error cap (`t = 5`) reject any `len ≥ 3` window starting at `t_min ≥ 3`.
 - **`2.600 30×30³` (`n = 13,000`):** `t = 3: 0.56444 ± 0.00595 (1.05%)`, `t = 4: 0.52753 ± 0.00985 (1.87%, |Δm|/se = 3.21)`, `t = 5: 0.51999 ± 0.01840 (3.54%, |Δm|/se = 0.36)`, `t = 6: 0.48702 ± 0.02925 (6.01%)`. Excited-state decay is still visible at `t = 3→4`, leaving only two flat points (`t = 4..5`) before `t = 6` crosses the `5.0%` rel. error cap.
 
+### `2.600 30×30³` rescue run (`n = 26,000`, fresh seed `0x002600303002`, `--no-flow`, `29m23s`)
+- **`a1pp` (`0++`, 1-state `t = 2..6`):** **`a_m0 = 0.49765 ± 0.00582` (`1.17%`, `χ²/dof = 0.886`, `z_pub = -0.34σ`)** — clears the `χ²/dof = 5.310` flagged pass and breaks the apparent monotone `β = 2.600` `z_pub` trend (`+0.33σ → +1.12σ → -0.34σ → +2.52σ`).
+- **`torelon` (`lev 1`, exact symmetric cosh, blind plateau rule):** **still `DEVIATION` (no passing window).** Doubling statistics dropped `t = 6` below the `5.0%` cap (`6.01% → 4.64%`), but sharpened the decay at `t = 3→4` (`1.94σ`) and **`t = 4→5` (`1.79σ`)**, leaving only two points (`t = 5..6`: `0.50964 ± 0.01369 → 0.48536 ± 0.02250`, `0.92σ`) before `t = 7` crosses the cap (`6.16%`).
+
 ### Summary of `A2`
-- **`a1pp`:** passes on **5 of 5** boxes (one flagged pass on fit quality: `2.600 30×30³` at `χ²/dof = 5.310`), with a monotone `β = 2.600` `z_pub` trend (`+0.33σ → +1.12σ → +1.51σ → +2.52σ`).
+- **`a1pp`:** passes cleanly on **5 of 5** boxes (with the `2.600 30×30³` rescue run clearing the `χ²/dof = 5.310` flag).
 - **`torelon`:** passes on **3 of 5** boxes (`2.600 30×24³, 30×28³, 30×36³`), with **2 deviations** (`2.509 20×26³` and `2.600 30×30³`) and their exact causes recorded above. `a1pp` is solid; `torelon` is thin.
-- **`2.600 30×30³`** is one flat point short of a passing window (cheapest to rescue with additional statistics if desired); `2.509 20×26³` already has `32,000` measurements and still fails the step limit.
+- The blind plateau rule stays unchanged.
