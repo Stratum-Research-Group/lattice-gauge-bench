@@ -46,5 +46,34 @@ To prevent per-box tuning after seeing `χ²`, every `A2` ensemble uses one iden
 - **`torelon`:** exact symmetric-cosh `m_eff(t)` (`lev 1`, `40` jackknife blocks) using the blind plateau rule (`len ≥ 3`, `t_min ≥ 3`, consecutive `|Δm_eff| / √(se_t² + se_{t+1}²) ≤ 1.5`, `se / m_eff ≤ 5%`; central = inverse-variance weighted mean over all passing windows; `stat = min(se_win)`; `sys = (max − min)/2` across the passing window means `m_w` in quadrature).
 - **Deviation policy:** if a box fails to produce a passing window or fails `χ²`, report the failure as a deviation rather than changing `states`, `t_min`, or `t_max` for that box.
 
-## 4. Next Concrete Step (Under `A2`)
-Run clean-tree CUDA ensembles at pinned `HEAD` for `2.509 20×26³` and the `2.600` bracket, retaining binaries and `.meta`, then re-adjudicate `gate06` against the frozen `configs/su2.json` thresholds before opening `gate07`.
+## 4. Clean-Tree `A2` Results (`6f8bb8d`, `build/su2_a2_6f8bb8d/`)
+
+All five ensembles were run cleanly with `build/su2_cuda_run` (`n_or = 4, burn_in = 2000, stride = 3, s0 = 4, s1 = 10, s2 = 20, alpha_ape = 0.5`) and evaluated under the locked uniform rule in Section 3 (`1f9bf50`) without re-tuning.
+
+### `a1pp` (`0++`, 1-state `t = 2..6`, `40` blocks)
+
+| Box | `n_meas` | `a_m0` | `SE` | `%` | `χ²/dof` | `z_pub` | Status |
+|:---|---:|---:|---:|---:|---:|---:|:---|
+| `2.509 20×26³` | `32,000` | `0.67063` | `0.01014` | `1.51%` | `0.610` | `+1.24σ` | PASS |
+| `2.600 30×24³` | `13,000` | `0.50267` | `0.00660` | `1.31%` | `0.433` | `+0.33σ` | PASS |
+| `2.600 30×28³` | `13,000` | `0.50923` | `0.00704` | `1.38%` | `0.155` | `+1.12σ` | PASS |
+| `2.600 30×30³` | `13,000` | `0.51444` | `0.00859` | `1.67%` | **`5.310`** | `+1.51σ` | **FLAGGED PASS** (fit quality) |
+| `2.600 30×36³` | `13,000` | `0.51733` | `0.00546` | `1.06%` | `0.059` | `+2.52σ` | PASS |
+
+- **Flagged pass:** `2.600 30×30³` passes both the `2.0%` rel. SE and `3.0σ` published-match thresholds, but fails fit quality (`χ²/dof = 5.310`).
+- **Monotone `β = 2.600` volume trend:** `z_pub` increases monotonically with `L`: **`+0.33σ` (`24³`) → `+1.12σ` (`28³`) → `+1.51σ` (`30³`) → `+2.52σ` (`36³`)**. That is a systematic volume trend, not independent scatter; any continuum fit must treat those four points accordingly rather than as independent draws.
+
+### `torelon` (`lev 1`, exact symmetric cosh, blind plateau rule, `40` blocks)
+
+| Box | `n_pass` | `aE_w` | `tot` (`stat`, `sys`) | `a√σ_NG` | `SE` (`%`) | `z_pub` | Status |
+|:---|---:|---:|---:|---:|---:|---:|:---|
+| `2.509 20×26³` | `0` | — | — | — | — | — | **DEVIATION** (no passing window) |
+| `2.600 30×24³` | `1` | `0.37378` | `0.00490` (`0.00490`, `0.00000`) | `0.13228` | `0.00077` (`0.58%`) | `-0.67σ` | PASS |
+| `2.600 30×28³` | `6` | `0.46470` | `0.00461` (`0.00337`, `0.00315`) | `0.13411` | `0.00061` (`0.46%`) | `+1.88σ` | PASS |
+| `2.600 30×30³` | `0` | — | — | — | — | — | **DEVIATION** (no passing window) |
+| `2.600 30×36³` | `1` | `0.61448` | `0.00631` (`0.00631`, `0.00000`) | `0.13378` | `0.00065` (`0.49%`) | `+1.32σ` | PASS |
+
+### Inspection of the two `NO PASSING PLATEAU WINDOW` deviations
+
+- **`2.509 20×26³` (`n = 32,000`):** `t = 3: 0.83793 ± 0.01211 (1.45%)`, `t = 4: 0.78286 ± 0.02308 (2.95%, |Δm|/se = 2.11)`, `t = 5: 0.83787 ± 0.04327 (5.16%)`, `t = 6+: ≥ 20.9%` / `nan`. Both the `1.5σ` consecutive-step limit (`t = 3→4`) and the `5.0%` rel. error cap (`t = 5`) reject any `len ≥ 3` window starting at `t_min ≥ 3`.
+- **`2.600 30×30³` (`n = 13,000`):** `t = 3: 0.56444 ± 0.00595 (1.05%)`, `t = 4: 0.52753 ± 0.00985 (1.87%, |Δm|/se = 3.21)`, `t = 5: 0.51999 ± 0.01840 (3.54%, |Δm|/se = 0.36)`, `t = 6: 0.48702 ± 0.02925 (6.01%)`. Excited-state decay is still visible at `t = 3→4`, leaving only two flat points (`t = 4..5`) before `t = 6` crosses the `5.0%` rel. error cap.
