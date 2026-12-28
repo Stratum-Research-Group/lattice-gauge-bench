@@ -95,3 +95,8 @@ The blind plateau rule is **not** loosened. Both deviations are concrete statist
 - **`a1pp`:** passes cleanly on **5 of 5** boxes.
 - **`torelon`:** passes the blind plateau rule on **4 of 5** boxes (`2.600 30×24³, 30×28³, 30×30³, 30×36³`), with **1 remaining deviation** (`2.509 20×26³`). The `2.600 30×30³` clean-tree run reproduces the high `a√σ_NG` excess at `+6.00σ` vs published `0.13283 ± 0.00030`.
 - The blind plateau rule stays unchanged.
+
+## 5. Gate06 Re-Adjudication Status
+- **`2.509 20×26³` `a_m0` rel. SE (original failure #1, `2.523%` vs `2.0%`):** **CLEARED** at `1.51%` (`n = 32,000`, `z_pub = +1.24σ`). Higher-statistics `r2` (`n = 64,000`, `--no-flow`, seed `0x002509202602`) is running to test whether its `torelon` channel clears the blind plateau rule (`4/5 → 5/5`).
+- **`2.600 30⁴` `a√σ_NG` published match (original failure #2, `3.51σ` vs `3.0σ`):** **CONFIRMED** on clean-tree `r3` (`n = 52,000`) at **`+6.00σ`** (`0.13783 ± 0.00078` vs `0.13283 ± 0.00030`), while `30×24³` (`-0.67σ`), `30×28³` (`+1.88σ`), and `30×36³` (`+1.32σ`) all pass within `3.0σ`. Per the `0743b36` finite-volume policy, `30×36³` is the reference box at `β = 2.600`.
+- `configs/su2.json` remains untouched (SHA-256 hash-locked).
