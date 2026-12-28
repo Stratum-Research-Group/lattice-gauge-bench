@@ -114,3 +114,8 @@ Rerunning full-covariance 1-state cosh fits across `lev 1, 2, 3` on both previou
 
 ### Restated Gate Rule
 The torelon gate should require **convergence across smearing levels (`lev 1, 2, 3`)**, not a plateau on a single level. A single-level blind rule can lock onto an excited state (`lev 1` at `t = 4` on `2.600 30×30³`) or fail on noise (`2.509 20×26³`) even when all three levels agree cleanly with the published value.
+
+## 7. `β = 2.700` Like-for-Like Status (`40 × 28³` Clean, `40⁴` Marginal)
+- **Strict like-for-like references in Athenodorou & Teper (2021):** only `l = 28` (`0.09698(24)`, Table 12) and `l = 40` (`0.09737(23)`, Table 1) exist at `β = 2.70` (no `36³` or `48³` reference; no `L = 32` binary on disk).
+- **`40 × 28³` (`lev 1, 2`, `t = 4..8`):** `0.09678 ± 0.00048` (`-0.38σ`) and `0.09719 ± 0.00051` (`+0.37σ`) vs `0.09698(24)` — **clean**.
+- **`40⁴` (`lev 1, 2`, `t = 4..10`):** `0.09924 ± 0.00058` (**`+2.98σ`**, marginal by `0.02σ` against `3.0σ`) and `0.09888 ± 0.00071` (`+2.04σ`) vs `0.09737(23)` — **marginal, not clean agreement**. The `~+1.5–1.9%` elevation is flat from `t = 4` to `t = 12` and across smearing levels, so `gate07` must either raise statistics on `40⁴` to pin it or carry the `~1.5%` systematic explicitly.
