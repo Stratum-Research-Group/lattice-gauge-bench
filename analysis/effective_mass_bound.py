@@ -843,7 +843,11 @@ def main():
     rows = [{"t": t, "C": float(C_full[t]), "m_eff": float(m[t]), "err": float(err[t]),
              "m_cosh": float(m_cosh[t]), "mirror": mirror_estimate(m[t], t, Lt),
              "sd": float(tb["sd_n"][t]),
-             "eps_certified": float(eps_cert[t]), "eps_illustrative": float(eps_illus[t])}
+             "eps_certified": float(eps_cert[t]), "eps_illustrative": float(eps_illus[t]),
+             "eps_second_moment_neff": float(
+                 (tb["V_n"][t] / (8.0 * tb["sd_n"][t]) +
+                  eps_empirical_bernstein(tb["V_n"][t], 16.0 * tb["sd_n"][t], n_meas / 3.0, args.delta))
+                 if tb["sd_n"][t] > 0.0 else 0.0)}
             for t in range(len(m))]
 
     print(f"source: {data['_source']}")
