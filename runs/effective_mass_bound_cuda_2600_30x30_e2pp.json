@@ -8,6 +8,7 @@
   "delta": 0.05,
   "b_certified": 64.00000000000001,
   "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1; e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -48 (width 64 for 24 ops)",
+  "envelope_status": "superseded_by_second_moment_neff",
   "b_empirical": 0.012807358290804125,
   "n_operators": 24,
   "operator_bounds": [

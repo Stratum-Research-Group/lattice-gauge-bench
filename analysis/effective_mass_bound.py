@@ -884,6 +884,7 @@ def main():
             "source": data["_source"], "channel": label, "beta": data["beta"], "Lt": Lt,
             "n_meas": n_meas, "n_blocks": len(blocks), "delta": args.delta,
             "b_certified": b_cert if has_cert else None, "b_certified_source": tb["b_certified_source"],
+            "envelope_status": "superseded_by_second_moment_neff",
             "b_empirical": tb["b_empirical"], "n_operators": tb["n_operators"],
             "operator_bounds": tb["operator_bounds"], "M": tb["M"],
             "rows": rows, "bounds": bounds, "bounds_certified": bounds_cert,
