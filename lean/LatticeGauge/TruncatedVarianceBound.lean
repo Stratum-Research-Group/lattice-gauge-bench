@@ -145,4 +145,33 @@ theorem abs_mean_sub_trunc_mean_le_sq {N : ℕ} (hN : 0 < N) {τ : ℝ} (hτ : 0
       ≤ ((∑ i : Fin N, (X i) ^ 2) / τ) / (N : ℝ) := div_le_div_of_nonneg_right hle hNpos.le
     _ = (∑ i : Fin N, (X i) ^ 2) / (τ * (N : ℝ)) := by field_simp
 
+/-- **Combined second-moment truncation bias and effective-sample-size empirical Bernstein bound.**
+The empirical Bernstein step is applied at an effective sample size `N_eff` under a mixing
+hypothesis (e.g. `∑ ρ ≤ 1`, giving `N_eff ≥ N / 3`); this substitution is an explicit
+hypothesis rather than a consequence of the truncation bias bound, keeping the second-moment
+hypothesis (`V`) and the mixing hypothesis (`N_eff`) separable. -/
+theorem abs_mean_sub_true_mean_le_of_sq_neff
+    {N : ℕ} (hN : 0 < N) {τ V δ N_eff μ : ℝ}
+    (hτ : 0 < τ) (hV : 0 ≤ V) (hδ : 0 < δ) (hδ1 : δ < 3) (hNeff : 0 < N_eff)
+    (X : Fin N → ℝ)
+    (hsq : (∑ i : Fin N, (X i) ^ 2) / (N : ℝ) ≤ V)
+    (heb : |(∑ i : Fin N, trunc τ (X i)) / (N : ℝ) - μ| ≤
+      Real.sqrt (2 * V * Real.log (3 / δ) / N_eff) + 6 * τ * Real.log (3 / δ) / N_eff) :
+    |(∑ i : Fin N, X i) / (N : ℝ) - μ| ≤
+      V / τ + Real.sqrt (2 * V * Real.log (3 / δ) / N_eff) + 6 * τ * Real.log (3 / δ) / N_eff := by
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hbias : |(∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)| ≤ V / τ := by
+    have h1 := abs_mean_sub_trunc_mean_le_sq hN hτ X
+    have h2 : (∑ i : Fin N, (X i) ^ 2) / (τ * (N : ℝ)) =
+        ((∑ i : Fin N, (X i) ^ 2) / (N : ℝ)) / τ := by field_simp
+    rw [h2] at h1
+    exact h1.trans (div_le_div_of_nonneg_right hsq hτ.le)
+  have htri : |(∑ i : Fin N, X i) / (N : ℝ) - μ| ≤
+      |(∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)| +
+      |(∑ i : Fin N, trunc τ (X i)) / (N : ℝ) - μ| := by
+    simpa [sub_eq_add_neg, add_assoc] using
+      abs_add_le ((∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ))
+        ((∑ i : Fin N, trunc τ (X i)) / (N : ℝ) - μ)
+  linarith
+
 end LatticeGauge.TruncatedVarianceBound
