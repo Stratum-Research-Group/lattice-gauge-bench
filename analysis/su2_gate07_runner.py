@@ -249,6 +249,27 @@ def main():
             3.0, "le",
         )
 
+    # Two-volume contamination null checks at beta = 2.700 (40^4 vs 40x48^3)
+    two_vol_lim = float(vol_rules["two_volume_contamination_max_sigma"])
+    ng40 = r40["torelon"]["a_sqrt_sigma_nambu_goto"]
+    ng48 = r48["torelon"]["a_sqrt_sigma_nambu_goto"]
+    add_chk(
+        "two_volume_a_sqrt_sigma_null_2.700",
+        abs(float(ng48["value"]) - float(ng40["value"])),
+        math.sqrt(float(ng48["se"]) ** 2 + float(ng40["se"]) ** 2),
+        two_vol_lim,
+        "le",
+    )
+    m40 = r40["a1_0pp"]["a_m0_cosh"]
+    m48 = r48["a1_0pp"]["a_m0_cosh"]
+    add_chk(
+        "two_volume_a_m0_null_2.700",
+        abs(float(m48["mass"]) - float(m40["mass"])),
+        math.sqrt(float(m48["se"]) ** 2 + float(m40["se"]) ** 2),
+        two_vol_lim,
+        "le",
+    )
+
     # Continuum R0 closure check & window-shift Hausman stability test
     pub_r0 = float(g7["published_R0"])
     pub_r0_se = float(g7["published_R0_err"])
