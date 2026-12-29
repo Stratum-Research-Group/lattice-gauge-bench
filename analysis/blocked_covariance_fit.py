@@ -75,7 +75,7 @@ def load_channel(args) -> dict:
     if not paths:
         raise SystemExit(f"no files match {args.bin_glob!r}")
     check_bin_glob(paths)
-    paths.sort(key=lambda p: int(p.rsplit("_c", 1)[1].split("_", 1)[0]))
+    paths.sort(key=lambda p: (0, int(p.rsplit("_c", 1)[1].split("_", 1)[0])) if "_c" in Path(p).name else (1, p))
     data = load_su2_meas_bins([Path(p) for p in paths])
     data["_source"] = f"{len(paths)} chunks: {Path(paths[0]).name} .. {Path(paths[-1]).name}"
     data["_paths"] = paths
@@ -413,6 +413,10 @@ def main() -> int:
                     help="whitening cut; defaults to 0.01 for torelon and 0.02 for a1pp/e2pp, matching the gate runners")
     ap.add_argument("--t-min-scan", default="1,2,3,4")
     ap.add_argument("--t-max", type=int, default=None)
+    ap.add_argument("--torelon-axis", default="all", choices=["all", "x", "y", "z", "0", "1", "2"],
+                    help="spatial axis for torelon (default 'all' averages x,y,z; use 'z' for anisotropic runs)")
+    ap.add_argument("--L-wrap", type=int, default=None,
+                    help="override wrap length L_w for NG/Luscher inversion on anisotropic boxes")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -421,7 +425,7 @@ def main() -> int:
 
     data = load_channel(args)
     Lt = int(data["Lt"])
-    L = int(data["L"])
+    L = int(args.L_wrap) if args.L_wrap is not None else int(data["L"])
     n_blocks = args.n_blocks
     if args.block_size:
         n_blocks = max(10, int(data["n_meas"]) // int(args.block_size))
@@ -435,11 +439,13 @@ def main() -> int:
         T = Lt // 2 + 1
         C_full = np.zeros((T, n_levels, n_levels))
         C_jk = np.zeros((len(blocks), T, n_levels, n_levels))
-        for d in range(3):
+        axis_map = {"all": [0, 1, 2], "x": [0], "0": [0], "y": [1], "1": [1], "z": [2], "2": [2]}
+        axes = axis_map[args.torelon_axis]
+        for d in axes:
             idxs = [lv * 3 + d for lv in range(n_levels)]
             cf, cjk = folded_correlator_jk(podd[:, idxs, :], blocks, subtract_vac=False)
-            C_full += cf / 3.0
-            C_jk += cjk / 3.0
+            C_full += cf / float(len(axes))
+            C_jk += cjk / float(len(axes))
     elif args.channel == "a1pp":
         if "a1_ops" not in data:
             raise SystemExit("a1pp channel needs a1_ops")
