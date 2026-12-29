@@ -28,6 +28,7 @@ import LatticeGauge.OsterwalderSeilerBound
 import LatticeGauge.InfiniteVolumeLimit
 import LatticeGauge.SU2HaarWilson
 import LatticeGauge.TruncatedVarianceBound
+import LatticeGauge.SpatialConcentration
 
 
 
