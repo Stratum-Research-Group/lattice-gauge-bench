@@ -136,3 +136,15 @@ Evaluated under **multi-level convergence (`lev 1, 2, 3`)** using the clean-tree
   - **Linear 3-pt (`2.509..2.700`):** `R₀(0) = 3.958 ± 0.088` (`χ²/dof = 0.76 / 1`, `p = 0.384`, `+1.93σ`).
   - **Quadratic 4-pt (`2.427..2.700`):** `R₀(0) = 3.922 ± 0.137` (`χ²/dof = 0.64 / 1`, `p = 0.424`, `+1.01σ`).
   - **Fit-form spread:** **`3.922` to `3.973`** (`spread = 0.051`, `half-spread = 0.025`). The three forms agree within `0.051` (smaller than the statistical error on any single fit), while `3.973` overshoots all four measured points (`3.552, 3.735, 3.867, 3.845`) because of the `6×` range in `a²σ`.
+
+## 9. `β = 2.800` (`48 × 64³`, `n = 40,000`) and 5-Point `R₀(0)` Continuum Fits
+
+- **Ensemble (`task-2338`, `12h0m18s`, `--no-flow`, `40` blocks):**
+  - `a1pp` (`0++`, `1s t = 4..8`): **`a_m0 = 0.30008 ± 0.00333`** (`1.11%`, `χ²/dof = 1.724`); `1s t = 5..9`: `0.29797 ± 0.00500`; `2s t = 1..8`: `0.29599 ± 0.00736`.
+  - `torelon` (`z`-only, `lev 3 t = 4..10`): `aE = 0.32735 ± 0.00347`, **`a√σ_NG = 0.07333 ± 0.00037`** (`0.50%`, `p = 0.070`; `lev 2`: `0.07370 ± 0.00035`, `p = 0.078`).
+  - **`a²σ = 0.00538`**, **`R₀ = 4.092 ± 0.050`**.
+- **5-point `R₀(0)` continuum fits (`β = 2.427, 2.509, 2.600, 2.700, 2.800`):**
+  - **Linear 5-pt (`2.427..2.800`):** `R₀(0) = 4.064 ± 0.041` (`χ²/dof = 5.83 / 3`, `p = 0.120`, **`+6.00σ`** vs `3.781 ± 0.023`).
+  - **Linear 4-pt (`2.509..2.800`):** `R₀(0) = 4.099 ± 0.052` (`χ²/dof = 4.66 / 2`, `p = 0.097`, **`+5.57σ`**).
+  - **Quadratic 5-pt:** `R₀(0) = 4.137 ± 0.067` (`χ²/dof = 3.93 / 2`, `p = 0.140`, **`+5.00σ`**).
+  - **Full spread across 3 forms:** **`4.064` to `4.137`** (`spread = 0.074`, `half-spread = 0.037`). Every form sits `5.0σ–6.0σ` above `3.781 ± 0.023` (`+7.5%` to `+9.4%`).
