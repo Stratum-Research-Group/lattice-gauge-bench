@@ -93,4 +93,56 @@ theorem abs_mean_sub_trunc_mean_le_of_frac {N : ℕ} (hN : 0 < N)
     |(∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)| ≤ M * δ_tail :=
   (abs_mean_sub_trunc_mean_le hN hM hτ X hX).trans (mul_le_mul_of_nonneg_left hfrac hM)
 
+/-- Pointwise: the truncation error is at most the second moment over `τ`.
+No per-configuration envelope is needed, only `0 < τ`. -/
+theorem abs_sub_trunc_le_sq_div {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    |x - trunc τ x| ≤ x ^ 2 / τ := by
+  rcases le_or_gt |x| τ with h | h
+  · obtain ⟨h1, h2⟩ := abs_le.mp h
+    have hx : trunc τ x = x := by
+      unfold trunc
+      rw [min_eq_right h2, max_eq_right h1]
+    rw [hx, sub_self, abs_zero]
+    positivity
+  · have hτx : τ < |x| := h
+    rcases le_or_gt 0 x with hx | hx
+    · have hxτ : τ < x := by rwa [abs_of_nonneg hx] at hτx
+      have htr : trunc τ x = τ := by
+        unfold trunc
+        rw [min_eq_left hxτ.le, max_eq_right (by linarith)]
+      rw [htr, abs_of_pos (by linarith : (0 : ℝ) < x - τ)]
+      rw [le_div_iff₀ hτ]
+      nlinarith [sq_nonneg (x - τ / 2)]
+    · have hxτ : x < -τ := by
+        rw [abs_of_neg hx] at hτx
+        linarith
+      have htr : trunc τ x = -τ := by
+        unfold trunc
+        rw [min_eq_right (by linarith), max_eq_left hxτ.le]
+      rw [htr, show x - -τ = x + τ by ring, abs_of_neg (by linarith : x + τ < 0)]
+      rw [le_div_iff₀ hτ]
+      nlinarith [sq_nonneg (x + τ / 2)]
+
+/-- **Second-moment truncation bias.** For any finite sample and any `τ > 0`, the raw and
+truncated sample means differ by at most the second moment over `τ`. This replaces the
+deterministic envelope `M * (k / N)` by `E[X²] / τ`, which needs no pointwise bound on `|X|`. -/
+theorem abs_mean_sub_trunc_mean_le_sq {N : ℕ} (hN : 0 < N) {τ : ℝ} (hτ : 0 < τ)
+    (X : Fin N → ℝ) :
+    |(∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)|
+      ≤ (∑ i : Fin N, (X i) ^ 2) / (τ * (N : ℝ)) := by
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hsub : (∑ i : Fin N, X i) / (N : ℝ) - (∑ i : Fin N, trunc τ (X i)) / (N : ℝ)
+      = (∑ i : Fin N, (X i - trunc τ (X i))) / (N : ℝ) := by
+    rw [← sub_div, ← Finset.sum_sub_distrib]
+  rw [hsub, abs_div, abs_of_pos hNpos]
+  have hle : |∑ i : Fin N, (X i - trunc τ (X i))| ≤ (∑ i : Fin N, (X i) ^ 2) / τ := by
+    calc |∑ i : Fin N, (X i - trunc τ (X i))| ≤ ∑ i : Fin N, |X i - trunc τ (X i)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i : Fin N, (X i) ^ 2 / τ :=
+          Finset.sum_le_sum (fun i _ => abs_sub_trunc_le_sq_div hτ (X i))
+      _ = (∑ i : Fin N, (X i) ^ 2) / τ := (Finset.sum_div _ _ _).symm
+  calc |∑ i : Fin N, (X i - trunc τ (X i))| / (N : ℝ)
+      ≤ ((∑ i : Fin N, (X i) ^ 2) / τ) / (N : ℝ) := div_le_div_of_nonneg_right hle hNpos.le
+    _ = (∑ i : Fin N, (X i) ^ 2) / (τ * (N : ℝ)) := by field_simp
+
 end LatticeGauge.TruncatedVarianceBound
