@@ -198,7 +198,7 @@ To test whether `L√σ` drift (`3.98, 5.86, 4.48, 3.44`) confounded `a²` vs `a
 
 ---
 
-## 9. Five-Point Matched-Volume Fit (`β = 2.700` Added)
+## 9. Five-Point Matched-Volume Fit (`β = 2.700` Added) [SUPERSEDED by Section 10]
 
 Added `β = 2.700` at `36⁴` (`L√σ = 3.505`, `N = 2,000`, `meas_v2_2700_36x36x36x36_c0_n2000_s3_nf.bin`) to take the 3-parameter fits to `2 dof`.
 
@@ -215,3 +215,26 @@ Added `β = 2.700` at `36⁴` (`L√σ = 3.505`, `N = 2,000`, `meas_v2_2700_36x3
 - **Down-weighting test passed:** reducing `2.600` from `26,000` to `2,000` moves every parameter by `≤ 0.15σ`, so `c` is not an artifact of `2.600` weighting.
 - **Headline (`a²`):** `a²` passes cleanly (`p = 0.464` at `0.30`, `p = 0.218` at `0.35`), giving **`6.76 ± 0.21`** (weighted mean of `6.8193 ± 0.2707` and `6.6798 ± 0.3247`). Correction-allowing fits (`a² + a⁴`) sit at `7.50–7.88` with `c` at `1.27σ–1.78σ` (not required).
 - **Provisional caveat:** the central value has drifted downward across each dataset improvement (`7.10 → 6.92 → 6.76`), so `6.76 ± 0.21` is carried as provisional rather than settled.
+
+---
+
+## 10. Physical-Time (`t_phys`) Scan & Upper-Bound Status
+
+Extending the 5-point matched-volume `a²` fit across `t_phys = 0.28..0.50` shows a **monotonic downward trend** (7 consecutive steps falling from `0.38` to `0.50`, `1/2520` under no trend):
+
+| `t_phys` | `a²` intercept (`3 dof`) | `χ²/dof` |
+|---|---|---|
+| `0.28` | `6.9956 ± 0.2444` | `4.611 / 3` |
+| `0.30` | `6.8193 ± 0.2707` | `2.565 / 3` |
+| `0.32` | `6.7533 ± 0.2892` | `3.403 / 3` |
+| `0.35` | `6.6798 ± 0.3247` | `4.438 / 3` |
+| `0.38` | `6.5438 ± 0.3937` | `3.562 / 3` |
+| `0.40` | `6.4345 ± 0.4648` | `3.766 / 3` |
+| `0.42` | `6.2875 ± 0.5498` | `3.837 / 3` |
+| `0.44` | `6.1851 ± 0.6385` | `4.317 / 3` |
+| `0.46` | `5.9205 ± 0.7021` | `3.854 / 3` |
+| `0.48` | `5.5781 ± 0.7574` | `3.253 / 3` |
+| `0.50` | `5.1802 ± 0.8142` | `2.474 / 3` |
+
+- **Status:** `6.76 ± 0.21` is an **upper bound**, not a plateau value. At `t_phys = 0.50`, `2.600` reaches only `t/a = 3.8` (still falling) while `3.000` is at `t/a = 11.6`.
+- **Next (zero GPU):** two-point correlators `C(t)` are on disk in `runs/*.json` and `build/su2_beta*/meas_v2_*.bin`, so a two-state fit at a fixed physical range can remove the excited-state contamination directly.
