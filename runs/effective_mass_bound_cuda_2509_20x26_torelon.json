@@ -8,6 +8,7 @@
   "delta": 0.05,
   "b_certified": 24.0,
   "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1 (2 * sum_i |O_i|^2)",
+  "envelope_status": "superseded_by_second_moment_neff",
   "b_empirical": 0.625139560023407,
   "n_operators": 12,
   "operator_bounds": [
@@ -35,7 +36,8 @@
       "mirror": 6.477842235979484e-09,
       "sd": 0.03395827731057953,
       "eps_certified": 0.004233744026708577,
-      "eps_illustrative": 0.0008234048893541911
+      "eps_illustrative": 0.0008234048893541911,
+      "eps_second_moment_neff": 0.005721684103304267
     },
     {
       "t": 1,
@@ -46,7 +48,8 @@
       "mirror": 2.3472798034541828e-07,
       "sd": 0.02875563964975792,
       "eps_certified": 0.0041952200665815054,
-      "eps_illustrative": 0.0007060398192530753
+      "eps_illustrative": 0.0007060398192530753,
+      "eps_second_moment_neff": 0.004845083416911349
     },
     {
       "t": 2,
@@ -57,7 +60,8 @@
       "mirror": 1.7624565250793687e-06,
       "sd": 0.02536201582219903,
       "eps_certified": 0.0041732287126771545,
-      "eps_illustrative": 0.0006295571566427565
+      "eps_illustrative": 0.0006295571566427565,
+      "eps_second_moment_neff": 0.004273286345783452
     },
     {
       "t": 3,
@@ -68,7 +72,8 @@
       "mirror": 1.6634185141184715e-05,
       "sd": 0.024076326231769616,
       "eps_certified": 0.004165564401076346,
-      "eps_illustrative": 0.0006006026245873497
+      "eps_illustrative": 0.0006006026245873497,
+      "eps_second_moment_neff": 0.004056658463748578
     },
     {
       "t": 4,
@@ -79,7 +84,8 @@
       "mirror": 0.0003204333607948736,
       "sd": 0.023582753116107323,
       "eps_certified": 0.004162720943412055,
-      "eps_illustrative": 0.0005894908290929171
+      "eps_illustrative": 0.0005894908290929171,
+      "eps_second_moment_neff": 0.003973495545209614
     },
     {
       "t": 5,
@@ -90,7 +96,8 @@
       "mirror": 0.000559907128998045,
       "sd": 0.023634147606207398,
       "eps_certified": 0.004163014455031495,
-      "eps_illustrative": 0.0005906477667008898
+      "eps_illustrative": 0.0005906477667008898,
+      "eps_second_moment_neff": 0.003982155084511726
     },
     {
       "t": 6,
@@ -101,7 +108,8 @@
       "mirror": 0.00048343781704862887,
       "sd": 0.02383136274239609,
       "eps_certified": 0.004164146290738307,
-      "eps_illustrative": 0.0005950874907770997
+      "eps_illustrative": 0.0005950874907770997,
+      "eps_second_moment_neff": 0.004015384176180352
     },
     {
       "t": 7,
@@ -112,7 +120,8 @@
       "mirror": 0.0006882098169359241,
       "sd": 0.02412938245929866,
       "eps_certified": 0.004165873331888564,
-      "eps_illustrative": 0.0006017972088318004
+      "eps_illustrative": 0.0006017972088318004,
+      "eps_second_moment_neff": 0.004065597991830577
     },
     {
       "t": 8,
@@ -123,7 +132,8 @@
       "mirror": 0.01673844198234806,
       "sd": 0.02517658617864634,
       "eps_certified": 0.004172100457704012,
-      "eps_illustrative": 0.0006253803424542652
+      "eps_illustrative": 0.0006253803424542652,
+      "eps_second_moment_neff": 0.004242043010496056
     },
     {
       "t": 9,
@@ -134,88 +144,98 @@
       "mirror": NaN,
       "sd": 0.02831497452014452,
       "eps_certified": 0.004192221975079934,
-      "eps_illustrative": 0.0006961045597125035
+      "eps_illustrative": 0.0006961045597125035,
+      "eps_second_moment_neff": 0.004770835049011839
     }
   ],
   "bounds": [
     {
       "t_min": 1,
-      "t_max": 6,
-      "bound": 0.6704863521549465,
-      "error": 0.049673771394818905,
-      "t_at_min": 4,
-      "n_slices": 6
+      "t_max": 9,
+      "bound": -1.8252693198954748,
+      "error": NaN,
+      "t_at_min": 9,
+      "n_slices": 9
     }
   ],
   "bounds_certified": [
     {
       "t_min": 1,
-      "t_max": 6,
-      "n_slices": 6,
+      "t_max": 9,
+      "n_slices": 9,
       "B": 24.0,
       "delta": 0.05,
-      "eps": 0.005987710927939467,
-      "bound": 1.2096984940155022,
-      "correction": 0.3616519093653312,
+      "eps": 0.006393285532478699,
+      "bound": 1.2395845923737094,
+      "correction": 0.39153800772353836,
       "t_at_min": 1,
       "n_usable": 2,
       "vacuous_slices": [
         3,
         4,
         5,
-        6
+        6,
+        7,
+        8,
+        9
       ],
-      "eps_min": 0.005954820100881671,
-      "eps_max": 0.005987710927939467,
+      "eps_min": 0.0063603358025503196,
+      "eps_max": 0.006393285532478699,
       "V_n": 0.0008268868116667299,
-      "amplification": 60.39902622516638
+      "amplification": 61.242064934293296
     }
   ],
   "bounds_cosh_certified": [
     {
       "t_min": 1,
-      "t_max": 6,
-      "n_pairs": 6,
-      "n_correlator_slices": 7,
+      "t_max": 9,
+      "n_pairs": 9,
+      "n_correlator_slices": 10,
       "B": 24.0,
       "delta": 0.05,
-      "bound": 1.1828193884374598,
+      "bound": 1.2041187180408928,
       "m_cosh": 0.8480476297829793,
       "t_at_min": 1,
       "d_at_min": 9.0,
-      "eps_t": 0.00614190491245792,
-      "eps_t1": 0.0061196159857573665,
-      "R_hi": 3.2635624766268245,
+      "eps_t": 0.006498672298257183,
+      "eps_t1": 0.006476347659979481,
+      "R_hi": 3.3338197348402687,
       "n_usable": 2,
       "vacuous_slices": [
         3,
         4,
         5,
-        6
+        6,
+        7,
+        8,
+        9
       ],
-      "eps_min": 0.006108990798070473,
-      "eps_max": 0.00614190491245792
+      "eps_min": 0.0064657084371333925,
+      "eps_max": 0.006535130338127984
     }
   ],
   "bounds_illustrative": [
     {
       "t_min": 1,
-      "t_max": 6,
-      "n_slices": 6,
+      "t_max": 9,
+      "n_slices": 9,
       "B": 0.625139560023407,
       "delta": 0.05,
-      "eps": 0.0008604124609268016,
-      "bound": 0.8927054971649802,
-      "correction": 0.04465891251480919,
+      "eps": 0.0008925050430556129,
+      "bound": 0.894409809642948,
+      "correction": 0.046363224992777015,
       "t_at_min": 1,
       "n_usable": 5,
       "vacuous_slices": [
-        6
+        6,
+        7,
+        8,
+        9
       ],
-      "eps_min": 0.0007209171536084118,
-      "eps_max": 0.0008604124609268016,
+      "eps_min": 0.0007483429425904615,
+      "eps_max": 0.0008925050430556129,
       "V_n": 0.0008268868116667299,
-      "amplification": 51.90407454897203
+      "amplification": 51.9472975010272
     }
   ],
   "chunk_provenance": {

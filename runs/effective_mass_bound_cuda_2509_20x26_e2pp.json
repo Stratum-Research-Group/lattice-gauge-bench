@@ -7,7 +7,8 @@
   "n_blocks": 40,
   "delta": 0.05,
   "b_certified": 64.00000000000001,
-  "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1; e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -48 (width 48 for 18 ops)",
+  "b_certified_source": "exact pointwise width from src/su2/su2_measure.c: each Wilson loop has |(1/2) Re Tr| <= 1; e1/e2 Parseval corner bound e1^2+e2^2 <= 8/3: -48 (width 64 for 24 ops)",
+  "envelope_status": "superseded_by_second_moment_neff",
   "b_empirical": 0.024486712257736694,
   "n_operators": 24,
   "operator_bounds": [
@@ -47,7 +48,8 @@
       "mirror": 3.611532386292021e-11,
       "sd": 0.0016726988926277367,
       "eps_certified": 0.010918383316924522,
-      "eps_illustrative": 3.9987494288682e-05
+      "eps_illustrative": 3.9987494288682e-05,
+      "eps_second_moment_neff": 0.00028183569431483157
     },
     {
       "t": 1,
@@ -58,7 +60,8 @@
       "mirror": 6.181628125853859e-09,
       "sd": 0.0012819527113974878,
       "eps_certified": 0.010918329199886195,
-      "eps_illustrative": 3.116522108048417e-05
+      "eps_illustrative": 3.116522108048417e-05,
+      "eps_second_moment_neff": 0.00021599824934893412
     },
     {
       "t": 2,
@@ -69,7 +72,8 @@
       "mirror": 4.448407389699823e-08,
       "sd": 0.001158979850572621,
       "eps_certified": 0.010918315129670035,
-      "eps_illustrative": 2.8391171468249545e-05
+      "eps_illustrative": 2.8391171468249545e-05,
+      "eps_second_moment_neff": 0.00019527835662633476
     },
     {
       "t": 3,
@@ -80,7 +84,8 @@
       "mirror": 3.8604472982650096e-07,
       "sd": 0.001108808888486804,
       "eps_certified": 0.010918309796425371,
-      "eps_illustrative": 2.7259907333034804e-05
+      "eps_illustrative": 2.7259907333034804e-05,
+      "eps_second_moment_neff": 0.00018682497150351323
     },
     {
       "t": 4,
@@ -91,7 +96,8 @@
       "mirror": 5.275944923603073e-07,
       "sd": 0.0011066464954121846,
       "eps_certified": 0.010918309571864359,
-      "eps_illustrative": 2.7211156889541537e-05
+      "eps_illustrative": 2.7211156889541537e-05,
+      "eps_second_moment_neff": 0.00018646062645835717
     },
     {
       "t": 5,
@@ -102,7 +108,8 @@
       "mirror": 2.8817789019118425e-05,
       "sd": 0.0010995419680081757,
       "eps_certified": 0.010918308837156736,
-      "eps_illustrative": 2.7050992302770528e-05
+      "eps_illustrative": 2.7050992302770528e-05,
+      "eps_second_moment_neff": 0.00018526357334705743
     },
     {
       "t": 6,
@@ -113,7 +120,8 @@
       "mirror": 0.0008827468154589168,
       "sd": 0.001097362234445622,
       "eps_certified": 0.010918308612690351,
-      "eps_illustrative": 2.7001853798280917e-05
+      "eps_illustrative": 2.7001853798280917e-05,
+      "eps_second_moment_neff": 0.00018489630657553556
     },
     {
       "t": 7,
@@ -124,7 +132,8 @@
       "mirror": 6.33518365458065e-07,
       "sd": 0.0011040101108134148,
       "eps_certified": 0.010918309298673115,
-      "eps_illustrative": 2.715172135356038e-05
+      "eps_illustrative": 2.715172135356038e-05,
+      "eps_second_moment_neff": 0.00018601641782813082
     },
     {
       "t": 8,
@@ -135,7 +144,8 @@
       "mirror": NaN,
       "sd": 0.0011422278349284905,
       "eps_certified": 0.010918313322665553,
-      "eps_illustrative": 2.801340750713586e-05
+      "eps_illustrative": 2.801340750713586e-05,
+      "eps_second_moment_neff": 0.00019245578289172824
     },
     {
       "t": 9,
@@ -146,7 +156,8 @@
       "mirror": NaN,
       "sd": 0.001266684730913036,
       "eps_certified": 0.010918327375886001,
-      "eps_illustrative": 3.082071897637645e-05
+      "eps_illustrative": 3.082071897637645e-05,
+      "eps_second_moment_neff": 0.0002134257230564937
     }
   ],
   "bounds": [
