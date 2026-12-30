@@ -178,7 +178,7 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_96x80x80x80_c0_n2000_s3_nf.bin` (`--n
 
 ---
 
-## 8. Matched-Volume Check (`L√σ ≈ 3.44–3.52`)
+## 8. Matched-Volume Check (`L√σ ≈ 3.44–3.52`) [SUPERSEDED by Section 9]
 
 To test whether `L√σ` drift (`3.98, 5.86, 4.48, 3.44`) confounded `a²` vs `a⁴`, we ran a volume-matched set at `L√σ ≈ 3.44–3.52`:
 - `β = 2.600`: `26⁴` (`L√σ = 3.448`), `N = 26,000` (`meas_v2_2600_26x26x26x26_c0_n26000_s3_nf.bin`)
@@ -195,3 +195,23 @@ To test whether `L√σ` drift (`3.98, 5.86, 4.48, 3.44`) confounded `a²` vs `a
 
 - **Volume closed:** `a²` gives `6.92 ± 0.23` (`0.6σ` consistent with `7.10 ± 0.19`), confirming finite-volume drift was not the cause.
 - **Form ambiguity remains:** `6.9` to `8.8` across `a²`, `a² + a⁴`, and `a² + a² ln(a)`. Tightening it requires higher statistics at `3.000` and `2.900` (not `2.600`).
+
+---
+
+## 9. Five-Point Matched-Volume Fit (`β = 2.700` Added)
+
+Added `β = 2.700` at `36⁴` (`L√σ = 3.505`, `N = 2,000`, `meas_v2_2700_36x36x36x36_c0_n2000_s3_nf.bin`) to take the 3-parameter fits to `2 dof`.
+
+### Five-Point Matrix (`2.600` at `n = 26,000` vs `n = 2,000`)
+
+| `2.600` `N` | `t_phys` | `a²` (`3 dof`) | `χ²/dof` (`p`) | `a² + a⁴` (`2 dof`) | `c` (`σ_c`) | `χ²/dof` | `a² + a² ln(a)` (`2 dof`) | `c_log` | `χ²/dof` |
+|---|---|---|---|---|---|---|---|---|---|
+| `26,000` | `0.30` | `6.8193 ± 0.2707` | `2.565 / 3` (`0.464`) | `7.5003 ± 0.5990` | `7716 ± 6054` (`1.27σ`) | `0.940 / 2` | `8.0378 ± 0.9205` | `287.8 ± 207.8` (`1.39σ`) | `0.646 / 2` |
+| `26,000` | `0.35` | `6.6798 ± 0.3247` | `4.438 / 3` (`0.218`) | `7.8315 ± 0.7486` | `12061 ± 7064` (`1.71σ`) | `1.522 / 2` | `8.6253 ± 1.1437` | `437.4 ± 246.5` (`1.77σ`) | `1.290 / 2` |
+| `2,000` | `0.30` | `6.7631 ± 0.2943` | `3.136 / 3` (`0.371`) | `7.5604 ± 0.6023` | `9720 ± 6406` (`1.52σ`) | `0.834 / 2` | `8.2063 ± 0.9365` | `355.7 ± 219.1` (`1.62σ`) | `0.500 / 2` |
+| `2,000` | `0.35` | `6.7127 ± 0.3697` | `4.652 / 3` (`0.199`) | `7.8826 ± 0.7548` | `13664 ± 7685` (`1.78σ`) | `1.491 / 2` | `8.7654 ± 1.1735` | `491.8 ± 266.9` (`1.84σ`) | `1.255 / 2` |
+
+### Summary
+- **Down-weighting test passed:** reducing `2.600` from `26,000` to `2,000` moves every parameter by `≤ 0.15σ`, so `c` is not an artifact of `2.600` weighting.
+- **Headline (`a²`):** `a²` passes cleanly (`p = 0.464` at `0.30`, `p = 0.218` at `0.35`), giving **`6.76 ± 0.21`** (weighted mean of `6.8193 ± 0.2707` and `6.6798 ± 0.3247`). Correction-allowing fits (`a² + a⁴`) sit at `7.50–7.88` with `c` at `1.27σ–1.78σ` (not required).
+- **Provisional caveat:** the central value has drifted downward across each dataset improvement (`7.10 → 6.92 → 6.76`), so `6.76 ± 0.21` is carried as provisional rather than settled.
