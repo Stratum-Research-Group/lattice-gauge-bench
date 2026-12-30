@@ -9,7 +9,7 @@ Every number below comes from his lattice agent's reports of 30 Dec 2026
 
 RESULT
 ------
-m_e2pp / sqrt(sigma(0)) = 7.13 +- 0.20
+m_e2pp / sqrt(sigma(0)) = 7.13 +- 0.20  [SUPERSEDED by Section 8: 6.92 +- 0.23 (a^2), 6.9--8.8 across forms]
 
 Three spacings (2.600, 2.800, 2.900), physical-time matched, linear in a^2 sigma,
 one dof per fit, p = 0.090 to 0.176.
@@ -173,7 +173,7 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_96x80x80x80_c0_n2000_s3_nf.bin` (`--n
 
 ### Summary & Open Ambiguity
 - **`t_phys = 0.25` is rejected** (`p = 0.018`, `3.000` pull `+2.07`) due to residual excited-state contamination and is excluded from the combined estimate.
-- **Combining `t_phys = 0.30` and `0.35`:** **`m_e2pp / √σ(0) = 7.10 ± 0.19`** (statistical), consistent with the 3-point `7.13 ± 0.20` result.
+- **Combining `t_phys = 0.30` and `0.35`:** `m_e2pp / √σ(0) = 7.10 ± 0.19` (statistical, **superseded by Section 8**: `6.92 ± 0.23` on the matched-volume `a²` fit, `6.9–8.8` across forms).
 - **Linear vs. quadratic ambiguity:** `c₂` sits `1.7σ–2.0σ` from zero with `40–60%` errors, so curvature is neither established nor excluded; if real, it shifts the intercept to `~8.5–8.9`. Resolving it requires a coarser spacing with a usable plateau or substantially higher statistics at `2.600` and `2.800` (not another fine point).
 
 ---
