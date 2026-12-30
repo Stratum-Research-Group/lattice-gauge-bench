@@ -175,3 +175,23 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_96x80x80x80_c0_n2000_s3_nf.bin` (`--n
 - **`t_phys = 0.25` is rejected** (`p = 0.018`, `3.000` pull `+2.07`) due to residual excited-state contamination and is excluded from the combined estimate.
 - **Combining `t_phys = 0.30` and `0.35`:** **`m_e2pp / √σ(0) = 7.10 ± 0.19`** (statistical), consistent with the 3-point `7.13 ± 0.20` result.
 - **Linear vs. quadratic ambiguity:** `c₂` sits `1.7σ–2.0σ` from zero with `40–60%` errors, so curvature is neither established nor excluded; if real, it shifts the intercept to `~8.5–8.9`. Resolving it requires a coarser spacing with a usable plateau or substantially higher statistics at `2.600` and `2.800` (not another fine point).
+
+---
+
+## 8. Matched-Volume Check (`L√σ ≈ 3.44–3.52`)
+
+To test whether `L√σ` drift (`3.98, 5.86, 4.48, 3.44`) confounded `a²` vs `a⁴`, we ran a volume-matched set at `L√σ ≈ 3.44–3.52`:
+- `β = 2.600`: `26⁴` (`L√σ = 3.448`), `N = 26,000` (`meas_v2_2600_26x26x26x26_c0_n26000_s3_nf.bin`)
+- `β = 2.800`: `48⁴` (`L√σ = 3.518`), `N = 2,000` (`meas_v2_2800_48x48x48x48_c0_n2000_s3_nf.bin`)
+- `β = 2.900`: `62⁴` (`L√σ = 3.472`), `N = 2,000` (`meas_v2_2900_62x62x62x62_c0_n2000_s3_nf.bin`)
+- `β = 3.000`: `96 × 80³` (`L√σ = 3.440`), `N = 2,000`
+
+### Matched-Volume Continuum Fit Matrix
+
+| `t_phys` | `a²` (`2 dof`) | `χ²/dof` (`p`) | `a² + a⁴` (`1 dof`) | `c` (`σ_c`) | `χ²/dof` | `a² + a² ln(a)` (`1 dof`) | `c_log` | `χ²/dof` |
+|---|---|---|---|---|---|---|---|---|
+| `0.30` | `6.9106 ± 0.3015` | `2.091 / 2` (`0.352`) | `8.1181 ± 0.9180` | `17482 ± 12555` (`1.39σ`) | `0.152 / 1` | `8.7861 ± 1.3580` | `504.9 ± 356.4` (`1.42σ`) | `0.084 / 1` |
+| `0.35` | `6.9321 ± 0.3723` | `2.519 / 2` (`0.284`) | `8.1116 ± 1.1900` | `16270 ± 15591` (`1.04σ`) | `1.430 / 1` | `8.8419 ± 1.7443` | `498.2 ± 444.6` (`1.12σ`) | `1.263 / 1` |
+
+- **Volume closed:** `a²` gives `6.92 ± 0.23` (`0.6σ` consistent with `7.10 ± 0.19`), confirming finite-volume drift was not the cause.
+- **Form ambiguity remains:** `6.9` to `8.8` across `a²`, `a² + a⁴`, and `a² + a² ln(a)`. Tightening it requires higher statistics at `3.000` and `2.900` (not `2.600`).
