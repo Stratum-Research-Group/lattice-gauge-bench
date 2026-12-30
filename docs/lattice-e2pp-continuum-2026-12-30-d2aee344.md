@@ -238,3 +238,16 @@ Extending the 5-point matched-volume `a²` fit across `t_phys = 0.28..0.50` show
 
 - **Status:** `6.76 ± 0.21` is an **upper bound**, not a plateau value. At `t_phys = 0.50`, `2.600` reaches only `t/a = 3.8` (still falling) while `3.000` is at `t/a = 11.6`.
 - **Next (zero GPU):** two-point correlators `C(t)` are on disk in `runs/*.json` and `build/su2_beta*/meas_v2_*.bin`, so a two-state fit at a fixed physical range can remove the excited-state contamination directly.
+
+---
+
+## 11. Coarse-End Systematic (`2.700..3.000`, `2.600` Dropped)
+
+Dropping `β = 2.600` and fitting `2.700, 2.800, 2.900, 3.000` linearly in `a²σ` (`2 dof`):
+- `t_phys = 0.30`: `7.1956 ± 0.4401` (`χ²/dof = 1.388 / 2`)
+- `t_phys = 0.35`: `7.3907 ± 0.5485` (`χ²/dof = 1.851 / 2`)
+- **4-point combined:** **`7.2720 ± 0.3432`**
+- **Shift from 5-point (`6.76`):** **`0.51`** (first estimate of the coarse-end systematic, not a rigorous bound)
+- **Quadrature total (`0.21` stat, `0.51` sys):** **`0.55`** (`6.76 ± 0.21 (stat) ± 0.51 (sys) = 6.76 ± 0.55`)
+
+**Caveat on `2.700`:** `m_eff(t)` at `2.700` (`36⁴`, `n = 2,000`) drifts monotonically from `0.6212 ± 0.0039` (`t = 0`) down to `0.4202 ± 0.0753` (`t = 6`) before jumping to `0.6397 ± 0.1501` (`t = 7`). Thus `2.700` also fails to reach a clean plateau, and `0.51` is a lower-bound estimate of the coarse-end systematic rather than a full bound.
