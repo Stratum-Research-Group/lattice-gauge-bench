@@ -15,6 +15,10 @@ or exponentially decaying spatial correlations with `C = ∑_r |cov(r)|`), we pr
    (Cauchy–Schwarz / AM–GM), giving the `L^{-3}` scaling for `e2pp`.
 3. `spatialAvg_chebyshev`: `P(|spatialAvg N f| ≥ ε) ≤ (C * M^2) / (N * ε^2)` for any `ε > 0`.
 
+Note: `spatialAvg_sq_expectation_le` and `spatialAvg_prod_abs_expectation_le` use `M` only as
+`M^2`, so instantiating `M^2` with the per-site second moment rather than a deterministic sup
+bound avoids the `38–72×` looseness.
+
 Zero `sorry`, zero custom axioms.
 -/
 
