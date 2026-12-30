@@ -153,3 +153,25 @@ from 2.600 to 2.800 and 0.0022 from 2.800 to 2.900.
 
 Failing that, more statistics at 2.800 and 2.900, which are the two carrying the
 chi2 of 2.2 to 2.9.
+
+---
+
+## 7. Fourth Fine Spacing: `β = 3.000` (`96 × 80³`, `n = 2000`)
+
+Run: `build/su2_beta3000_cuda/meas_v2_3000_96x80x80x80_c0_n2000_s3_nf.bin` (`--no-flow`, `3h7m25s`).
+- `a·√σ = 0.0430` (`a²σ = 0.001849`)
+- `t = 1` autocorrelation: `τ_int = 0.7416`, `1 + 2∑ρ = 1.4831` (`∑ρ = 0.2416 ≤ 1`), `N_eff / N = 0.6742`
+- Certified window (`eps_second_moment_neff / C(t) < 1`): **`t = 0..9`** (`0.0381` at `t = 0` to `0.9902` at `t = 9`), crossing `1` at `t = 10` (`1.3884`).
+
+### Four-Point Continuum Fits (`2.600, 2.800, 2.900, 3.000`)
+
+| `t_phys` | Linear (`2 dof`) | `χ²/dof` (`p`) | Pulls (`2.6, 2.8, 2.9, 3.0`) | Quadratic (`1 dof`) | `c₂` | `χ²/dof` |
+|---|---|---|---|---|---|---|
+| `0.25` | `7.4487 ± 0.1872` | `8.020 / 2` (`0.018`, **rejected**) | `[+0.14, -1.78, +0.73, +2.07]` | `8.9501 ± 0.5679` | `21131 ± 7546` | `0.178 / 1` |
+| `0.30` | `7.1925 ± 0.2454` | `2.837 / 2` (`0.242`, pass) | `[+0.08, -1.14, +0.99, +0.74]` | `8.4871 ± 0.8172` | `17590 ± 10592` | `0.079 / 1` |
+| `0.35` | `6.9653 ± 0.3029` | `4.117 / 2` (`0.128`, pass) | `[+0.09, -1.22, +0.73, +1.44]` | `8.9024 ± 1.0289` | `26319 ± 13359` | `0.236 / 1` |
+
+### Summary & Open Ambiguity
+- **`t_phys = 0.25` is rejected** (`p = 0.018`, `3.000` pull `+2.07`) due to residual excited-state contamination and is excluded from the combined estimate.
+- **Combining `t_phys = 0.30` and `0.35`:** **`m_e2pp / √σ(0) = 7.10 ± 0.19`** (statistical), consistent with the 3-point `7.13 ± 0.20` result.
+- **Linear vs. quadratic ambiguity:** `c₂` sits `1.7σ–2.0σ` from zero with `40–60%` errors, so curvature is neither established nor excluded; if real, it shifts the intercept to `~8.5–8.9`. Resolving it requires a coarser spacing with a usable plateau or substantially higher statistics at `2.600` and `2.800` (not another fine point).
