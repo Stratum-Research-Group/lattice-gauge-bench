@@ -251,3 +251,6 @@ Dropping `β = 2.600` and fitting `2.700, 2.800, 2.900, 3.000` linearly in `a²�
 - **Quadrature total (`0.21` stat, `0.51` sys):** **`0.55`** (`6.76 ± 0.21 (stat) ± 0.51 (sys) = 6.76 ± 0.55`)
 
 **Caveat on `2.700`:** `m_eff(t)` at `2.700` (`36⁴`, `n = 2,000`) drifts monotonically from `0.6212 ± 0.0039` (`t = 0`) down to `0.4202 ± 0.0753` (`t = 6`) before jumping to `0.6397 ± 0.1501` (`t = 7`). Thus `2.700` also fails to reach a clean plateau, and `0.51` is a lower-bound estimate of the coarse-end systematic rather than a full bound.
+
+### Final Headline Claim
+> The continuum limit of the `e2pp` mass ratio is at most `6.76`, statistical error `0.21`, with a coarse-end systematic of at least `0.5` in the downward direction (`6.76 ± 0.55` in symmetric form). Both coarse lattices (`β = 2.600` and `β = 2.700`) fail to reach their plateau, so their masses are upper bounds and the extrapolated value is a ceiling rather than a measurement. The earlier `7.10 ± 0.19` is superseded.
