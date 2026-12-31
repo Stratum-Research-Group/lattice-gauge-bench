@@ -254,3 +254,15 @@ Dropping `β = 2.600` and fitting `2.700, 2.800, 2.900, 3.000` linearly in `a²�
 
 ### Final Headline Claim
 > The continuum limit of the `e2pp` mass ratio is at most `6.76`, statistical error `0.21`, with a coarse-end systematic of at least `0.5` in the downward direction (`6.76 ± 0.55` in symmetric form). Both coarse lattices (`β = 2.600` and `β = 2.700`) fail to reach their plateau, so their masses are upper bounds and the extrapolated value is a ceiling rather than a measurement. The earlier `7.10 ± 0.19` is superseded.
+
+---
+
+## 12. `β = 2.600` High-Statistics Plateau (`26⁴`, `n = 260,000`)
+
+Run: `build/su2_beta2600_cuda/meas_v2_2600_26x26x26x26_c0_n260000_s3_nf.bin` (`--no-flow`, `--div8 off`, `3h13m45s`).
+- **Plateau (`t = 3..8`):** weighted mean **`0.7240 ± 0.0037`** (`χ²/dof = 0.244 / 5`, `m/√σ = 5.460 ± 0.028`).
+- **Certification scope:** `t = 0..5` are certified (`eps_second_moment_neff / C(t) = 0.8677 < 1` at `t = 5`), while `t = 6..8` support the plateau without being certified.
+- **5-point `a²` endpoints (`3 dof`):**
+  - `t_phys = 0.30`: `6.8058 ± 0.2690` (`χ²/dof = 2.641 / 3`)
+  - `t_phys = 0.35`: `6.6658 ± 0.3216` (`χ²/dof = 4.513 / 3`)
+- **Updated ceiling:** reporting both endpoints rather than averaging correlated windows, the `t_phys = 0.30` endpoint (`6.81 ± 0.27`) places the continuum ceiling at **`≤ 6.9`** (superseding `6.76` above).
