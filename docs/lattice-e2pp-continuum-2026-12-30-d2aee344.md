@@ -265,4 +265,4 @@ Run: `build/su2_beta2600_cuda/meas_v2_2600_26x26x26x26_c0_n260000_s3_nf.bin` (`-
 - **5-point `a²` endpoints (`3 dof`):**
   - `t_phys = 0.30`: `6.8058 ± 0.2690` (`χ²/dof = 2.641 / 3`)
   - `t_phys = 0.35`: `6.6658 ± 0.3216` (`χ²/dof = 4.513 / 3`)
-- **Updated ceiling:** reporting both endpoints rather than averaging correlated windows, the `t_phys = 0.30` endpoint (`6.81 ± 0.27`) places the continuum ceiling at **`≤ 6.9`** (superseding `6.76` above).
+- **Updated ceiling:** reporting both endpoints rather than averaging correlated windows, the `t_phys = 0.30` endpoint (`6.81 ± 0.27`) places the continuum ceiling at **`≤ 6.9`** (superseding `6.76` above), with a downward coarse-end systematic of at least `0.5` (since `β = 2.700` at `n = 2,000` still fails to plateau).
