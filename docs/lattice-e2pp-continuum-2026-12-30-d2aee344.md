@@ -200,6 +200,8 @@ To test whether `L√σ` drift (`3.98, 5.86, 4.48, 3.44`) confounded `a²` vs `a
 
 ## 9. Five-Point Matched-Volume Fit (`β = 2.700` Added) [SUPERSEDED by Section 10]
 
+> **Note:** The `6.76` value and ceiling in Sections 9–11 are superseded by Section 12 (`≤ 6.9`).
+
 Added `β = 2.700` at `36⁴` (`L√σ = 3.505`, `N = 2,000`, `meas_v2_2700_36x36x36x36_c0_n2000_s3_nf.bin`) to take the 3-parameter fits to `2 dof`.
 
 ### Five-Point Matrix (`2.600` at `n = 26,000` vs `n = 2,000`)
