@@ -268,3 +268,18 @@ Run: `build/su2_beta2600_cuda/meas_v2_2600_26x26x26x26_c0_n260000_s3_nf.bin` (`-
   - `t_phys = 0.30`: `6.8058 ± 0.2690` (`χ²/dof = 2.641 / 3`)
   - `t_phys = 0.35`: `6.6658 ± 0.3216` (`χ²/dof = 4.513 / 3`)
 - **Updated ceiling:** reporting both endpoints rather than averaging correlated windows, the `t_phys = 0.30` endpoint (`6.81 ± 0.27`) places the continuum ceiling at **`≤ 6.9`** (superseding `6.76` above), with a downward coarse-end systematic of at least `0.5` (since `β = 2.700` at `n = 2,000` still fails to plateau).
+
+---
+
+## 13. Shrinking-Basis Resolution: `β = 2.900` with `--basis-8a` (`64⁴`, `n = 10,000`)
+
+The `4a` contractible basis (`1a, 2a, 4a, 4a`) shrinks in physical units as `a` decreases (`0.53/√σ` at `β = 2.600`, `0.22/√σ` at `β = 2.900`, `0.17/√σ` at `β = 3.000`). Adding `--basis-8a` to `su2_cuda_run_aniso.cu` (span `8a` at level 3, `0.45/√σ` at `β = 2.900`) removes the UV artifact and recovers the `2++` glueball plateau:
+
+| `β` | Box | `N` | Basis (level 3) | Physical extent | `m_e2pp / √σ` | `χ²/dof` |
+|---|---|---|---|---|---|---|
+| `2.600` | `26⁴` | `260,000` | `4a` | `0.53/√σ` | `5.460 ± 0.028` (`t = 3..8`) | `0.244 / 5` |
+| `2.900` | `62⁴` | `2,000` | `4a` | `0.22/√σ` | `6.41–6.94` (`t = 5..6`, drifting) | — |
+| `2.900` | `64⁴` | `10,000` | `8a` (`--basis-8a`) | `0.45/√σ` | **`5.497 ± 0.052`** (`t = 4..10`) | `~0.2` |
+
+- **Window stability at `2.900` (`8a`):** `t = 4..10` gives `5.497 ± 0.052` (all slices certified, `eps/C ≤ 0.6387`); dropping `t = 9, 10` (`t = 4..8`) gives `5.500 ± 0.054`.
+- **Consistency:** `2.900` (`8a`) vs `2.600` (`4a`) differs by `0.040 ± 0.061` (no `β` dependence), and sits inside the published `a·m₂ = 5.52` anchor. The earlier `5.46 → 7.84` rise and `≤ 6.9` ceiling in Section 12 were artifacts of the `4a` basis shrinking into the UV.

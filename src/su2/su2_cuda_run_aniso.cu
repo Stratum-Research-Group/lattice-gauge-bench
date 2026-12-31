@@ -654,7 +654,7 @@ static void measure_smeared_gpu(
     Q32 *buf_a, Q32 *buf_b, Q32 *buf_c,
     double *da1, double *de1, double *de2, double *dpodd,
     int Lt, int Lx, int Ly, int Lz, size_t vol, size_t vol3, double alpha,
-    int fine, int div4, int div8) {
+    int fine, int div4, int div8, int basis_8a) {
     size_t n_links = (size_t)Lt * 3 * vol3;
     int blocks_l = (int)((n_links + 255) / 256);
     extract_spatial_kernel<<<blocks_l, 256>>>(dq0, dq1, dq2, dq3, vol, vol3, buf_a);
@@ -697,13 +697,16 @@ static void measure_smeared_gpu(
     Q32 *p4 = nxt, *s4 = cur;
     for (int i = 0; i < 3; ++i) { launch_ape(p4, s4, Lt, Lx, Ly, Lz, vol3, 4, alpha); std::swap(p4, s4); }
     measure_contractible_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 4, 2, da1, de1, de2);
-    for (int i = 0; i < 6; ++i) { launch_ape(p4, s4, Lt, Lx, Ly, Lz, vol3, 4, alpha); std::swap(p4, s4); }
-    measure_contractible_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 4, 3, da1, de1, de2);
+    if (!basis_8a) {
+        for (int i = 0; i < 6; ++i) { launch_ape(p4, s4, Lt, Lx, Ly, Lz, vol3, 4, alpha); std::swap(p4, s4); }
+        measure_contractible_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 4, 3, da1, de1, de2);
+    }
     if (div4) {
         measure_polyakov_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 4, 1, da1, dpodd);
         if (div8) {
             launch_teper(p4, s4, Lt, Lx, Ly, Lz, vol3, 4, alpha); std::swap(p4, s4);
             for (int i = 0; i < 3; ++i) { launch_ape(p4, s4, Lt, Lx, Ly, Lz, vol3, 8, alpha); std::swap(p4, s4); }
+            if (basis_8a) measure_contractible_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 8, 3, da1, de1, de2);
             measure_polyakov_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 8, 2, da1, dpodd);
             for (int i = 0; i < 6; ++i) { launch_ape(p4, s4, Lt, Lx, Ly, Lz, vol3, 8, alpha); std::swap(p4, s4); }
             measure_polyakov_kernel<<<Lt, 256>>>(p4, Lt, Lx, Ly, Lz, vol3, 8, 3, da1, dpodd);
@@ -750,7 +753,7 @@ int main(int argc, char **argv) {
 
     /* ---- optional flags ---- */
     int torelon_axis = 2;             /* spatial d: 0 = x, 1 = y, 2 = z */
-    int div8_mode = -1, fine_mode = -1; /* -1 = auto */
+    int div8_mode = -1, fine_mode = -1, basis_8a = 0; /* -1 = auto */
     int no_flow = 0;
     for (int i = 16; i < argc; ++i) {
         if (strcmp(argv[i], "--torelon-axis") == 0 && i + 1 < argc) {
@@ -771,6 +774,8 @@ int main(int argc, char **argv) {
             else if (strcmp(a, "on") == 0) fine_mode = 1;
             else if (strcmp(a, "off") == 0) fine_mode = 0;
             else { fprintf(stderr, "bad --fine '%s' (want auto, on or off)\n", a); return 1; }
+        } else if (strcmp(argv[i], "--basis-8a") == 0) {
+            basis_8a = 1;
         } else if (strcmp(argv[i], "--no-flow") == 0) {
             no_flow = 1;
         } else {
@@ -937,7 +942,7 @@ int main(int argc, char **argv) {
         CUDA_CHECK(cudaMemset(dsum, 0, sizeof(double)));
         su2_plaq_kernel<<<blocks, 256>>>(dq0, dq1, dq2, dq3, Lt, Lx, Ly, Lz, vol, dsum);
         measure_smeared_gpu(dq0, dq1, dq2, dq3, buf_a, buf_b, buf_c, da1, de1, de2, dpodd,
-                            Lt, Lx, Ly, Lz, vol, vol3, alpha_ape, fine, div4, div8);
+                            Lt, Lx, Ly, Lz, vol, vol3, alpha_ape, fine, div4, div8, basis_8a);
         double hsum = 0.0;
         CUDA_CHECK(cudaMemcpy(&hsum, dsum, sizeof(double), cudaMemcpyDeviceToHost));
         double hq_t[4] = {0.0, 0.0, 0.0, 0.0};
