@@ -310,7 +310,8 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_80x80x80x80_c0_n10000_s3_nf_8a.bin` (
 - **`2.600` (`26⁴`, `4a`, `n = 260,000`):** `5.460 ± 0.028`
 - **`2.900` (`64⁴`, `8a`, `n = 10,000`):** `5.497 ± 0.052`
 - **`3.000` (`80⁴`, `8a`, `n = 10,000`):** `5.490 ± 0.126`
-- **`a²` linear fit (`1 dof`):** **`m_e2pp / √σ(0) = 5.503 ± 0.058 (stat) ± 0.04 (sys) = 5.50 ± 0.07 (total)`** (`slope = -2.443`, `χ²/dof = 0.006 / 1`, `p = 0.94`, pulls `[-0.00σ, +0.03σ, -0.07σ]`).
+- **`a²` linear fit (`1 dof`):** **`m_e2pp / √σ(0) = 5.503 ± 0.058 (stat) ± 0.032 (sys, quadrature) = 5.50 ± 0.07 (total)`** (`slope = -2.443`, `χ²/dof = 0.006 / 1`, `p = 0.94`, pulls `[-0.00σ, +0.03σ, -0.07σ]`).
   - **Geometry finding:** comparing `80⁴` against `80⁴` rather than `96 × 80³` drops `χ²` from `2.932` to `0.006`, showing the earlier tension was lattice geometry rather than physics.
-  - **Systematic budget (`±0.04`):** plateau-window choice (`±0.013` across `t = 8..12` vs `10..12` at `3.000` and `t = 4..8` vs `5..9` at `2.900`), basis choice (`±0.010` from `2.600` `4a` vs `8a`), and fit-form (`±0.028` between `a²` at `5.503` and a constant fit at `5.475`).
+  - **Systematic budget (`±0.032`, quadrature):** plateau-window choice (`±0.013` across `t = 8..12` vs `10..12` at `3.000` and `t = 4..8` vs `5..9` at `2.900`), basis choice (`±0.010` from `2.600` `4a` vs `8a`), and fit-form (`±0.028` between `a²` at `5.503` and a constant fit at `5.475`); `√(0.013² + 0.010² + 0.028²) = 0.032`.
+  - **Volume/geometry caveat:** this fit is single-volume (`L√σ ≈ 3.44–3.58`), and the infinite-volume systematic is **unquantified** (excluded from `±0.032`).
   - Matches the published `a·m₂ = 5.52` anchor to `0.3σ` (`5.50 ± 0.07`).
