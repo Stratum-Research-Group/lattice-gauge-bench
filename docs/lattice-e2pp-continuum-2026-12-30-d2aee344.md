@@ -283,3 +283,17 @@ The `4a` contractible basis (`1a, 2a, 4a, 4a`) shrinks in physical units as `a` 
 
 - **Window stability at `2.900` (`8a`):** `t = 4..10` gives `5.497 ± 0.052` (all slices certified, `eps/C ≤ 0.6387`); dropping `t = 9, 10` (`t = 4..8`) gives `5.500 ± 0.054`.
 - **Consistency:** `2.900` (`8a`) vs `2.600` (`4a`) differs by `0.040 ± 0.061` (no `β` dependence), and sits inside the published `a·m₂ = 5.52` anchor. The earlier `5.46 → 7.84` rise and `≤ 6.9` ceiling in Section 12 were artifacts of the `4a` basis shrinking into the UV.
+
+---
+
+## 14. Second Fine Confirmation: `β = 3.000` with `--basis-8a` (`96 × 80³`, `n = 10,000`)
+
+Run: `build/su2_beta3000_cuda/meas_v2_3000_96x80x80x80_c0_n10000_s3_nf_8a.bin` (`--no-flow --basis-8a`, `12h3m54s`), on the exact same `96 × 80³` geometry as the `4a` `n = 2,000` run.
+
+| `β` | Box | `N` | Basis (level 3) | Physical extent | `m_e2pp / √σ` | `eps/C` |
+|---|---|---|---|---|---|---|
+| `3.000` | `96 × 80³` | `2,000` | `4a` | `0.17/√σ` | `7.84 ± 0.31` (`t = 6..10`) | `< 1` (`t ≤ 9`) |
+| `3.000` | `96 × 80³` | `10,000` | `8a` (`--basis-8a`) | `0.34/√σ` | **`5.75 ± 0.13`** (`t = 9..12`) | `≤ 0.5951` (`t = 0..12`) |
+
+### Physical-Basis Continuum Fit (`2.600` `4a`, `2.900` `8a`, `3.000` `8a`)
+- **`a²` linear fit (`1 dof`):** **`m_e2pp / √σ(0) = 5.55 ± 0.06`** (`5.5471 ± 0.0586`, `χ²/dof = 2.932 / 1`, `p = 0.087`), consistent with the published `a·m₂ = 5.52` anchor.
