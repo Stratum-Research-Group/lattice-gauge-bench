@@ -298,3 +298,16 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_96x80x80x80_c0_n10000_s3_nf_8a.bin` (
 ### Physical-Basis Continuum Fit (`2.600` `4a`, `2.900` `8a`, `3.000` `8a`)
 - **`a²` linear fit (`1 dof`):** **`m_e2pp / √σ(0) = 5.55 ± 0.10`** (`5.5471 ± 0.0586` uninflated, slope `-5.0024`, `χ²/dof = 2.932 / 1`, `p = 0.087`; error inflated by `√2.932 ≈ 1.71`), consistent with the published `a·m₂ = 5.52` anchor. Pulls are `+0.03σ` (`2.600`), `-0.66σ` (`2.900`), `+1.58σ` (`3.000`); the excess `χ²` sits on `3.000`, which is the only point on `96 × 80³` rather than `L⁴` (a geometry systematic rather than a statistical fluctuation).
 - **`2.600` `8a` check (`24⁴`, `n = 50,000`):** `8a` at `2.600` (`1.06/√σ`, on `24⁴` rather than `26⁴`) overshoots the glueball at `t = 0..3` (`0.780 ± 0.015` at `t = 3`) and agrees with `4a` at `t = 4..5` (`0.731 ± 0.034` vs `0.745 ± 0.023`, `-0.35σ`, `m/√σ = 5.51 ± 0.26`).
+
+---
+
+## 15. Matched-Geometry (`L⁴`) Closure: `β = 3.000` on `80⁴` with `--basis-8a` (`n = 10,000`)
+
+Run: `build/su2_beta3000_cuda/meas_v2_3000_80x80x80x80_c0_n10000_s3_nf_8a.bin` (`--no-flow --basis-8a`, `10h19m5s`), matching the `L⁴` geometry of `2.600` (`26⁴`) and `2.900` (`64⁴`).
+- **`3.000` (`80⁴`, `8a`) plateau (`t = 9..12`):** `a·m = 0.2360 ± 0.0054` → **`m_e2pp / √σ = 5.490 ± 0.126`** (all slices `t = 0..12` certified, `eps/C ≤ 0.6147`).
+
+### Final Matched-Geometry (`L⁴`) Physical-Basis Continuum Fit
+- **`2.600` (`26⁴`, `4a`, `n = 260,000`):** `5.460 ± 0.028`
+- **`2.900` (`64⁴`, `8a`, `n = 10,000`):** `5.497 ± 0.052`
+- **`3.000` (`80⁴`, `8a`, `n = 10,000`):** `5.490 ± 0.126`
+- **`a²` linear fit (`1 dof`):** **`m_e2pp / √σ(0) = 5.503 ± 0.058`** (`slope = -2.443`, **`χ²/dof = 0.006 / 1`**, `p = 0.94`, pulls `[-0.00σ, +0.03σ, -0.07σ]`), matching the published `a·m₂ = 5.52` anchor (`0.3σ`) and removing the `96 × 80³` geometry systematic (`χ² = 2.932 → 0.006`).
