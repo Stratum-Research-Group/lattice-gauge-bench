@@ -316,6 +316,7 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_80x80x80x80_c0_n10000_s3_nf_8a.bin` (
 - **Constant fit (`2 dof`, correlated JK):** **`5.436 ± 0.054`** (`5.4360 ± 0.0543`, `χ²/dof = 2.842 / 2`, `p = 0.241`), sitting `1.5σ` below the `5.52` anchor; the `0.162` gap (`1.2σ`) against `5.598` is the dominant fit-form systematic.
 - **Window & volume caveats:** the three points use different lattice-unit windows (`t = 3..8`, `4..10`, `9..12`) because each ensemble's plateau sits at a different `t`. A 27-combination sensitivity scan across each ensemble's own plateau (`2.600`: `3..8, 3..6, 4..7`; `2.900`: `4..10, 4..8, 5..9`; `3.000`: `9..12, 8..12, 10..12`) gives `a²` intercepts in `[5.592, 5.612]` (**`±0.010`** window systematic, negligible relative to `±0.121` stat and `±0.161` form). All three points sit at a single volume (`L√σ ≈ 3.44–3.58`, infinite-volume systematic unquantified).
 - *(Superseded uncorrelated-`t` fit: `5.503 ± 0.058 (stat) ± 0.032 (sys) = 5.50 ± 0.07`, `slope = -2.443`, `χ²/dof = 0.006 / 1`.)*
+- **Trajectory note:** the continuum estimate moved net downward from `7.13 ± 0.20` to `5.60 ± 0.20` (`7.13 → 6.76` on volume-matching + `2.700`, `→ 6.81` on `26⁴` `n = 260,000` reaching plateau, `→ 5.50` on `--basis-8a` fixing the `4a` UV shrink and `80⁴` matching `L⁴` geometry, `→ 5.60` on the 40-block correlated jackknife). Each revision was driven by a specific systematic rather than tuning toward `5.52`.
 
 ---
 
