@@ -315,3 +315,14 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_80x80x80x80_c0_n10000_s3_nf_8a.bin` (
   - **Systematic budget (`±0.032`, quadrature):** plateau-window choice (`±0.013` across `t = 8..12` vs `10..12` at `3.000` and `t = 4..8` vs `5..9` at `2.900`), basis choice (`±0.010` from `2.600` `4a` vs `8a`), and fit-form (`±0.028` between `a²` at `5.503` and a constant fit at `5.475`); `√(0.013² + 0.010² + 0.028²) = 0.032`.
   - **Volume/geometry caveat:** this fit is single-volume (`L√σ ≈ 3.44–3.58`), and the infinite-volume systematic is **unquantified** (excluded from `±0.032`).
   - Matches the published `a·m₂ = 5.52` anchor to `0.3σ` (`5.50 ± 0.07`).
+
+---
+
+## 16. Finite-Volume Check at `β = 3.000`: `64⁴` (`L√σ = 2.752`) vs `80⁴` (`L√σ = 3.440`)
+
+Run: `build/su2_beta3000_cuda/meas_v2_3000_64x64x64x64_c0_n10000_s3_nf_8a.bin` (`--no-flow --basis-8a`, `n = 10,000`, `3h59m44s`), compared against `80⁴` (`n = 10,000`, `--basis-8a`) using a correlated 40-block jackknife (`solve_cosh_meff`):
+
+- **`t = 4..8` (insensitive short-`t` end):** `64⁴` = `6.354 ± 0.144`, `80⁴` = `6.184 ± 0.111`, diff = `+0.170 ± 0.182` (`+0.94σ`), `2σ` upper bound **`0.533`** (`8.6%`).
+- **`t = 9..12` (box-sensitive plateau):** `64⁴` = `5.948 ± 0.472`, `80⁴` = `5.341 ± 0.325`, diff = `+0.607 ± 0.573` (`+1.06σ`), `2σ` upper bound **`1.753`** (`32.8%`).
+
+- **Decision:** `t = 9..12` gives an uninformative `32.8%` bound, so `64⁴` is not demonstrated finite-volume safe; `80⁴` remains the conservative production choice under an uninformative bound (bounding `3.44 → ∞` would require `96⁴`).
