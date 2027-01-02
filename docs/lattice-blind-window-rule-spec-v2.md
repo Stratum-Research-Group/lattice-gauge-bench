@@ -24,6 +24,6 @@ For each `β` (using the full 20-op `a1pp` correlator, 40-block jackknife):
 | `3.000` | `80⁴` | `5..10` | `0.1801 ± 0.0034` | `2.27 / 4` | `0.04596 ± 0.00120` | `3.919 ± 0.126` |
 
 ## 4. Continuum `R₀(0)` Fit vs Constant-Only Mean
-- **Linear in `a²σ` (`3 dof`, `2.600..3.000`):** **`R₀(0) = 3.942 ± 0.086`**, `slope = -19.77 ± 8.95`, `χ²/dof = 1.23 / 3` (`p = 0.746`), pulls `[-0.41σ, +0.86σ, -0.41σ, -0.37σ, +0.14σ]`, sitting `1.82σ` above `3.781 ± 0.023`.
-- **Constant-only mean (`4 dof`, `2.600..3.000`):** **`3.782 ± 0.045`**, `χ²/dof = 6.11 / 4` (`p = 0.19`).
+- **Linear in `a²σ` (`3 dof`, `2.600..3.000`):** **`R₀(0) = 3.942 ± 0.086`**, `slope = -19.77 ± 8.95`, `χ² = 1.23` for `3 dof` (`p = 0.746`), pulls `[-0.41σ, +0.86σ, -0.41σ, -0.37σ, +0.14σ]`, sitting `1.82σ` above `3.781 ± 0.023`.
+- **Constant-only mean (`4 dof`, `2.600..3.000`):** **`3.782 ± 0.045`**, `χ² = 6.11` for `4 dof` (`p = 0.19`).
 - **Model comparison:** the linear `a²σ` extrapolation is preferred over the constant fit by `Δχ² = 4.88` (`2.2σ`).
