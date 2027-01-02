@@ -312,8 +312,8 @@ Run: `build/su2_beta3000_cuda/meas_v2_3000_80x80x80x80_c0_n10000_s3_nf_8a.bin` (
   - `2.900` (`64⁴`, `8a`, `t = 4..10`, `n = 10,000`): **`5.586 ± 0.104`** *(old uncorrelated: `5.497 ± 0.052`, shifted `1.7×` old error)*
   - `3.000` (`80⁴`, `8a`, `t = 9..12`, `n = 10,000`): **`5.341 ± 0.325`** *(old uncorrelated: `5.490 ± 0.126`, shifted `1.2×` old error)*
   - The old uncorrelated errors were too small to contain the estimator shift on any of the three points.
-- **`a²` linear fit (`1 dof`, correlated JK):** **`m_e2pp / √σ(0) = 5.598 ± 0.121 (stat)`** (`slope = -12.243`, `χ²/dof = 0.581 / 1`, `p = 0.446`, pulls `[-0.01σ, +0.25σ, -0.72σ]`), consistent with `5.52` (`0.64σ`) and with the superseded `5.503 ± 0.058` (`0.71σ`). The slope moved `5×` (`-2.443 → -12.243`), showing the fit is dominated by the two precise points (`2.600`, `2.900`) rather than constrained at `3.000`.
-- **Constant fit (`2 dof`, correlated JK):** **`5.437 ± 0.054`** (`χ²/dof = 2.856 / 2`, `p = 0.240`).
+- **`a²` linear fit (`1 dof`, correlated JK):** **`m_e2pp / √σ(0) = 5.598 ± 0.121 (stat) ± 0.161 (form) = 5.60 ± 0.20 (total)`** (`slope = -12.243`, `χ²/dof = 0.581 / 1`, `p = 0.446`, pulls `[-0.01σ, +0.25σ, -0.72σ]`), consistent with `5.52` (`0.4σ`) and with the superseded `5.503 ± 0.058` (`0.71σ`). The slope moved `5×` (`-2.443 → -12.243`), showing the fit is dominated by the two precise points (`2.600`, `2.900`) rather than constrained at `3.000`.
+- **Constant fit (`2 dof`, correlated JK):** **`5.437 ± 0.054`** (`χ²/dof = 2.856 / 2`, `p = 0.240`), sitting `1.5σ` below the `5.52` anchor; the `0.161` gap (`1.2σ`) against `5.598` is the dominant fit-form systematic.
 - **Window & volume caveats:** the three points use different lattice-unit windows (`t = 3..8`, `4..10`, `9..12`, with `3.000` alone on the box-sensitive window) and sit at a single volume (`L√σ ≈ 3.44–3.58`, infinite-volume systematic unquantified).
 - *(Superseded uncorrelated-`t` fit: `5.503 ± 0.058 (stat) ± 0.032 (sys) = 5.50 ± 0.07`, `slope = -2.443`, `χ²/dof = 0.006 / 1`.)*
 
